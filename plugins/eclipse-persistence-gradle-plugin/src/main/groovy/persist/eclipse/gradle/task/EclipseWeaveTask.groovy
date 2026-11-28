@@ -102,7 +102,7 @@ abstract class EclipseWeaveTask extends DefaultTask {
      * @return The file collection managing additional jar file dependencies.
      * @since 1.5.1
      */
-    @Internal
+    @Classpath
     abstract ConfigurableFileCollection getJarFileClasspath()
 
     @Inject
@@ -134,6 +134,12 @@ abstract class EclipseWeaveTask extends DefaultTask {
         def resourcesFolder = getResourcesDir().get().asFile
         def sourceFolder = getSourceClassesDir().get().asFile
         def targetFolder = getTargetClassesDir().get().asFile
+
+        // Clean stale woven files before regenerating outputs
+        fileSystemOperations.delete { spec ->
+            spec.delete(targetFolder)
+        }
+        targetFolder.mkdirs()
 
         // Create a temporary staging sandbox directory inside the build directory
         // to collect all referenced dependencies in a single flat path layout

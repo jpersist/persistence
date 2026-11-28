@@ -4,6 +4,7 @@ import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.DuplicatesStrategy
+import org.gradle.api.file.FileCopyDetails
 import org.gradle.api.plugins.JavaPlugin
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.compile.JavaCompile
@@ -59,7 +60,17 @@ class OpenJPAEnhancementPlugin implements Plugin<Project> {
             enhancementConfig.extendsFrom(jpaConfig)
         }
 
-        project.extensions.getByType(SourceSetContainer).configureEach { sourceSet ->
+        def sourceSets = project.extensions.getByType(SourceSetContainer)
+
+        // Prepend `main` enhanced classes to ALL other source sets' runtimeClasspaths
+        // (covers `test`, `integrationTest`, `functionalTest`, custom JvmTestSuites, etc.)
+        def mainEnhancedClassesDir = project.layout.buildDirectory.dir("enhanced/classes/java/main")
+        sourceSets.matching { it.name != 'main' }.configureEach { otherSourceSet ->
+            otherSourceSet.compileClasspath = project.files(mainEnhancedClassesDir) + otherSourceSet.compileClasspath
+            otherSourceSet.runtimeClasspath = project.files(mainEnhancedClassesDir) + otherSourceSet.runtimeClasspath
+        }
+
+        sourceSets.configureEach { sourceSet ->
             // Enhancement requires both entity classes and an active persistence.xml context file
             boolean hasSources = sourceSet.java.srcDirs.any { it.exists() }
 
@@ -131,20 +142,28 @@ class OpenJPAEnhancementPlugin implements Plugin<Project> {
                     task.dependsOn(processResourcesProvider)
                 }
 
-                // Safely feed both directories to the jar task and prioritize enhanced outputs
-                project.tasks.withType(Jar).configureEach { jarTask ->
+                // 1. Register the enhanced directory on the sourceSet
+                sourceSet.output.dir(builtBy: enhanceTaskProvider, enhancedClassesDir)
 
-                    // 1. Tell Gradle how to resolve duplicate file conflicts
+                // 2. Prepend enhanced classes to this sourceSet's own runtimeClasspath
+                sourceSet.runtimeClasspath = project.files(enhancedClassesDir) + sourceSet.runtimeClasspath
+
+                // 3. Configure ONLY the Jar task belonging to this specific sourceSet
+                project.tasks.matching { it.name == sourceSet.jarTaskName && it instanceof Jar }.configureEach { Jar jarTask ->
+                    def enhancedDir = enhanceTaskProvider.flatMap { it.targetClassesDir }
+                    def compiledDir = compileJavaProvider.flatMap { it.destinationDirectory }
+
                     jarTask.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+                    jarTask.from(enhancedDir)
 
-                    // 2. Add the ENHANCED classes FIRST so they take precedence
-                    jarTask.from(enhanceTaskProvider.flatMap { task -> task.targetClassesDir })
-
-                    // 3. Add the ORIGINAL classes SECOND (Duplicates matching enhanced classes will be ignored)
-                    jarTask.from(compileJavaProvider.flatMap { task -> task.destinationDirectory })
+                    jarTask.eachFile { FileCopyDetails details ->
+                        if (enhancedDir.get().file(details.path).asFile.exists() && details.file.toPath().startsWith(compiledDir.get().asFile.toPath())) {
+                            details.exclude()
+                        }
+                    }
                 }
 
-                // Hook the enhancement task back into the build lifecycle
+                // 4. Hook the enhancement task back into the sourceSet's classes lifecycle task
                 project.tasks.named(classesTaskName) { classesTask ->
                     classesTask.dependsOn(enhanceTaskProvider)
                 }

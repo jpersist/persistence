@@ -78,9 +78,19 @@ class OpenJPAPersistencePluginFunctionalSpec extends Specification {
 
         and: "the compiled class is present in the final packaged archive package structure"
         JarFile archive = new JarFile(jarFile)
-        assert archive.getJarEntry('openbook/domain/Book.class') != null
-        assert archive.getJarEntry('openbook/domain/Book_.class') != null
-        archive.close()
+        try {
+            def bookEntry = archive.getJarEntry('openbook/domain/Book.class')
+            assert bookEntry != null
+            assert archive.getJarEntry('openbook/domain/Book_.class') != null
+
+            // Verify the packaged Book.class is the enhanced version, not the raw compileJava output
+            byte[] classBytes = archive.getInputStream(bookEntry).bytes
+            String constantPoolText = new String(classBytes, 'ISO-8859-1')
+            assert constantPoolText.contains('org/apache/openjpa/enhance/PersistenceCapable')
+            assert constantPoolText.contains('pcGet')
+        } finally {
+            archive.close()
+        }
     }
 
     def "plugin supports incremental builds and respects UP_TO_DATE task checks"() {

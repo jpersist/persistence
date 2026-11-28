@@ -64,10 +64,21 @@ class HibernatePersistencePluginFunctionalSpec extends Specification {
         File jarFile = new File(projectDir.toFile(), "build/libs/test-hibernate-persistence-module.jar")
         jarFile.exists()
 
-        and: "The generated static metamodel companion class file is packed"
+        and: "the compiled and statically enhanced class is present in the final packaged archive"
         JarFile archive = new JarFile(jarFile)
-        archive.getJarEntry("org/hibernate/persistence/entity/Person_.class") != null
-        archive.close()
+        try {
+            def personEntry = archive.getJarEntry('org/hibernate/persistence/entity/Person.class')
+            assert personEntry != null
+            assert archive.getJarEntry('org/hibernate/persistence/entity/Person_.class') != null
+
+            // Verify the packaged Person.class is the enhanced version, not the raw compileJava output
+            byte[] classBytes = archive.getInputStream(personEntry).bytes
+            String constantPoolText = new String(classBytes, 'ISO-8859-1')
+            assert constantPoolText.contains('org/hibernate/engine/spi/ManagedEntity')
+            assert constantPoolText.contains('$$_hibernate_')
+        } finally {
+            archive.close()
+        }
     }
 
     def "plugin applies successfully and builds downstream tasks with configuration cache support"() {

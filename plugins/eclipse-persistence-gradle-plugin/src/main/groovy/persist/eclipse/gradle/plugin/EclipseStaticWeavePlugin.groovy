@@ -3,6 +3,7 @@ package persist.eclipse.gradle.plugin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.DuplicatesStrategy
+import org.gradle.api.file.FileCopyDetails
 import org.gradle.api.plugins.JavaPlugin
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.compile.JavaCompile
@@ -83,7 +84,18 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
             weaveConfig.extendsFrom(jpaConfig)
         }
 
-        project.extensions.getByType(SourceSetContainer).configureEach { sourceSet ->
+        def sourceSets = project.extensions.getByType(SourceSetContainer)
+
+        // Top-level configureEach for all non-main source sets (avoids nested configureEach mutation error)
+        // Prepend `main` woven classes to ALL other source sets' runtimeClasspaths
+        // (covers `test`, `integrationTest`, `functionalTest`, custom JvmTestSuites, etc.)
+        def mainWovenClassesDir = project.layout.buildDirectory.dir("woven/classes/java/main")
+        sourceSets.matching { it.name != 'main' }.configureEach { otherSourceSet ->
+            otherSourceSet.compileClasspath = project.files(mainWovenClassesDir) + otherSourceSet.compileClasspath
+            otherSourceSet.runtimeClasspath = project.files(mainWovenClassesDir) + otherSourceSet.runtimeClasspath
+        }
+
+        sourceSets.configureEach { sourceSet ->
             // Weaving requires both entity classes and an active persistence.xml context file
             boolean hasSources = sourceSet.java.srcDirs.any { it.exists() }
 
@@ -154,20 +166,29 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
                     task.dependsOn(processResourcesProvider)
                 }
 
-                // Safely feed both directories to the jar task and prioritize woven outputs
-                project.tasks.withType(Jar).configureEach { jarTask ->
+                // 1. Register the woven directory on the sourceSet so downstream tasks & variants know about it
+                sourceSet.output.dir(builtBy: weaveTaskProvider, wovenClassesDir)
 
-                    // 1. Tell Gradle how to resolve duplicate file conflicts
+                // 2. Prepend woven classes to this sourceSet's own runtimeClasspath (covers `test`, `integrationTest`, `JavaExec`, etc.)
+                sourceSet.runtimeClasspath = project.files(wovenClassesDir) + sourceSet.runtimeClasspath
+
+                // 3. Configure ONLY the Jar task belonging to this specific sourceSet (e.g., `jar` for `main`)
+                project.tasks.matching { it.name == sourceSet.jarTaskName && it instanceof Jar }.configureEach { Jar jarTask ->
+                    def wovenDir = weaveTaskProvider.flatMap { it.targetClassesDir }
+                    def compiledDir = compileJavaProvider.flatMap { it.destinationDirectory }
+
                     jarTask.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+                    jarTask.from(wovenDir)
 
-                    // 2. Add the WOVEN classes FIRST so they take precedence
-                    jarTask.from(weaveTaskProvider.flatMap { task -> task.getTargetClassesDir() })
-
-                    // 3. Add the ORIGINAL classes SECOND (Duplicates matching woven classes will be ignored)
-                    jarTask.from(compileJavaProvider.flatMap { task -> task.destinationDirectory })
+                    jarTask.eachFile { FileCopyDetails details ->
+                        // If this file came from compileJava's output dir AND a woven override exists, skip the unwoven one
+                        if (wovenDir.get().file(details.path).asFile.exists() && details.file.toPath().startsWith(compiledDir.get().asFile.toPath())) {
+                            details.exclude()
+                        }
+                    }
                 }
 
-                // Hook the weaving task back into the build lifecycle
+                // 4. Hook the weaving task back into the sourceSet's classes lifecycle task
                 project.tasks.named(classesTaskName) { classesTask ->
                     classesTask.dependsOn(weaveTaskProvider)
                 }

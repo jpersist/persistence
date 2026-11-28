@@ -118,6 +118,12 @@ abstract class OpenJPAEnhanceTask extends DefaultTask {
         File resourcesFolder = resourcesDir.get().asFile
         File outputDir = targetClassesDir.get().asFile
 
+        // Clean stale enhanced classes before copying fresh compiled classes
+        fileSystemOperations.delete { spec ->
+            spec.delete(outputDir)
+        }
+        outputDir.mkdirs()
+
         // Before running the enhancer, copy the clean unenhanced compiled classes
         // into our isolated target output folder so OpenJPA can modify them in-place safely.
         fileSystemOperations.copy { spec ->

@@ -1,6 +1,7 @@
 package persist.hibernate.gradle.task
 
 import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.tasks.CompileClasspath
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -139,6 +140,7 @@ abstract class HibernateEnhancementTask extends DefaultTask {
 
     /** The Gradle worker executor used to submit isolated bytecode enhancement work actions. */
     private final WorkerExecutor workerExecutor
+    private final FileSystemOperations fileSystemOperations
 
     /**
      * Creates a new task instance.
@@ -147,8 +149,9 @@ abstract class HibernateEnhancementTask extends DefaultTask {
      *                       the isolated enhancement work action.
      */
     @Inject
-    HibernateEnhancementTask(WorkerExecutor workerExecutor) {
+    HibernateEnhancementTask(WorkerExecutor workerExecutor, FileSystemOperations fileSystemOperations) {
         this.workerExecutor = workerExecutor
+        this.fileSystemOperations = fileSystemOperations
     }
 
     /**
@@ -186,6 +189,12 @@ abstract class HibernateEnhancementTask extends DefaultTask {
             src,
             allModularFiles
         )
+
+        // Clean stale enhanced classes before running worker
+        fileSystemOperations.delete { spec ->
+            spec.delete(dst)
+        }
+        dst.mkdirs()
 
         workQueue.submit(EnhancementWorker) { params ->
             params.jpaVersion.set(version)
