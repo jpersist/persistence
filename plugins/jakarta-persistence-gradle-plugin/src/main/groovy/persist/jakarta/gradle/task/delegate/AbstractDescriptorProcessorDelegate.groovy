@@ -368,6 +368,8 @@ abstract class AbstractDescriptorProcessorDelegate implements DescriptorProcesso
                 }
             }
 
+            targetFile.parentFile.mkdirs()
+
             targetFile.withWriter("UTF-8") { Writer writer ->
                 transformer.transform(
                     new StreamSource(new StringReader(sanitizedXml)),

@@ -1,14 +1,17 @@
 package persist.jakarta.gradle.task
 
 import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.Nested
+import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -16,6 +19,8 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import persist.jakarta.gradle.extension.PersistenceUnitExtension
 import persist.jakarta.gradle.task.registry.JPAVersionStrategyRegistry
+
+import javax.inject.Inject
 
 /**
  * Gradle task that generates or merges a JPA {@code persistence.xml} descriptor.
@@ -82,10 +87,17 @@ abstract class ProcessPersistenceDescriptor extends DefaultTask {
      *
      * @return The lazy file property tracking the source descriptor.
      */
+    @Internal
+    @Deprecated
+    abstract RegularFileProperty getPersistenceXml()
+
     @Optional
     @InputFile
-    @PathSensitive(PathSensitivity.ABSOLUTE)
-    abstract RegularFileProperty getPersistenceXml()
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract RegularFileProperty getSourceFile()
+
+    @OutputDirectory
+    abstract DirectoryProperty getDestinationDirectory()
 
     /**
      * The output file where the generated or merged {@code persistence.xml}
@@ -93,7 +105,7 @@ abstract class ProcessPersistenceDescriptor extends DefaultTask {
      *
      * @return The lazy file property tracking the destination file.
      */
-    @OutputFile
+    @Internal
     abstract RegularFileProperty getDestinationFile()
 
     /**
@@ -111,6 +123,12 @@ abstract class ProcessPersistenceDescriptor extends DefaultTask {
     @Input
     abstract MapProperty<String, String> getTransformerSettings()
 
+    @Inject
+    ProcessPersistenceDescriptor() {
+        getSourceFile().convention(getPersistenceXml())
+        getDestinationFile().convention(getDestinationDirectory().file('META-INF/persistence.xml'))
+    }
+
     /**
      * Executes the descriptor processing.
      * <p>
@@ -123,20 +141,20 @@ abstract class ProcessPersistenceDescriptor extends DefaultTask {
      */
     @TaskAction
     void process() {
-        File destination = destinationFile.get().asFile
-        File sourceFile = persistenceXml.orNull?.asFile
+        File source = sourceFile.orNull?.asFile
+        File target = destinationFile.get().asFile
         List<String> resolvedJars = jarFileNames.get()
         List<String> managedClasses = includedClasses.get()
         List<PersistenceUnitExtension> configuredUnits = units.get()
         Map<String, String> settings = transformerSettings.get()
-        String versionStr = xmlVersion.get()
+        String version = xmlVersion.get()
 
         // 1. Resolve the explicit strategy routing from the factory registry
-        JPAVersionStrategyRegistry strategyConfig = JPAVersionStrategyRegistry.resolve(versionStr)
+        JPAVersionStrategyRegistry strategyConfig = JPAVersionStrategyRegistry.resolve(version)
 
         // 2. Delegate the execution graph out to the isolated strategy implementation
         strategyConfig.delegate.process(
-            sourceFile, destination, managedClasses, resolvedJars, configuredUnits, settings, versionStr
+            source, target, managedClasses, resolvedJars, configuredUnits, settings, version
         )
     }
 

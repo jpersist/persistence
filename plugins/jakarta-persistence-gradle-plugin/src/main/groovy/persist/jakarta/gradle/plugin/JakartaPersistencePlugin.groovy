@@ -267,7 +267,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                                                                   NamedDomainObjectProvider<Configuration> jarFileConfigProvider) {
         // Register standard descriptors processor task
         def processTaskName = sourceSet.name == 'main' ? "processPersistenceDescriptor" : "process${sourceSet.name.capitalize()}PersistenceDescriptor"
-        def processTask = project.tasks.register(processTaskName, ProcessPersistenceDescriptor) { task ->
+        def processTaskProvider = project.tasks.register(processTaskName, ProcessPersistenceDescriptor) { task ->
             task.group = LifecycleBasePlugin.BUILD_GROUP
             task.description = "Merges or generates from scratch the persistence.xml for the ${sourceSet.name} source set."
 
@@ -301,15 +301,17 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             def sourcePath = "src/${sourceSet.name}/resources/META-INF/persistence.xml"
             def sourceFile = project.file(sourcePath)
             if (sourceFile.exists()) {
-                task.persistenceXml.set(project.layout.projectDirectory.file(sourcePath))
+                task.sourceFile.set(project.layout.projectDirectory.file(sourcePath))
             }
 
+            def destinationDirectory = project.layout.buildDirectory.dir("generated/resources/${sourceSet.name}")
+
             // Direct output tracking safely to resources destination
-            task.destinationFile.set(project.layout.buildDirectory.file("generated/resources/${sourceSet.name}/META-INF/persistence.xml"))
+            task.destinationDirectory.set(destinationDirectory)
 
             // Register the root of our generated resources folder into the Gradle SourceSet.
             // This tells Eclipse Buildship and IntelliJ to index the directory and resolve META-INF/persistence.xml instantly.
-            sourceSet.resources.srcDir(project.layout.buildDirectory.dir("generated/resources/${sourceSet.name}"))
+            sourceSet.resources.srcDir(destinationDirectory)
         }
 
         // 4. Feed output securely back to resource processor as an input source!
@@ -318,9 +320,15 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             resourcesTask.exclude("META-INF/persistence.xml")
 
             // Place the generated file into META-INF/ within the resources output
-            resourcesTask.from(processTask.flatMap { it.destinationFile }) { CopySpec spec ->
+            resourcesTask.from(processTaskProvider.flatMap { it.destinationFile }) { CopySpec spec ->
                 spec.into("META-INF")
             }
+        }
+
+        // Ensure persistence.xml is generated BEFORE compileJava runs so annotation processors
+        // (such as EclipseLink's CanonicalModelProcessor) can read it during compilation
+        project.tasks.named(sourceSet.compileJavaTaskName).configure { compileTask ->
+            compileTask.dependsOn(processTaskProvider)
         }
     }
 
