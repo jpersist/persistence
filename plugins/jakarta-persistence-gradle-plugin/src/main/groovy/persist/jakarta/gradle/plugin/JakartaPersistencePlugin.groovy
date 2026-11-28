@@ -12,6 +12,7 @@ import org.gradle.api.attributes.Attribute
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.CopySpec
 import org.gradle.api.file.FileTree
+import org.gradle.api.file.FileTreeElement
 import org.gradle.api.plugins.JavaLibraryPlugin
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.compile.JavaCompile
@@ -219,29 +220,29 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             }
 
             if (hasSources) {
-                // FIX: Convert the discovery provider into a fully lazy flatMap chain!
-                // This defers fetching the version until execution time, allowing user DSL overrides to be captured.
-                def discoveredClassesProvider = extension.version.flatMap { activeVersion ->
-                    project.provider {
-                        def namespacePrefix = isLegacyJpaVersion(activeVersion) ? 'javax' : 'jakarta'
-                        discoverJpaClasses(sourceSet, namespacePrefix)
+                // Capture pure FileTree of sourceSet.java.srcDirs (excludes generated annotationProcessor folders in buildDir)
+                def buildDirPath = project.layout.buildDirectory.get().asFile.absolutePath
+                def activeSourceFiles = project.files(sourceSet.java.srcDirs).asFileTree.matching {
+                    include '**/*.java'
+                    exclude { FileTreeElement element ->
+                        element.file.absolutePath.replace('\\', '/').contains(buildDirPath.replace('\\', '/'))
                     }
+                }
+
+                // Fully lazy & Configuration Cache-safe discovery provider (captures no Project or SourceSet)
+                def discoveredClassesProvider = extension.version.map { activeVersion ->
+                    def namespacePrefix = isLegacyJpaVersion(activeVersion) ? 'javax' : 'jakarta'
+                    discoverJpaClassesFromSources(activeSourceFiles, namespacePrefix)
                 }
 
                 // Shared lazy source files collection pipeline filtered from buildDir paths
-                def activeSourceFilesProvider = project.provider {
-                    sourceSet.java.sourceDirectories.asFileTree.matching {
-                        exclude { element ->
-                            element.file.absolutePath.replace('\\', '/').contains(project.layout.buildDirectory.get().asFile.absolutePath.replace('\\', '/'))
-                        }
-                    }
-                }
+                def activeSourceFilesProvider = project.provider { activeSourceFiles }
 
-                configureProcessPersistenceDescriptorTask(project, sourceSet, extension, discoveredClassesProvider, jarFileConfigProvider)
+                configureProcessPersistenceDescriptorTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider, jarFileConfigProvider)
 
-                configureGenerateJPAGraalVMMetadataTask(project, sourceSet, discoveredClassesProvider, activeSourceFilesProvider)
+                configureGenerateJPAGraalVMMetadataTask(project, sourceSet, activeSourceFilesProvider, discoveredClassesProvider)
 
-                configureValidatePersistenceSchemaTask(project, sourceSet, extension, discoveredClassesProvider, activeSourceFilesProvider)
+                configureValidatePersistenceSchemaTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider)
 
                 configureLintNamedQueriesTask(project, sourceSet, extension, activeSourceFilesProvider)
             }
@@ -259,10 +260,12 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * @param discoveredClassesProvider Lazy provider for discovered JPA entity class names.
      * @param jarFileConfigProvider     Lazy provider for the jar-file dependency configuration.
      */
-    private static void configureProcessPersistenceDescriptorTask(Project project, SourceSet sourceSet, PersistenceExtension extension,
+    private static void configureProcessPersistenceDescriptorTask(Project project, SourceSet sourceSet,
+                                                                  PersistenceExtension extension,
+                                                                  Provider<FileTree> activeSourceFilesProvider,
                                                                   Provider<List<String>> discoveredClassesProvider,
                                                                   NamedDomainObjectProvider<Configuration> jarFileConfigProvider) {
-        // 3. Register standard descriptors processor task
+        // Register standard descriptors processor task
         def processTaskName = sourceSet.name == 'main' ? "processPersistenceDescriptor" : "process${sourceSet.name.capitalize()}PersistenceDescriptor"
         def processTask = project.tasks.register(processTaskName, ProcessPersistenceDescriptor) { task ->
             task.group = LifecycleBasePlugin.BUILD_GROUP
@@ -274,9 +277,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.transformerSettings.set(extension.outputProperties)
 
             // Lazily filter out disabled units or clear out the list if the root extension is disabled
-            task.units.set(project.provider {
-                extension.persistenceUnits.matching { it.enabled.getOrElse(true)} as List
-            })
+            task.units.set(extension.persistenceUnits.matching { it.enabled.getOrElse(true)})
 
             // Natively skip task execution when the units collection list evaluates to empty
             task.onlyIf {
@@ -288,18 +289,12 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.includedClasses.set(discoveredClassesProvider)
 
             // Resolve first level declared jars
-            task.jarFileNames.set(project.provider {
-                resolveFirstLevelJarFileNames(jarFileConfigProvider, task)
+            task.jarFileNames.set(jarFileConfigProvider.map { config ->
+                resolveFirstLevelJarFileNames(config, task)
             })
 
-            // Safely hook into the sibling compilation task output lazily using Provider map arrays
-            def compileJavaTaskProvider = project.tasks.named(sourceSet.compileJavaTaskName)
-
-            // Explicitly enforce that compilation completes BEFORE this task runs
-            task.mustRunAfter(compileJavaTaskProvider)
-
-            // Natively bind compilation outputs as inputs to trigger accurate incremental build caching
-            task.inputs.files(compileJavaTaskProvider.map { it.outputs.files })
+            // Natively bind active source files as inputs to trigger accurate incremental build caching
+            task.inputs.files(activeSourceFilesProvider)
 
             // Safe input lookup tracking direct source files — only set when the file exists
             // so that @Optional @InputFile allows the task to run in generate-from-scratch mode
@@ -341,12 +336,10 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      */
     private static void configureGenerateJPAGraalVMMetadataTask(Project project,
                                                                 SourceSet sourceSet,
-                                                                Provider<List<String>> discoveredClassesProvider,
-                                                                Provider<FileTree> activeSourceFilesProvider) {
-        // 1. Register GraalVM Native Image Metadata Generation Task
+                                                                Provider<FileTree> activeSourceFilesProvider,
+                                                                Provider<List<String>> discoveredClassesProvider) {
+        // Register GraalVM Native Image Metadata Generation Task
         def graalVMTaskName = sourceSet.name == 'main' ? "generateJPAGraalVMMetadata" : "generate${sourceSet.name.capitalize()}JPAGraalVMMetadata"
-
-        def compileJavaTask = project.tasks.named(sourceSet.compileJavaTaskName, JavaCompile)
 
         def graalVMTaskProvider = project.tasks.register(graalVMTaskName, GenerateJPAGraalVMMetadata) { task ->
             task.group = LifecycleBasePlugin.BUILD_GROUP
@@ -363,11 +356,11 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
             task.reflectConfigFile.set(project.layout.buildDirectory.file(targetPath))
 
-            // Enforce an explicit dependency rule on the compileJava task instance.
-            task.mustRunAfter(compileJavaTask)
+            // Natively skip task execution when the active source file list evaluates to empty
+            task.onlyIf { !activeSourceFilesProvider.get().isEmpty() }
         }
 
-        // 2. Wire the generated GraalVM output directory straight back as an active resource path!
+        // Wire the generated GraalVM output directory straight back as an active resource path!
         // This ensures the JSON is automatically indexed by IDEs and packaged into the final JAR distribution.
         project.layout.buildDirectory.dir("generated/graalvm-resources/${sourceSet.name}").tap { generatedGraalVMDir ->
             sourceSet.resources.srcDir(generatedGraalVMDir)
@@ -393,13 +386,17 @@ class JakartaPersistencePlugin implements Plugin<Project> {
     private static void configureValidatePersistenceSchemaTask(Project project,
                                                                SourceSet sourceSet,
                                                                PersistenceExtension extension,
-                                                               Provider<List<String>> discoveredClassesProvider,
-                                                               Provider<FileTree> activeSourceFilesProvider) {
+                                                               Provider<FileTree> activeSourceFilesProvider,
+                                                               Provider<List<String>> discoveredClassesProvider) {
         def processTaskName = sourceSet.name == 'main' ? "processPersistenceDescriptor" : "process${sourceSet.name.capitalize()}PersistenceDescriptor"
         def processTask = project.tasks.named(processTaskName, ProcessPersistenceDescriptor)
 
         // Register a single base validation driver task per SourceSet
         def validationTaskName = sourceSet.name == 'main' ? "validatePersistenceSchema" : "validate${sourceSet.name.capitalize()}PersistenceSchema"
+
+        def persistenceToolsFilesProvider = extension.version.map { jpaVersion ->
+            resolvePersistenceToolsFiles(project, jpaVersion)
+        }
 
         project.tasks.register(validationTaskName, ValidatePersistenceSchema) { task ->
             task.group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -431,6 +428,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                 return !units.trim().isEmpty()
             }
 
+            def objects = project.objects
+
             // Target the raw Java compilation output directory directly
             def compileJavaTask = project.tasks.named(sourceSet.compileJavaTaskName, JavaCompile)
             task.getClassesDir().set(compileJavaTask.flatMap { it.destinationDirectory })
@@ -439,8 +438,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             // FIX: Enforce an explicit dependency rule on the processResources task instance.
             // This guarantees the directory is physically present before validation triggers!
             def processResourcesProvider = project.tasks.named(sourceSet.processResourcesTaskName, ProcessResources)
-            def processResourcesDestinationDir = processResourcesProvider.flatMap {processResources ->
-                project.layout.dir(project.provider { processResources.destinationDir })
+            def processResourcesDestinationDir = processResourcesProvider.flatMap { processResources ->
+                objects.directoryProperty().fileValue(processResources.destinationDir)
             }
             task.getResourcesDir().set(processResourcesDestinationDir)
             task.dependsOn(processResourcesProvider)
@@ -453,16 +452,9 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.getClasspath().from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
 
             // 3. 🌟 OPTIMIZED TOOLSET EXTRACTION: Direct extraction from active Plugin ClassLoader
-            task.getClasspath().from(project.provider {
-                resolvePersistenceToolsFiles(project, extension.version.get())
-            })
+            task.getClasspath().from(persistenceToolsFilesProvider)
 
-            // 4. Transparently inject the H2 driver file on-the-fly for the user
-            task.getClasspath().from(project.files(project.configurations.detachedConfiguration(
-                project.dependencies.create("com.h2database:h2:2.2.224")
-            )))
-
-            // Route the JSON schema verification report path natively into the build reports tree layout
+            // 4. Route the JSON schema verification report path natively into the build reports tree layout
             task.getValidationReportFile().set(project.layout.buildDirectory.file("reports/persistence/${validationTaskName}-report.json"))
         }
     }
@@ -484,13 +476,18 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         // Enforce a strict named convention pattern (e.g., lintNamedQueries or lintTestNamedQueries)
         String linterTaskName = sourceSet.name == 'main' ? "lintNamedQueries" : "lint${sourceSet.name.capitalize()}NamedQueries"
 
+        def persistenceToolsFilesProvider = extension.version.map { jpaVersion ->
+            resolvePersistenceToolsFiles(project, jpaVersion)
+        }
+
         project.tasks.register(linterTaskName, LintNamedQueries) { task ->
             task.group = LifecycleBasePlugin.VERIFICATION_GROUP
             task.description = "Lints and validates static JPQL/HQL strings inside @NamedQuery definitions for the ${sourceSet.name} source set."
 
             // Only run if the user hasn't explicitly disabled the linter configuration
+            // or discovered JPA classes list is not empty
             task.onlyIf {
-                return extension.linter.enabled.getOrElse(true)
+                return extension.linter.enabled.getOrElse(true) && !activeSourceFilesProvider.get().isEmpty()
             }
 
             // Pass the active spec version string from the top-level extension configuration block
@@ -516,15 +513,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.classpath.from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
 
             // Ensure the plugin's own compiled files directory is attached to locate the worker classes
-            task.classpath.from(project.provider {
-                resolvePersistenceToolsFiles(project, extension.version.get())
-            })
-
-            // Transparently inject the H2 driver dependency directly from a localized detached setup on-the-fly!
-            // This provides 'org.h2.Driver' directly into the worker's classloader isolation sandbox.
-            task.classpath.from(project.files(project.configurations.detachedConfiguration(
-                project.dependencies.create("com.h2database:h2:2.2.224")
-            )))
+            task.classpath.from(persistenceToolsFilesProvider)
 
             // Automatically routes the JSON report file output to the standard build reports layout
             task.lintReportFile.set(project.layout.buildDirectory.file("reports/persistence/${linterTaskName}-report.json"))
@@ -579,7 +568,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         // This prevents classloader contamination and works flawlessly on Gradle 7.6.6+
         def detachedConfig = project.configurations.detachedConfiguration(
             project.dependencies.platform("io.github.jpersist.tools:persistence-tools-bom:${toolsVersion}"),
-            project.dependencies.create("io.github.jpersist.tools:${providerArtifact}")
+            project.dependencies.create("io.github.jpersist.tools:${providerArtifact}"),
+            project.dependencies.create("com.h2database:h2:2.2.224")
         )
 
         // Return the deterministic fully resolved files collection
@@ -634,64 +624,64 @@ class JakartaPersistencePlugin implements Plugin<Project> {
     }
 
     /**
-     * Scans the output classes directories of a SourceSet and returns fully qualified class names
-     * containing targeted JPA persistence annotations.
-     * <p>
-     * The {@code namespacePrefix} parameter controls which annotation namespace is scanned:
-     * {@code "javax"} for legacy JPA versions (2.0, 2.1, 2.2) or {@code "jakarta"} for
-     * JPA 3.0 and later.
-     * </p>
-     *
-     * @param sourceSet       the source set whose compiled class output directories are scanned.
-     * @param namespacePrefix the JPA namespace prefix ({@code "javax"} or {@code "jakarta"}).
-     * @return a sorted list of fully qualified class names annotated with JPA entity annotations.
-     *
-     * @since 1.5.3
+     * Scans the physical Java source directories of a SourceSet (excluding build output folders)
+     * and returns sorted, fully qualified class names annotated with JPA persistence annotations.
      */
-    private static List<String> discoverJpaClasses(SourceSet sourceSet, String namespacePrefix) {
-        Set<String> targetAnnotations = [
-            "L${namespacePrefix}/persistence/Entity;",
-            "L${namespacePrefix}/persistence/Embeddable;",
-            "L${namespacePrefix}/persistence/MappedSuperclass;",
-            "L${namespacePrefix}/persistence/Converter;"
-        ].collect { it.toString() } as Set<String>
+    private static List<String> discoverJpaClassesFromSources(FileTree sourceFiles, String namespacePrefix) {
+        Set<String> targetSimpleAnnotations = ['Entity', 'Embeddable', 'MappedSuperclass', 'Converter'] as Set<String>
+        Set<String> discoveredClasses = new TreeSet<>()
 
-        List<String> jpaClasses = []
+        // Strip block comments /* ... */ and line comments // ... before matching
+        def commentPattern = ~/(?s)\/\*.*?\*\/|\/\/[^\r\n]*/
+        def packagePattern = ~/^\s*package\s+([\w.]+)\s*;/
+        def importPattern = ~/^\s*import\s+([\w.*]+)\s*;/
+        def typePattern = ~/(?:public|protected|private|abstract|final|sealed|non-sealed|\s)*\b(?:class|record)\s+([A-Za-z_$][\w$]*)/
 
-        sourceSet.output.classesDirs.each { File classesDir ->
-            if (!classesDir.exists()) return
+        sourceFiles.each { File file ->
+            if (!file.name.endsWith('.java')) return
 
-            classesDir.traverse(type: FileType.FILES, nameFilter: ~/.*\.class$/) { File classFile ->
-                classFile.withInputStream { InputStream is ->
-                    try {
-                        ClassReader reader = new ClassReader(is)
-                        boolean hasJpaAnnotation = false
+            String cleanSource = file.getText('UTF-8').replaceAll(commentPattern, ' ')
 
-                        // ASM custom structure lookup loop
-                        reader.accept(new ClassVisitor(Opcodes.ASM9) {
+            // Check quick annotation presence first
+            boolean hasCandidateAnnotation = targetSimpleAnnotations.any { ann ->
+                cleanSource.contains("@${ann}") || cleanSource.contains("@${namespacePrefix}.persistence.${ann}")
+            }
+            if (!hasCandidateAnnotation) return
 
-                            @Override
-                            AnnotationVisitor visitAnnotation(String descriptor, boolean visible) {
-                                if (targetAnnotations.contains(descriptor)) {
-                                    hasJpaAnnotation = true
-                                }
-                                return null
-                            }
+            // Verify import or FQN matches the target JPA namespace (jakarta.persistence vs javax.persistence)
+            boolean importsTargetNamespace = false
+            String packageName = ""
 
-                        }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES)
-
-                        if (hasJpaAnnotation) {
-                            // Convert internal bytecode name (org/example/MyClass) to fully qualified binary name
-                            jpaClasses.add(Type.getObjectType(reader.className).className)
-                        }
-                    } catch (Exception ignored) {
-                        // Fail-safe skip for corrupt or unreadable class binaries
+            cleanSource.eachLine { String line ->
+                def pkgMatcher = (line =~ packagePattern)
+                if (pkgMatcher.find()) {
+                    packageName = pkgMatcher.group(1)
+                }
+                def impMatcher = (line =~ importPattern)
+                if (impMatcher.find()) {
+                    String imp = impMatcher.group(1)
+                    if (imp == "${namespacePrefix}.persistence.*" ||
+                        targetSimpleAnnotations.any { ann -> imp == "${namespacePrefix}.persistence.${ann}" }) {
+                        importsTargetNamespace = true
                     }
+                }
+            }
+
+            boolean usesFqn = targetSimpleAnnotations.any { ann ->
+                cleanSource.contains("@${namespacePrefix}.persistence.${ann}")
+            }
+
+            if (importsTargetNamespace || usesFqn) {
+                def typeMatcher = (cleanSource =~ typePattern)
+                if (typeMatcher.find()) {
+                    String simpleClassName = typeMatcher.group(1)
+                    String fqcn = packageName.isEmpty() ? simpleClassName : "${packageName}.${simpleClassName}"
+                    discoveredClasses.add(fqcn)
                 }
             }
         }
 
-        return jpaClasses.sort()
+        return new ArrayList<>(discoveredClasses)
     }
 
     /**
@@ -700,13 +690,12 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * {@link #JAR_LOCATION_ATTRIBUTE} variant attribute and the per-unit
      * {@link persist.jakarta.gradle.extension.PersistenceUnitExtension#getJarFileMappings() jarFileMappings} DSL map.
      *
-     * @param jarFileConfigProvider The lazy provider for the jar-file dependency configuration.
-     * @param processTask          The descriptor processor task carrying unit configurations.
+     * @param jarFileConfig The jar-file dependency configuration.
+     * @param processTask   The descriptor processor task carrying unit configurations.
      * @return A list of resolved JAR file name strings (possibly with custom path prefixes).
      */
-    private static List<String> resolveFirstLevelJarFileNames(NamedDomainObjectProvider<Configuration> jarFileConfigProvider,
+    private static List<String> resolveFirstLevelJarFileNames(Configuration jarFileConfig,
                                                               ProcessPersistenceDescriptor processTask) {
-        def jarFileConfig = jarFileConfigProvider.get()
         if (jarFileConfig.isEmpty()) return []
 
         // 1. Build a robust path map using the unified component selection graph

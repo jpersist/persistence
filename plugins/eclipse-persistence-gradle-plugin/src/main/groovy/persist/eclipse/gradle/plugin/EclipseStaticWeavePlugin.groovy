@@ -93,6 +93,8 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
                 String compileTaskName = sourceSet.getCompileJavaTaskName()
                 String weaveTaskName = "eclipseWeave${classesTaskName.capitalize()}"
 
+                def objects = project.objects
+
                 def jarFileConfigName = sourceSet.name == 'main' ? "jarFile" : "${sourceSet.name}JarFile"
 
                 // Instantiate source-set-specific internal weaving classpaths
@@ -109,8 +111,8 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
 
                 // Locate the native, built-in processResources task provider
                 def processResourcesProvider = project.tasks.named(sourceSet.processResourcesTaskName, ProcessResources)
-                def processResourcesDestinationDir = processResourcesProvider.flatMap {task ->
-                    project.layout.dir(project.provider { task.destinationDir })
+                def processResourcesDestinationDir = processResourcesProvider.flatMap { task ->
+                    objects.directoryProperty().fileValue(task.destinationDir)
                 }
 
                 // Map to an explicitly isolated woven directory
@@ -134,10 +136,7 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
 
                     // Feed the resolved multi-module jars configuration straight to the task
                     // Safely hook into the configuration container only if it exists.
-                    task.jarFileClasspath.from(project.provider {
-                        def config = project.configurations.matching { it.name == jarFileConfigName }.first()
-                        return config ? config.files : []
-                    })
+                    task.jarFileClasspath.from(project.configurations.matching { it.name == jarFileConfigName })
 
                     // Wire the classpaths safely using lazy FileCollections
                     // Task reads directly from the isolated internal configuration provider

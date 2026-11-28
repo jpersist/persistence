@@ -3,6 +3,8 @@ package persist.openjpa.gradle.task
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.*
 import org.gradle.process.ExecOperations
@@ -90,18 +92,14 @@ abstract class OpenJPAEnhanceTask extends DefaultTask {
     @CompileClasspath
     abstract ConfigurableFileCollection getCompileClasspath()
 
-    /** The injected Gradle execution operations service for forking isolated JVM processes. */
-    private final ExecOperations execOperations
-
-    /**
-     * Constructs a new {@code OpenJPAEnhanceTask} instance.
-     *
-     * @param execOperations The injected execution operations service for forking JVM processes.
-     */
     @Inject
-    OpenJPAEnhanceTask(ExecOperations execOperations) {
-        this.execOperations = execOperations
-    }
+    abstract FileSystemOperations getFileSystemOperations()
+
+    @Inject
+    abstract ObjectFactory getObjectFactory()
+
+    @Inject
+    abstract ExecOperations getExecOperations()
 
     /**
      * Executes the OpenJPA bytecode enhancement process.
@@ -122,14 +120,14 @@ abstract class OpenJPAEnhanceTask extends DefaultTask {
 
         // Before running the enhancer, copy the clean unenhanced compiled classes
         // into our isolated target output folder so OpenJPA can modify them in-place safely.
-        project.copy { spec ->
+        fileSystemOperations.copy { spec ->
             spec.from(inputClassesFolder)
             spec.into(outputDir)
         }
 
         // Clean Execution Runtime View: Combine OpenJPA binaries, external compilation libraries,
         // and the meta-resource persistence.xml directory context into a single isolated file tree loop.
-        def executionClasspath = project.files(
+        def executionClasspath = objectFactory.fileCollection().from(
             enhancerClasspath,
             compileClasspath,
             inputClassesFolder,

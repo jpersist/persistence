@@ -708,9 +708,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         // Configuration cache is incompatible with Java agents in TestKit builds,
         // so it must be disabled when the JaCoCo agent is active for coverage collection
-        def arguments = jacocoAgentJvmArg
-            ? ['classes', '--stacktrace', '--no-configuration-cache']
-            : ['classes', '--stacktrace', '--configuration-cache']
+        def arguments = ['classes', '--stacktrace', '--configuration-cache']
 
         def runner = GradleRunner.create()
             .withProjectDir(testProjectDir.toFile())

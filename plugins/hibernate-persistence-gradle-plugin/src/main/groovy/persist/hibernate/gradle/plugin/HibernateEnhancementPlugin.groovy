@@ -93,7 +93,7 @@ class HibernateEnhancementPlugin implements Plugin<Project> {
 
                 // Locate the active root JPA extension instance to inherit the specification version string
                 def extensionContainer = project.extensions.findByName('persistence')
-                def activeVersionProvider = project.provider {
+                def activeVersionProvider = project.providers.provider {
                     if (extensionContainer instanceof NamedDomainObjectContainer) {
                         def persistenceExtension = extensionContainer.maybeCreate(sourceSet.name)
                         if (persistenceExtension instanceof PersistenceExtension) {
@@ -113,6 +113,10 @@ class HibernateEnhancementPlugin implements Plugin<Project> {
                     config.extendsFrom(project.configurations.named(sourceSet.compileClasspathConfigurationName).get())
                 }
 
+                def persistenceToolsFilesProvider = activeVersionProvider.map { jpaVersion ->
+                    JakartaPersistencePlugin.resolvePersistenceToolsFiles(project, jpaVersion)
+                }
+
                 // Register the task completely outside the compile task configuration execution context
                 def enhanceTaskProvider = project.tasks.register(enhanceTaskName, HibernateEnhancementTask) { enhanceTask ->
                     enhanceTask.group = LifecycleBasePlugin.BUILD_GROUP
@@ -127,9 +131,7 @@ class HibernateEnhancementPlugin implements Plugin<Project> {
                     // 🌟 THE FIX FOR GRADLE 7.x: Target the configuration directly and map the file provider natively
                     // We pass the lazy provider directly to project.dependencies.add() as a file collection
                     // without nesting it inside an outer project.files() block, keeping it safe for Gradle 7.6.6
-                    enhanceTask.enhanceClasspath.from(project.provider {
-                        JakartaPersistencePlugin.resolvePersistenceToolsFiles(project, activeVersionProvider.get())
-                    })
+                    enhanceTask.enhanceClasspath.from(persistenceToolsFilesProvider)
 
                     // Pass third-party structures and module dependencies separately via compilation boundaries
                     enhanceTask.compileClasspath.from(sourceSet.compileClasspath)

@@ -2,6 +2,7 @@ package persist.eclipse.gradle.task
 
 import groovy.xml.XmlParser
 import org.gradle.api.DefaultTask
+import org.gradle.api.file.FileSystemOperations
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
@@ -104,22 +105,11 @@ abstract class EclipseWeaveTask extends DefaultTask {
     @Internal
     abstract ConfigurableFileCollection getJarFileClasspath()
 
-    /** The injected Gradle execution operations service for forking isolated JVM processes. */
-    private ExecOperations execOperations
-
-    /**
-     * Constructs a new {@code EclipseWeaveTask} instance.
-     * <p>
-     * Uses Gradle dependency injection to pass an active {@link ExecOperations} instance safely,
-     * keeping the task configuration cache compliant without leaking live project handles.
-     * </p>
-     *
-     * @param execOperations The injected execution manager utility.
-     */
     @Inject
-    EclipseWeaveTask(ExecOperations execOperations) {
-        this.execOperations = execOperations
-    }
+    abstract FileSystemOperations getFileSystemOperations()
+
+    @Inject
+    abstract ExecOperations getExecOperations()
 
     /**
      * The core action block for the task execution.
@@ -154,7 +144,7 @@ abstract class EclipseWeaveTask extends DefaultTask {
         stagingSandboxDir.mkdirs()
 
         // 1. Sync over the base processed meta resources assets hierarchy (META-INF/persistence.xml)
-        project.copy { spec ->
+        fileSystemOperations.copy { spec ->
             spec.from(resourcesFolder)
             spec.into(stagingSandboxDir)
         }

@@ -71,6 +71,8 @@ class OpenJPAEnhancementPlugin implements Plugin<Project> {
                 String compileTaskName = sourceSet.getCompileJavaTaskName()
                 String enhanceTaskName = "openjpaEnhance${classesTaskName.capitalize()}"
 
+                def objects = project.objects
+
                 // Instantiate source-set-specific internal enhancement classpaths
                 def enhancementClasspathName = sourceSet.name == 'main' ? "enhancementClasspath" : "${sourceSet.name}EnhancementClasspath"
                 def enhancementClasspathProvider = project.configurations.register(enhancementClasspathName) { config ->
@@ -86,8 +88,8 @@ class OpenJPAEnhancementPlugin implements Plugin<Project> {
 
                 // Locate the native, built-in processResources task provider
                 def processResourcesProvider = project.tasks.named(sourceSet.processResourcesTaskName, ProcessResources)
-                def processResourcesDestinationDir = processResourcesProvider.flatMap {task ->
-                    project.layout.dir(project.provider { task.destinationDir })
+                def processResourcesDestinationDir = processResourcesProvider.flatMap { task ->
+                    objects.directoryProperty().fileValue(task.destinationDir)
                 }
 
                 // Map to an explicitly isolated enhanced directory
