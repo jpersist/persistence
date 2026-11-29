@@ -90,7 +90,9 @@ abstract class EnhancementWorker implements WorkAction<Parameters> {
                         outputFile.bytes = enhancedBytes
                         log.lifecycle("Successfully enhanced class : ${className}")
                     } else {
-                        outputFile.bytes = originalBytes
+                        if (outputFile != file) {
+                            outputFile.bytes = originalBytes
+                        }
                         log.lifecycle("Skipping class (unmodified) : ${className}")
                     }
                 }

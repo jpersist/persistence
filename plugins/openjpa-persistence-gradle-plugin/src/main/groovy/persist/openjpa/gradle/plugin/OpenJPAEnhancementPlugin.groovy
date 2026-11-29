@@ -3,14 +3,13 @@ package persist.openjpa.gradle.plugin
 import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.file.DuplicatesStrategy
-import org.gradle.api.file.FileCopyDetails
 import org.gradle.api.plugins.JavaPlugin
+import org.gradle.api.tasks.CompileClasspathNormalizer
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.compile.JavaCompile
-import org.gradle.jvm.tasks.Jar
-import org.gradle.language.base.plugins.LifecycleBasePlugin
 import org.gradle.language.jvm.tasks.ProcessResources
+import persist.openjpa.gradle.action.OpenJPAEnhanceAction
 import persist.openjpa.gradle.extension.OpenJPAExtension
 import persist.openjpa.gradle.task.OpenJPAEnhanceTask
 
@@ -60,27 +59,15 @@ class OpenJPAEnhancementPlugin implements Plugin<Project> {
             enhancementConfig.extendsFrom(jpaConfig)
         }
 
-        def sourceSets = project.extensions.getByType(SourceSetContainer)
-
-        // Prepend `main` enhanced classes to ALL other source sets' runtimeClasspaths
-        // (covers `test`, `integrationTest`, `functionalTest`, custom JvmTestSuites, etc.)
-        def mainEnhancedClassesDir = project.layout.buildDirectory.dir("enhanced/classes/java/main")
-        sourceSets.matching { it.name != 'main' }.configureEach { otherSourceSet ->
-            otherSourceSet.compileClasspath = project.files(mainEnhancedClassesDir) + otherSourceSet.compileClasspath
-            otherSourceSet.runtimeClasspath = project.files(mainEnhancedClassesDir) + otherSourceSet.runtimeClasspath
-        }
-
-        sourceSets.configureEach { sourceSet ->
+        project.extensions.getByType(SourceSetContainer).configureEach { sourceSet ->
             // Enhancement requires both entity classes and an active persistence.xml context file
             boolean hasSources = sourceSet.java.srcDirs.any { it.exists() }
 
             if (hasSources) {
-                OpenJPAExtension extension = container.maybeCreate(sourceSet.name)
+                def extension = container.maybeCreate(sourceSet.name)
 
                 // Dynamic task naming based on the source set context (e.g., main -> compileJava)
-                String classesTaskName = sourceSet.getClassesTaskName()
-                String compileTaskName = sourceSet.getCompileJavaTaskName()
-                String enhanceTaskName = "openjpaEnhance${classesTaskName.capitalize()}"
+                def compileTaskName = sourceSet.compileJavaTaskName
 
                 def objects = project.objects
 
@@ -95,7 +82,6 @@ class OpenJPAEnhancementPlugin implements Plugin<Project> {
 
                 // Fetch the compileJava task provider safely
                 def compileJavaProvider = project.tasks.named(compileTaskName, JavaCompile)
-                def compileJavaDestinationDir = compileJavaProvider.flatMap { it.destinationDirectory }
 
                 // Locate the native, built-in processResources task provider
                 def processResourcesProvider = project.tasks.named(sourceSet.processResourcesTaskName, ProcessResources)
@@ -103,69 +89,28 @@ class OpenJPAEnhancementPlugin implements Plugin<Project> {
                     objects.directoryProperty().fileValue(task.destinationDir)
                 }
 
-                // Map to an explicitly isolated enhanced directory
-                def enhancedClassesDir = project.layout.buildDirectory.dir("enhanced/classes/java/${sourceSet.name}")
+                def enhanceAction = objects.newInstance(OpenJPAEnhanceAction)
+                enhanceAction.resourcesDir.set(processResourcesDestinationDir)
+                enhanceAction.enhancerClasspath.from(enhancementClasspathProvider)
+                enhanceAction.compileClasspath.from(sourceSet.compileClasspath)
+                enhanceAction.addDefaultConstructor.set(extension.enhancement.addDefaultConstructor)
+                enhanceAction.enforcePropertyRestrictions.set(extension.enhancement.enforcePropertyRestrictions)
 
-                // Register your enhancement task at the PROJECT level (Fixed Context!)
-                def enhanceTaskProvider = project.tasks.register(enhanceTaskName, OpenJPAEnhanceTask) { task ->
-                    task.group = LifecycleBasePlugin.BUILD_GROUP
-                    task.description = "Performs OpenJPA build time enhancement of entity ${classesTaskName}"
+                compileJavaProvider.configure { compileTask ->
+                    // Ensure persistence.xml is generated and copied before compileJava runs
+                    compileTask.dependsOn(processResourcesProvider)
 
-                    // Source comes directly from the compile output directory
-                    task.sourceClassesDir.set(compileJavaDestinationDir)
+                    // Register enhancement settings, resources, and toolset classpath on compileJava for caching
+                    compileTask.inputs.property("openjpaAddDefaultConstructor", extension.enhancement.addDefaultConstructor)
+                    compileTask.inputs.property("openjpaEnforcePropertyRestrictions", extension.enhancement.enforcePropertyRestrictions)
+                    compileTask.inputs.files(processResourcesDestinationDir)
+                        .withPathSensitivity(PathSensitivity.RELATIVE)
+                        .withPropertyName("openjpaResourcesDir")
+                    compileTask.inputs.files(enhancementClasspathProvider)
+                        .withNormalizer(CompileClasspathNormalizer)
+                        .withPropertyName("openjpaEnhancerClasspath")
 
-                    // Target goes to a brand new isolated directory
-                    task.targetClassesDir.set(enhancedClassesDir)
-
-                    // Pass the native processResources destination directory as the resource info root!
-                    // This guarantees that all resources, metadata files, and the generated persistence.xml
-                    // are fully present on disk before enhancement begins.
-                    task.resourcesDir.set(processResourcesDestinationDir)
-
-                    // Pass the toolset dependencies configuration provider directly
-                    task.enhancerClasspath.from(enhancementClasspathProvider)
-
-                    // Pass the standard project compilation classpath container natively
-                    task.compileClasspath.from(sourceSet.compileClasspath)
-
-                    task.addDefaultConstructor.set(extension.enhancement.addDefaultConstructor)
-                    task.enforcePropertyRestrictions.set(extension.enhancement.enforcePropertyRestrictions)
-
-                    // Skip enhancement if no persistence.xml available
-                    task.onlyIf("Performs enhancement only if persistence.xml is available") {
-                        processResourcesDestinationDir.get().file("META-INF/persistence.xml").asFile.exists()
-                    }
-
-                    // Explicitly dictate that enhancement runs after BOTH compilation and resource processing are finalized
-                    task.mustRunAfter(compileJavaProvider)
-                    task.mustRunAfter(processResourcesProvider)
-                    task.dependsOn(processResourcesProvider)
-                }
-
-                // 1. Register the enhanced directory on the sourceSet
-                sourceSet.output.dir(builtBy: enhanceTaskProvider, enhancedClassesDir)
-
-                // 2. Prepend enhanced classes to this sourceSet's own runtimeClasspath
-                sourceSet.runtimeClasspath = project.files(enhancedClassesDir) + sourceSet.runtimeClasspath
-
-                // 3. Configure ONLY the Jar task belonging to this specific sourceSet
-                project.tasks.matching { it.name == sourceSet.jarTaskName && it instanceof Jar }.configureEach { Jar jarTask ->
-                    def enhancedDir = enhanceTaskProvider.flatMap { it.targetClassesDir }
-                    def compiledDir = compileJavaProvider.flatMap { it.destinationDirectory }
-
-                    jarTask.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-                    jarTask.from(enhancedDir)
-
-                    jarTask.eachFile { FileCopyDetails details ->
-                        if (enhancedDir.get().file(details.path).asFile.exists() && details.file.toPath().startsWith(compiledDir.get().asFile.toPath())) {
-                            details.exclude()
-                        }
-                    }
-                }
-
-                // 4. Hook the enhancement task back into the sourceSet's classes lifecycle task
-                project.tasks.named(classesTaskName) { classesTask ->
-                    classesTask.dependsOn(enhanceTaskProvider)
+                    compileTask.doLast("openjpaEnhance", enhanceAction)
                 }
             }
         }

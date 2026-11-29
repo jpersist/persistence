@@ -20,6 +20,7 @@ import javax.inject.Inject
  *
  * @since 1.8.0
  */
+@Deprecated
 @DisableCachingByDefault(because = "OpenJPA enhancement modifies class files in place")
 abstract class OpenJPAEnhanceTask extends DefaultTask {
 
@@ -109,6 +110,7 @@ abstract class OpenJPAEnhanceTask extends DefaultTask {
      * isolated JVM process to perform in-place enhancement.
      * </p>
      */
+    @Deprecated
     @TaskAction
     void enhance() {
         boolean epr = enforcePropertyRestrictions.getOrElse(false)

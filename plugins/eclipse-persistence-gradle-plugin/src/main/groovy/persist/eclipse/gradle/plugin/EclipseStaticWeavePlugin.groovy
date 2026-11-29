@@ -2,14 +2,14 @@ package persist.eclipse.gradle.plugin
 
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.file.DuplicatesStrategy
-import org.gradle.api.file.FileCopyDetails
 import org.gradle.api.plugins.JavaPlugin
+import org.gradle.api.tasks.ClasspathNormalizer
+import org.gradle.api.tasks.CompileClasspathNormalizer
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.compile.JavaCompile
-import org.gradle.jvm.tasks.Jar
-import org.gradle.language.base.plugins.LifecycleBasePlugin
 import org.gradle.language.jvm.tasks.ProcessResources
+import persist.eclipse.gradle.action.EclipseWeaveAction
 import persist.eclipse.gradle.task.EclipseWeaveTask
 
 /**
@@ -84,18 +84,7 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
             weaveConfig.extendsFrom(jpaConfig)
         }
 
-        def sourceSets = project.extensions.getByType(SourceSetContainer)
-
-        // Top-level configureEach for all non-main source sets (avoids nested configureEach mutation error)
-        // Prepend `main` woven classes to ALL other source sets' runtimeClasspaths
-        // (covers `test`, `integrationTest`, `functionalTest`, custom JvmTestSuites, etc.)
-        def mainWovenClassesDir = project.layout.buildDirectory.dir("woven/classes/java/main")
-        sourceSets.matching { it.name != 'main' }.configureEach { otherSourceSet ->
-            otherSourceSet.compileClasspath = project.files(mainWovenClassesDir) + otherSourceSet.compileClasspath
-            otherSourceSet.runtimeClasspath = project.files(mainWovenClassesDir) + otherSourceSet.runtimeClasspath
-        }
-
-        sourceSets.configureEach { sourceSet ->
+        project.extensions.getByType(SourceSetContainer).configureEach { sourceSet ->
             // Weaving requires both entity classes and an active persistence.xml context file
             boolean hasSources = sourceSet.java.srcDirs.any { it.exists() }
 
@@ -127,70 +116,28 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
                     objects.directoryProperty().fileValue(task.destinationDir)
                 }
 
-                // Map to an explicitly isolated woven directory
-                def wovenClassesDir = project.layout.buildDirectory.dir("woven/classes/java/${sourceSet.name}")
+                def weaveAction = objects.newInstance(EclipseWeaveAction)
+                weaveAction.resourcesDir.set(processResourcesDestinationDir)
+                weaveAction.jarFileClasspath.from(project.configurations.matching { it.name == jarFileConfigName })
+                weaveAction.weaveClasspath.from(weavingClasspathProvider)
+                weaveAction.compileClasspath.from(sourceSet.compileClasspath)
 
-                // Register your weaving task at the PROJECT level (Fixed Context!)
-                def weaveTaskProvider = project.tasks.register(weaveTaskName, EclipseWeaveTask) { task ->
-                    task.group = LifecycleBasePlugin.BUILD_GROUP
-                    task.description = "Performs EclipseLink static weaving of entity ${classesTaskName}"
+                compileJavaProvider.configure { compileTask ->
+                    // Ensure persistence.xml is generated and copied before compileJava runs
+                    compileTask.dependsOn(processResourcesProvider)
 
-                    // Source comes directly from the compile output directory
-                    task.sourceClassesDir.set(compileJavaProvider.flatMap { it.destinationDirectory })
+                    // Register weaving inputs on compileJava so up-to-date & build cache invalidate if persistence.xml or weaveClasspath changes
+                    compileTask.inputs.files(processResourcesDestinationDir)
+                        .withPathSensitivity(PathSensitivity.RELATIVE)
+                        .withPropertyName("eclipseWeaveResourcesDir")
+                    compileTask.inputs.files(weavingClasspathProvider)
+                        .withNormalizer(CompileClasspathNormalizer)
+                        .withPropertyName("eclipseWeaveClasspath")
+                    compileTask.inputs.files(project.configurations.matching { it.name == jarFileConfigName })
+                        .withNormalizer(ClasspathNormalizer)
+                        .withPropertyName("eclipseWeaveJarFileClasspath")
 
-                    // Target goes to a brand new isolated directory
-                    task.targetClassesDir.set(wovenClassesDir)
-
-                    // Pass the native processResources destination directory as the resource info root!
-                    // This guarantees that all resources, metadata files, and the generated persistence.xml
-                    // are fully present on disk before weaving begins.
-                    task.resourcesDir.set(processResourcesDestinationDir)
-
-                    // Feed the resolved multi-module jars configuration straight to the task
-                    // Safely hook into the configuration container only if it exists.
-                    task.jarFileClasspath.from(project.configurations.matching { it.name == jarFileConfigName })
-
-                    // Wire the classpaths safely using lazy FileCollections
-                    // Task reads directly from the isolated internal configuration provider
-                    task.weaveClasspath.from(weavingClasspathProvider)
-                    task.compileClasspath.from(sourceSet.compileClasspath)
-
-                    // Skip weaving if no persistence.xml available
-                    task.onlyIf("Performs weaving only if persistence.xml is available") {
-                        processResourcesDestinationDir.get().file("META-INF/persistence.xml").asFile.exists()
-                    }
-
-                    // Explicitly dictate that weaving runs after BOTH compilation and resource processing are finalized
-                    task.mustRunAfter(compileJavaProvider)
-                    task.mustRunAfter(processResourcesProvider)
-                    task.dependsOn(processResourcesProvider)
-                }
-
-                // 1. Register the woven directory on the sourceSet so downstream tasks & variants know about it
-                sourceSet.output.dir(builtBy: weaveTaskProvider, wovenClassesDir)
-
-                // 2. Prepend woven classes to this sourceSet's own runtimeClasspath (covers `test`, `integrationTest`, `JavaExec`, etc.)
-                sourceSet.runtimeClasspath = project.files(wovenClassesDir) + sourceSet.runtimeClasspath
-
-                // 3. Configure ONLY the Jar task belonging to this specific sourceSet (e.g., `jar` for `main`)
-                project.tasks.matching { it.name == sourceSet.jarTaskName && it instanceof Jar }.configureEach { Jar jarTask ->
-                    def wovenDir = weaveTaskProvider.flatMap { it.targetClassesDir }
-                    def compiledDir = compileJavaProvider.flatMap { it.destinationDirectory }
-
-                    jarTask.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-                    jarTask.from(wovenDir)
-
-                    jarTask.eachFile { FileCopyDetails details ->
-                        // If this file came from compileJava's output dir AND a woven override exists, skip the unwoven one
-                        if (wovenDir.get().file(details.path).asFile.exists() && details.file.toPath().startsWith(compiledDir.get().asFile.toPath())) {
-                            details.exclude()
-                        }
-                    }
-                }
-
-                // 4. Hook the weaving task back into the sourceSet's classes lifecycle task
-                project.tasks.named(classesTaskName) { classesTask ->
-                    classesTask.dependsOn(weaveTaskProvider)
+                    compileTask.doLast("eclipseWeave", weaveAction)
                 }
             }
         }

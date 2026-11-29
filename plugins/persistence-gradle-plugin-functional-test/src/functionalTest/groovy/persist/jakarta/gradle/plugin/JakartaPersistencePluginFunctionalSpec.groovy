@@ -173,7 +173,6 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         then: "the build succeeds and outputs a merged layout"
         result.task(":bookstore-service-module:compileJava").outcome == TaskOutcome.SUCCESS
-        result.task(":bookstore-service-module:eclipseWeaveClasses").outcome == TaskOutcome.SUCCESS
         result.task(":bookstore-service-module:processPersistenceDescriptor").outcome == TaskOutcome.SUCCESS
 
         File outputFile = new File(testProjectDir.toFile(), "bookstore-service-module/build/resources/main/META-INF/persistence.xml")
@@ -503,7 +502,6 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         then: "all modular tasks succeed via processIsolation without manual opens directives"
         result.task(":stock-management-persistence-module:compileJava").outcome == TaskOutcome.SUCCESS
-        result.task(":stock-management-persistence-module:hibernateEnhanceClasses").outcome == TaskOutcome.SUCCESS
         result.task(":stock-management-persistence-module:lintNamedQueries").outcome == TaskOutcome.SUCCESS
 
         and: "the entities were successfully enhanced by the forked JPMS worker"

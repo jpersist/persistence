@@ -45,7 +45,6 @@ class OpenJPAPersistencePluginFunctionalSpec extends Specification {
 
         then: "the core java compilation and processing tasks pass cleanly"
         result.task(":compileJava").outcome == TaskOutcome.SUCCESS
-        result.task(":openjpaEnhanceClasses").outcome == TaskOutcome.SUCCESS
         result.task(":jar").outcome == TaskOutcome.SUCCESS
 
         and: "the persistence descriptor task shifts from SKIPPED to SUCCESS due to auto-registration"
@@ -101,7 +100,7 @@ class OpenJPAPersistencePluginFunctionalSpec extends Specification {
         def firstResult = runner.build()
 
         then:
-        firstResult.task(":openjpaEnhanceClasses").outcome == TaskOutcome.SUCCESS
+        firstResult.task(":compileJava").outcome == TaskOutcome.SUCCESS
         JACOCO_ACTIVE || firstResult.output.contains("Configuration cache entry stored.")
 
         when: "Second execution with no code changes"
@@ -110,7 +109,6 @@ class OpenJPAPersistencePluginFunctionalSpec extends Specification {
         then: "Every step checks green and is safely bypassed"
         JACOCO_ACTIVE || secondResult.output.contains("Configuration cache entry reused.")
         secondResult.task(":compileJava").outcome == TaskOutcome.SUCCESS
-        secondResult.task(":openjpaEnhanceClasses").outcome == TaskOutcome.UP_TO_DATE
         secondResult.task(":jar").outcome == TaskOutcome.UP_TO_DATE
     }
 

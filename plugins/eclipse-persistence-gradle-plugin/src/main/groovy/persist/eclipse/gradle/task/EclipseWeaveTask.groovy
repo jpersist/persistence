@@ -28,6 +28,7 @@ import java.nio.file.StandardCopyOption
  *
  * @since 1.0.0
  */
+@Deprecated
 @DisableCachingByDefault(because = "Weaving modifies classes in place")
 abstract class EclipseWeaveTask extends DefaultTask {
 
@@ -129,6 +130,7 @@ abstract class EclipseWeaveTask extends DefaultTask {
      *
      * @since 1.5.1 Added staging sandbox with dynamic JAR resolution from persistence.xml
      */
+    @Deprecated
     @TaskAction
     void weave() {
         def resourcesFolder = getResourcesDir().get().asFile

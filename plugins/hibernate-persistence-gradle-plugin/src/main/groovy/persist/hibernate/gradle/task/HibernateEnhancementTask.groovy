@@ -45,6 +45,7 @@ import javax.inject.Inject
  * @since 1.0.0
  * @see EnhancementWorker
  */
+@Deprecated
 @DisableCachingByDefault(because = "Enhancement modifies classes in place")
 abstract class HibernateEnhancementTask extends DefaultTask {
 
@@ -165,6 +166,7 @@ abstract class HibernateEnhancementTask extends DefaultTask {
      * are available without polluting the Gradle daemon's own classpath.
      * </p>
      */
+    @Deprecated
     @TaskAction
     void enhance() {
         def version = jpaVersion.get()

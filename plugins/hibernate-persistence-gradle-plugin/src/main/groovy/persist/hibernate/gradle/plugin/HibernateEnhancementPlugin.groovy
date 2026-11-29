@@ -3,13 +3,11 @@ package persist.hibernate.gradle.plugin
 import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.file.DuplicatesStrategy
-import org.gradle.api.file.FileCopyDetails
 import org.gradle.api.plugins.JavaPlugin
+import org.gradle.api.tasks.CompileClasspathNormalizer
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.compile.JavaCompile
-import org.gradle.jvm.tasks.Jar
-import org.gradle.language.base.plugins.LifecycleBasePlugin
+import persist.hibernate.gradle.action.HibernateEnhanceAction
 import persist.hibernate.gradle.extension.HibernateExtension
 import persist.hibernate.gradle.task.HibernateEnhancementTask
 import persist.jakarta.gradle.extension.PersistenceExtension
@@ -75,32 +73,17 @@ class HibernateEnhancementPlugin implements Plugin<Project> {
             enhancement.enableExtendedEnhancement.convention(false)
         }
 
-        def sourceSets = project.extensions.getByType(SourceSetContainer)
-
-        // Prepend `main` enhanced classes to ALL other source sets' runtimeClasspaths
-        // (covers `test`, `integrationTest`, `functionalTest`, custom JvmTestSuites, etc.)
-        def mainEnhancedClassesDir = project.layout.buildDirectory.dir("enhanced/classes/java/main")
-        sourceSets.matching { it.name != 'main' }.configureEach { otherSourceSet ->
-            otherSourceSet.compileClasspath = project.files(mainEnhancedClassesDir) + otherSourceSet.compileClasspath
-            otherSourceSet.runtimeClasspath = project.files(mainEnhancedClassesDir) + otherSourceSet.runtimeClasspath
-        }
-
-        sourceSets.configureEach { sourceSet ->
+        project.extensions.getByType(SourceSetContainer).configureEach { sourceSet ->
             // We strictly check for Java source directories since this is a bytecode enhancer
             boolean hasJavaSources = sourceSet.java.srcDirs.any { it.exists() }
 
             if (hasJavaSources) {
                 // Dynamic task naming based on the source set context (e.g., main -> compileJava)
-                String classesTaskName = sourceSet.getClassesTaskName()
-                String compileTaskName = sourceSet.getCompileJavaTaskName()
-                String enhanceTaskName = "hibernateEnhance${classesTaskName.capitalize()}"
+                def compileTaskName = sourceSet.compileJavaTaskName
                 def enhancement = hibernate.enhancement
 
                 // Fetch the compilation task lazily using provider mappings to prevent premature instantiation
                 def compileTaskProvider = project.tasks.named(compileTaskName, JavaCompile)
-
-                // Map to an explicitly isolated enhanced directory
-                def enhancedClassesDir = project.layout.buildDirectory.dir("enhanced/classes/java/${sourceSet.name}")
 
                 // Locate the active root JPA extension instance to inherit the specification version string
                 def extensionContainer = project.extensions.findByName('persistence')
@@ -128,63 +111,31 @@ class HibernateEnhancementPlugin implements Plugin<Project> {
                     JakartaPersistencePlugin.resolvePersistenceToolsFiles(project, jpaVersion)
                 }
 
-                // Register the task completely outside the compile task configuration execution context
-                def enhanceTaskProvider = project.tasks.register(enhanceTaskName, HibernateEnhancementTask) { enhanceTask ->
-                    enhanceTask.group = LifecycleBasePlugin.BUILD_GROUP
-                    enhanceTask.description = "Enhances entity ${classesTaskName}."
+                def enhanceAction = project.objects.newInstance(HibernateEnhanceAction)
+                enhanceAction.jpaVersion.set(activeVersionProvider)
+                enhanceAction.enhanceClasspath.from(enhanceConfigProvider)
+                enhanceAction.enhanceClasspath.from(persistenceToolsFilesProvider)
+                enhanceAction.compileClasspath.from(sourceSet.compileClasspath)
+                enhanceAction.lazyInitializationEnabled.set(enhancement.enableLazyInitialization)
+                enhanceAction.dirtyTrackingEnabled.set(enhancement.enableDirtyTracking)
+                enhanceAction.associationManagementEnabled.set(enhancement.enableAssociationManagement)
+                enhanceAction.extendedEnhancementEnabled.set(enhancement.enableExtendedEnhancement)
 
-                    // Pass the reactive JPA version provider down to the task instance
-                    enhanceTask.jpaVersion.set(activeVersionProvider)
+                compileTaskProvider.configure { compileTask ->
+                    // Register enhancement settings & toolset classpath on compileJava for accurate caching
+                    compileTask.inputs.property("hibernateJpaVersion", activeVersionProvider)
+                    compileTask.inputs.property("hibernateLazyInitialization", enhancement.enableLazyInitialization)
+                    compileTask.inputs.property("hibernateDirtyTracking", enhancement.enableDirtyTracking)
+                    compileTask.inputs.property("hibernateAssociationManagement", enhancement.enableAssociationManagement)
+                    compileTask.inputs.property("hibernateExtendedEnhancement", enhancement.enableExtendedEnhancement)
+                    compileTask.inputs.files(enhanceConfigProvider)
+                        .withNormalizer(CompileClasspathNormalizer)
+                        .withPropertyName("hibernateEnhanceClasspath")
+                    compileTask.inputs.files(persistenceToolsFilesProvider)
+                        .withNormalizer(CompileClasspathNormalizer)
+                        .withPropertyName("hibernatePersistenceToolsClasspath")
 
-                    // Inject the isolated toolset libraries containing our API SPI and provider factories
-                    enhanceTask.enhanceClasspath.from(enhanceConfigProvider)
-
-                    // 🌟 THE FIX FOR GRADLE 7.x: Target the configuration directly and map the file provider natively
-                    // We pass the lazy provider directly to project.dependencies.add() as a file collection
-                    // without nesting it inside an outer project.files() block, keeping it safe for Gradle 7.6.6
-                    enhanceTask.enhanceClasspath.from(persistenceToolsFilesProvider)
-
-                    // Pass third-party structures and module dependencies separately via compilation boundaries
-                    enhanceTask.compileClasspath.from(sourceSet.compileClasspath)
-
-                    // Properly map input/output boundaries to maintain task correctness
-                    enhanceTask.sourceClassesDir.set(compileTaskProvider.flatMap { it.getDestinationDirectory() })
-                    enhanceTask.targetClassesDir.set(enhancedClassesDir)
-
-                    // Feed extension configuration states safely into the Task fields
-                    enhanceTask.lazyInitializationEnabled.set(enhancement.enableLazyInitialization)
-                    enhanceTask.dirtyTrackingEnabled.set(enhancement.enableDirtyTracking)
-                    enhanceTask.associationManagementEnabled.set(enhancement.enableAssociationManagement)
-                    enhanceTask.extendedEnhancementEnabled.set(enhancement.enableExtendedEnhancement)
-
-                    // Hook the lifecycle dependencies safely
-                    enhanceTask.mustRunAfter(compileTaskProvider)
-                }
-
-                // 1. Register the enhanced directory on the sourceSet
-                sourceSet.output.dir(builtBy: enhanceTaskProvider, enhancedClassesDir)
-
-                // 2. Prepend enhanced classes to this sourceSet's own runtimeClasspath
-                sourceSet.runtimeClasspath = project.files(enhancedClassesDir) + sourceSet.runtimeClasspath
-
-                // 3. Configure ONLY the Jar task belonging to this specific sourceSet
-                project.tasks.matching { it.name == sourceSet.jarTaskName && it instanceof Jar }.configureEach { Jar jarTask ->
-                    def enhancedDir = enhanceTaskProvider.flatMap { it.targetClassesDir }
-                    def compiledDir = compileTaskProvider.flatMap { it.destinationDirectory }
-
-                    jarTask.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-                    jarTask.from(enhancedDir)
-
-                    jarTask.eachFile { FileCopyDetails details ->
-                        if (enhancedDir.get().file(details.path).asFile.exists() && details.file.toPath().startsWith(compiledDir.get().asFile.toPath())) {
-                            details.exclude()
-                        }
-                    }
-                }
-
-                // 4. Hook the enhancement task back into the sourceSet's classes lifecycle task
-                project.tasks.named(classesTaskName) { classesTask ->
-                    classesTask.dependsOn(enhanceTaskProvider)
+                    compileTask.doLast("hibernateEnhance", enhanceAction)
                 }
             }
         }
