@@ -4,6 +4,7 @@ import org.gradle.api.Action
 import org.gradle.api.file.ProjectLayout
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.MapProperty
 
 import javax.inject.Inject
 
@@ -31,6 +32,15 @@ abstract class JpaModelgenExtension {
     final RegularFileProperty persistenceXml
 
     /**
+     * Additional compiler annotation processor options passed to the EclipseLink
+     * {@code CanonicalModelProcessor} as {@code -A<key>=<value>} arguments.
+     *
+     * @return The lazy map property tracking processor options.
+     * @since 1.9.2
+     */
+    final MapProperty<String, String> options
+
+    /**
      * Internal tracking reference to the layout structure of the host Gradle project module.
      */
     private final ProjectLayout layout
@@ -49,6 +59,7 @@ abstract class JpaModelgenExtension {
     JpaModelgenExtension(ObjectFactory objects, ProjectLayout layout) {
         this.layout = layout
         this.persistenceXml = objects.fileProperty()
+        this.options = objects.mapProperty(String, String).convention([:])
     }
 
     /**
@@ -67,6 +78,27 @@ abstract class JpaModelgenExtension {
      */
     void setPersistenceXml(String path) {
         persistenceXml.set(layout.projectDirectory.file(path))
+    }
+
+    /**
+     * Appends a single annotation processor option key-value pair.
+     *
+     * @param key   The option key (without the {@code -A} prefix, e.g. {@code "eclipselink.canonicalmodel.suffix"}).
+     * @param value The option value.
+     * @since 1.9.2
+     */
+    void option(String key, String value) {
+        options.put(key, value)
+    }
+
+    /**
+     * Replaces all configured annotation processor options with the entries in the given map.
+     *
+     * @param values Map of processor option key-value pairs.
+     * @since 1.9.2
+     */
+    void setOptions(Map<String, String> values) {
+        options.set(values)
     }
 
 }
