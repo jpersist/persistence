@@ -237,7 +237,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
                 configureValidatePersistenceSchemaTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider)
 
-                configureLintNamedQueriesTask(project, sourceSet, extension, activeSourceFilesProvider)
+                configureLintNamedQueriesTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider)
             }
         }
     }
@@ -357,8 +357,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
             task.reflectConfigFile.set(project.layout.buildDirectory.file(targetPath))
 
-            // Natively skip task execution when the active source file list evaluates to empty
-            task.onlyIf { !activeSourceFilesProvider.get().isEmpty() }
+            // Natively skip task execution when the discovered JPA classes list evaluates to empty
+            task.onlyIf { !discoveredClassesProvider.get().isEmpty() }
         }
 
         // Wire the generated GraalVM output directory straight back as an active resource path!
@@ -431,10 +431,9 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
             def objects = project.objects
 
-            // Target the raw Java compilation output directory directly
-            def compileJavaTask = project.tasks.named(sourceSet.compileJavaTaskName, JavaCompile)
-            task.getClassesDir().set(compileJavaTask.flatMap { it.destinationDirectory })
-            task.mustRunAfter(compileJavaTask)
+            // Target the sourceSet's standard compiled classes output directory (post-weaving/enhancement)
+            task.getClassesDir().set(sourceSet.java.destinationDirectory)
+            task.dependsOn(sourceSet.classesTaskName)
 
             // FIX: Enforce an explicit dependency rule on the processResources task instance.
             // This guarantees the directory is physically present before validation triggers!
@@ -473,7 +472,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
     private static void configureLintNamedQueriesTask(Project project,
                                                       SourceSet sourceSet,
                                                       PersistenceExtension extension,
-                                                      Provider<FileTree> activeSourceFilesProvider) {
+                                                      Provider<FileTree> activeSourceFilesProvider,
+                                                      Provider<List<String>> discoveredClassesProvider) {
         // Enforce a strict named convention pattern (e.g., lintNamedQueries or lintTestNamedQueries)
         String linterTaskName = sourceSet.name == 'main' ? "lintNamedQueries" : "lint${sourceSet.name.capitalize()}NamedQueries"
 
@@ -488,7 +488,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             // Only run if the user hasn't explicitly disabled the linter configuration
             // or discovered JPA classes list is not empty
             task.onlyIf {
-                return extension.linter.enabled.getOrElse(true) && !activeSourceFilesProvider.get().isEmpty()
+                return extension.linter.enabled.getOrElse(true) && !discoveredClassesProvider.get().isEmpty()
             }
 
             // Pass the active spec version string from the top-level extension configuration block
@@ -504,10 +504,9 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             // Collects all source files but dynamically filter out any path matching the project's build directory execution tree
             task.sourceFiles.from(activeSourceFilesProvider)
 
-            // Target the raw Java compilation output directory directly
-            def compileJavaTask = project.tasks.named(sourceSet.compileJavaTaskName, JavaCompile)
-            task.compiledClassesDir.set(compileJavaTask.flatMap { it.destinationDirectory })
-            task.mustRunAfter(compileJavaTask)
+            // Target the sourceSet's standard compiled classes output directory (post-weaving/enhancement)
+            task.compiledClassesDir.set(sourceSet.java.destinationDirectory)
+            task.dependsOn(sourceSet.classesTaskName)
 
             // Feed compilation runtime configurations safely using execution views
             task.classpath.from(sourceSet.output.classesDirs)
