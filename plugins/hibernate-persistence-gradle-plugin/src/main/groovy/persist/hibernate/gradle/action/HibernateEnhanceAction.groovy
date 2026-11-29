@@ -30,24 +30,80 @@ import javax.inject.Inject
 /**
  * Post-compilation {@link Action} that performs in-place Hibernate bytecode enhancement
  * on compiled classes using a classloader-isolated {@link EnhancementWorker}.
+ * <p>
+ * This action is attached to the {@code compileJava} task's {@code doLast} hook,
+ * modifying compiled classes directly in their output destination directory via Gradle's
+ * Worker API before downstream packaging tasks consume them.
+ * </p>
  *
  * @since 1.9.2
  * @see EnhancementWorker
  */
 abstract class HibernateEnhanceAction implements Action<Task> {
 
+    /**
+     * The active JPA specification version string driving enhancement engine selection.
+     *
+     * @return The lazy property holding the JPA version string.
+     */
     abstract Property<String> getJpaVersion()
+
+    /**
+     * Toggles Hibernate lazy initialization enhancement at the bytecode level.
+     *
+     * @return The lazy property controlling lazy initialization enhancement.
+     */
     abstract Property<Boolean> getLazyInitializationEnabled()
+
+    /**
+     * Toggles Hibernate inline dirty tracking bytecode enhancement.
+     *
+     * @return The lazy property controlling dirty tracking enhancement.
+     */
     abstract Property<Boolean> getDirtyTrackingEnabled()
+
+    /**
+     * Toggles Hibernate bidirectional association management enhancement.
+     *
+     * @return The lazy property controlling association management enhancement.
+     */
     abstract Property<Boolean> getAssociationManagementEnabled()
+
+    /**
+     * Toggles extended bytecode enhancement for non-entity utility classes.
+     *
+     * @return The lazy property controlling extended enhancement.
+     */
     abstract Property<Boolean> getExtendedEnhancementEnabled()
 
+    /**
+     * Classpath containing Hibernate bytecode enhancer engine binaries and persistence tools.
+     *
+     * @return The configurable file collection for the enhancer classpath.
+     */
     abstract ConfigurableFileCollection getEnhanceClasspath()
+
+    /**
+     * Compilation classpath of the module, required for resolving entity type hierarchies.
+     *
+     * @return The configurable file collection for the compile classpath.
+     */
     abstract ConfigurableFileCollection getCompileClasspath()
 
+    /**
+     * Injected Gradle worker executor used to dispatch isolated enhancement work.
+     *
+     * @return The injected worker executor.
+     */
     @Inject
     abstract WorkerExecutor getWorkerExecutor()
 
+    /**
+     * Executes in-place Hibernate bytecode enhancement on the compiled classes directory
+     * produced by the given {@link JavaCompile} task.
+     *
+     * @param task The {@link JavaCompile} task whose compiled classes are to be enhanced.
+     */
     @Override
     void execute(Task task) {
         JavaCompile compileTask = (JavaCompile) task

@@ -19,6 +19,7 @@ import javax.inject.Inject
  * </p>
  *
  * @since 1.8.0
+ * @deprecated Replaced by {@link persist.openjpa.gradle.action.OpenJPAEnhanceAction} which performs in-place bytecode enhancement directly as a {@code doLast} action on compilation tasks.
  */
 @Deprecated
 @DisableCachingByDefault(because = "OpenJPA enhancement modifies class files in place")
@@ -93,12 +94,28 @@ abstract class OpenJPAEnhanceTask extends DefaultTask {
     @CompileClasspath
     abstract ConfigurableFileCollection getCompileClasspath()
 
+    /**
+     * Injected Gradle file system operations service used for clearing target output directories
+     * and copying unenhanced classes.
+     *
+     * @return The injected file system operations service.
+     */
     @Inject
     abstract FileSystemOperations getFileSystemOperations()
 
+    /**
+     * Injected Gradle object factory for creating file collections.
+     *
+     * @return The injected object factory.
+     */
     @Inject
     abstract ObjectFactory getObjectFactory()
 
+    /**
+     * Injected Gradle execution operations service used to fork the OpenJPA {@code PCEnhancer} process.
+     *
+     * @return The injected execution operations service.
+     */
     @Inject
     abstract ExecOperations getExecOperations()
 
@@ -109,6 +126,8 @@ abstract class OpenJPAEnhanceTask extends DefaultTask {
      * the execution classpath, and forks the OpenJPA {@code PCEnhancer} tool in an
      * isolated JVM process to perform in-place enhancement.
      * </p>
+     *
+     * @deprecated Replaced by {@link persist.openjpa.gradle.action.OpenJPAEnhanceAction#execute(org.gradle.api.Task)}.
      */
     @Deprecated
     @TaskAction

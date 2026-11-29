@@ -1,6 +1,6 @@
 plugins {
     `java-library`
-    id("io.github.jpersist.openjpa-persistence") version "1.9.0"
+    id("io.github.jpersist.openjpa-persistence") version "1.9.2"
     id("com.netflix.nebula.dependency-recommender") version "14.2.1"
 }
 

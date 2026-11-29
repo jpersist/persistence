@@ -2,6 +2,24 @@
 
 All notable changes to the **JPersist Gradle Suite Plugins** are documented in this file.
 
+## v1.9.2 - 2026-11-30
+
+### 📦 Released Plugin Version
+* **JPersist Gradle Suite Plugins:** `1.9.2` (aligned with `persistence-tools-bom:4.1.0`)
+
+### 🚀 New Features
+* **In-Place Bytecode Enhancement & Static Weaving via Compilation Actions:** Replaced separate post-compile enhancement and weaving tasks with Gradle Configuration Cache-compliant `Action<Task>` implementations (`HibernateEnhanceAction`, `EclipseWeaveAction`, and `OpenJPAEnhanceAction`) attached directly to `JavaCompile.doLast`. Bytecode transformations modify compiled `.class` files in place within the Java compilation destination directory, ensuring test classpaths, JAR archives, application execution, and downstream subprojects automatically consume enhanced and woven classes without separate output directories or duplicate class exclusions. Standalone enhancement/weaving tasks (`HibernateEnhancementTask`, `EclipseWeaveTask`, and `OpenJPAEnhanceTask`) are now deprecated ([#180](https://github.com/jpersist/persistence/issues/180)).
+* **Source-Based JPA Entity Discovery:** Refactored `JakartaPersistencePlugin` to discover JPA entity classes directly from Java source files (`sourceFiles`) instead of scanning compiled bytecode outputs. This removes `compileJava` task ordering constraints, prevents execution-time `Project` captures, and enables template-free descriptor generation to execute prior to compilation ([#179](https://github.com/jpersist/persistence/issues/179)).
+* **Custom EclipseLink Modelgen Processor Options:** Added an `options` property (`MapProperty<String, String>`) and an `option(String, String)` DSL helper to `JpaModelgenExtension`, allowing custom compiler arguments (e.g. `-Aeclipselink.canonicalmodel.subpackage.provider=true`) to be passed to EclipseLink's `CanonicalModelProcessor` lazily via `CommandLineArgumentProvider`.
+
+### 🔄 Refactoring & Improvements
+* **Pre-Compilation Descriptor Generation Lifecycle:** Configured `compileJava` to depend on `processPersistenceDescriptor` and `processResources` across all plugins, guaranteeing generated or merged `persistence.xml` descriptors are available in processed resources prior to Java compilation and annotation processing (eliminating manual `persistence.xml` template requirements for EclipseLink static metamodel generation).
+* **Refined Task Dependencies & Dynamic Skipping:** Updated `ValidatePersistenceSchema` and `LintNamedQueries` tasks to depend on `sourceSet.classesTaskName` so schema validation and query linting execute against enhanced and woven bytecode. Configured `GenerateJPAGraalVMMetadata` and `LintNamedQueries` to automatically skip execution when no JPA entities are discovered in the project.
+* **Configuration Cache Safety & Project Reference Elimination:** Replaced execution-time `Project` references (`project.copy`, `project.files`, and `project.provider`) in enhancement/weaving actions and tasks with injected Gradle services (`FileSystemOperations`, `ExecOperations`, and `ObjectFactory`), and replaced eager provider wrappers with lazy property mappings ([#179](https://github.com/jpersist/persistence/issues/179)).
+
+### 🛠️ Build, Tests & Documentation
+* **Functional Test Suites & Documentation Updates:** Updated Spock functional test fixtures, AsciiDoc user guide, and Groovydoc overviews to document in-place compilation actions, template-free descriptor generation, and modelgen options across example projects and plugin modules.
+
 ## v1.9.1 - 2026-11-19
 
 ### 📦 Released Plugin Version

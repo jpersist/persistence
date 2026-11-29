@@ -244,12 +244,13 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
     /**
      * Registers and configures a {@link ProcessPersistenceDescriptor} task for the
-     * given source set, wiring it into the build lifecycle between resource processing
-     * and class compilation.
+     * given source set, wiring it into the build lifecycle before Java compilation so that
+     * annotation processors can consume the generated descriptor.
      *
      * @param project                   The Gradle project.
      * @param sourceSet                 The source set to configure.
      * @param extension                 The persistence extension providing DSL configuration.
+     * @param activeSourceFilesProvider Lazy provider for the filtered source file tree used for incremental input tracking.
      * @param discoveredClassesProvider Lazy provider for discovered JPA entity class names.
      * @param jarFileConfigProvider     Lazy provider for the jar-file dependency configuration.
      */
@@ -330,10 +331,10 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * given source set, wiring the discovered entity class names into the GraalVM
      * {@code reflect-config.json} generation pipeline.
      *
-     * @param project                      The Gradle project.
-     * @param sourceSet                    The source set to configure.
-     * @param discoveredClassesProvider    Lazy provider for discovered JPA entity class names.
-     * @param activeSourceFilesProvider    Lazy provider for the filtered source file tree used for incremental input tracking.
+     * @param project                   The Gradle project.
+     * @param sourceSet                 The source set to configure.
+     * @param activeSourceFilesProvider Lazy provider for the filtered source file tree used for incremental input tracking.
+     * @param discoveredClassesProvider Lazy provider for discovered JPA entity class names.
      */
     private static void configureGenerateJPAGraalVMMetadataTask(Project project,
                                                                 SourceSet sourceSet,
@@ -378,11 +379,11 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * given source set, wiring multi-tenant connection profiles, discovered entity
      * classes, and an isolated classpath carrying the JPA provider and H2 driver.
      *
-     * @param project                      The Gradle project.
-     * @param sourceSet                    The source set to configure.
-     * @param extension                    The persistence extension providing DSL configuration.
-     * @param discoveredClassesProvider    Lazy provider for discovered JPA entity class names.
-     * @param activeSourceFilesProvider    Lazy provider for the filtered source file tree used for incremental input tracking.
+     * @param project                   The Gradle project.
+     * @param sourceSet                 The source set to configure.
+     * @param extension                 The persistence extension providing DSL configuration.
+     * @param activeSourceFilesProvider Lazy provider for the filtered source file tree used for incremental input tracking.
+     * @param discoveredClassesProvider Lazy provider for discovered JPA entity class names.
      */
     private static void configureValidatePersistenceSchemaTask(Project project,
                                                                SourceSet sourceSet,
@@ -461,13 +462,14 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
     /**
      * Registers and configures a {@link LintNamedQueries} task for the given source
-     * set, wiring incremental source file tracking, the linter classpath, and the
-     * JSON execution report output.
+     * set, wiring incremental source file tracking, discovered entity classes,
+     * the linter classpath, and the JSON execution report output.
      *
-     * @param project                      The Gradle project.
-     * @param sourceSet                    The source set to configure.
-     * @param extension                    The persistence extension providing linter DSL configuration.
-     * @param activeSourceFilesProvider    Lazy provider for the filtered source file tree used for incremental input tracking.
+     * @param project                   The Gradle project.
+     * @param sourceSet                 The source set to configure.
+     * @param extension                 The persistence extension providing linter DSL configuration.
+     * @param activeSourceFilesProvider Lazy provider for the filtered source file tree used for incremental input tracking.
+     * @param discoveredClassesProvider Lazy provider for discovered JPA entity class names.
      */
     private static void configureLintNamedQueriesTask(Project project,
                                                       SourceSet sourceSet,
@@ -531,17 +533,17 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * {@code persistence-plugin-info.properties} resource and constructing a
      * detached dependency configuration against Maven coordinates.
      * <p>
-     * The JPA version drives artefact selection: versions prior to 3.0 resolve
-     * {@code persistence-tools-legacy}, while 3.0 and later resolve
-     * {@code persistence-tools-jakarta}.  The tools version itself is read from
-     * the {@code persistence-tools.version} property baked into the plugin JAR at
-     * build time; if the property file is absent or empty a safe fallback version
-     * ({@code 4.1.0}) is used.
+     * The JPA version drives artefact selection: legacy versions (prior to 3.0) resolve
+     * {@code hibernate-persistence-tools}, while 3.0 and later resolve
+     * {@code hibernate-orm-persistence-tools}, alongside the H2 database driver.
+     * The tools version itself is read from the {@code persistence-tools.version} property
+     * baked into the plugin JAR at build time; if the property file is absent or empty a safe
+     * fallback version ({@code 4.1.0}) is used.
      * </p>
      *
-     * @param project            The Gradle project used to create the detached configuration.
-     * @param jpaVersion         The active JPA specification version string
-     *                           (e.g.&nbsp;{@code "2.2"} or {@code "3.1"}).
+     * @param project    The Gradle project used to create the detached configuration.
+     * @param jpaVersion The active JPA specification version string
+     *                   (e.g.&nbsp;{@code "2.2"} or {@code "3.1"}).
      * @return A {@link ConfigurableFileCollection} containing the resolved persistence
      *         tools provider JAR and its transitive dependencies.
      *
@@ -624,8 +626,18 @@ class JakartaPersistencePlugin implements Plugin<Project> {
     }
 
     /**
-     * Scans the physical Java source directories of a SourceSet (excluding build output folders)
+     * Scans the physical Java source directories of a source set (excluding build output folders)
      * and returns sorted, fully qualified class names annotated with JPA persistence annotations.
+     * <p>
+     * Parses Java source files for {@code @Entity}, {@code @Embeddable}, {@code @MappedSuperclass},
+     * and {@code @Converter} annotations matching either the {@code jakarta.persistence} or
+     * {@code javax.persistence} namespace depending on the configured version.
+     * </p>
+     *
+     * @param sourceFiles     The filtered tree of Java source files to scan.
+     * @param namespacePrefix The persistence namespace prefix ({@code "jakarta"} or {@code "javax"}).
+     * @return A list of unique, sorted fully qualified class names of discovered JPA entities.
+     * @since 1.9.0
      */
     private static List<String> discoverJpaClassesFromSources(FileTree sourceFiles, String namespacePrefix) {
         Set<String> targetSimpleAnnotations = ['Entity', 'Embeddable', 'MappedSuperclass', 'Converter'] as Set<String>

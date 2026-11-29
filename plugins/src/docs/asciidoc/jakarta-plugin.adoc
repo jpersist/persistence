@@ -697,12 +697,13 @@ NOTE: _(Since 1.7.0)_ Per-source-set tasks and configurations are only registere
 **Group:** `build` +
 **Type:** `ProcessPersistenceDescriptor`
 
-Generates or merges the `persistence.xml` descriptor for the source set.
+Generates or merges the `persistence.xml` descriptor for the source set prior to Java compilation.
 
-* **Merge mode:** When a user-provided `src/main/resources/META-INF/persistence.xml` exists, the task parses it, applies extension-defined overrides (provider, data source, properties), injects resolved `<class>` and `<jar-file>` entries, and writes the result to the destination.
+* **Merge mode:** When a user-provided `src/main/resources/META-INF/persistence.xml` (or custom `sourceFile`) exists, the task parses it, applies extension-defined overrides (provider, data source, properties), injects resolved `<class>` and `<jar-file>` entries, and writes the result to the destination directory.
 * **Generate mode:** When no source descriptor is present, the task builds a complete `persistence.xml` from scratch using the DSL configuration.
 
-The task automatically discovers JPA entity classes annotated with `@Entity`, `@Embeddable`, `@MappedSuperclass`, or `@Converter` using ASM bytecode scanning on the compiled class output.
+The task automatically discovers JPA entity classes annotated with `@Entity`, `@Embeddable`, `@MappedSuperclass`, or `@Converter` directly from Java source files (`sourceFiles`). _(Since 1.9.2, previously scanned compiled classes)_
+The `compileJava` task is configured to depend on `processPersistenceDescriptor` and `processResources`, ensuring the descriptor is ready before compilation and annotation processor execution.
 
 [cols="2,2,2,4"]
 |===
@@ -718,6 +719,11 @@ The task automatically discovers JPA entity classes annotated with `@Entity`, `@
 | _from extension_
 | The list of active (enabled) persistence unit configurations to process.
 
+| `sourceFiles`
+| `ConfigurableFileCollection`
+| _from source set_
+| The Java source files scanned for JPA entity class annotations. _(Since 1.9.2)_
+
 | `includedClasses`
 | `ListProperty<String>`
 | _auto-discovered_
@@ -728,15 +734,25 @@ The task automatically discovers JPA entity classes annotated with `@Entity`, `@
 | _from `jarFile` config_
 | Resolved JAR file names injected as `<jar-file>` elements.
 
+| `sourceFile`
+| `RegularFileProperty`
+| _optional_
+| Path to the user-provided `persistence.xml` template. When present, enables merge mode. _(Since 1.9.2)_
+
+| `destinationDirectory`
+| `DirectoryProperty`
+| `build/generated/resources/main`
+| The root output directory for the generated descriptor under `META-INF/persistence.xml`. _(Since 1.9.2)_
+
 | `persistenceXml`
 | `RegularFileProperty`
 | _optional_
-| Path to the user-provided `persistence.xml` template. When present, enables merge mode.
+| _(Deprecated since 1.9.2)_ Legacy property alias for `sourceFile`. Retained for backward compatibility.
 
 | `destinationFile`
 | `RegularFileProperty`
 | `build/generated/resources/main/META-INF/persistence.xml`
-| The output location of the generated or merged descriptor.
+| _(Deprecated since 1.9.2)_ Legacy property for the generated descriptor output file. Retained for backward compatibility.
 
 | `transformerSettings`
 | `MapProperty<String, String>`
@@ -755,7 +771,7 @@ TIP: The task is automatically skipped when no persistence units are enabled.
 Validates that the JPA entity mappings align correctly with the database schema by executing an isolated worker action via Gradle's Worker API.
 Validation is performed by an SPI-loaded `SchemaValidator` obtained via `SchemaValidatorFactory` (resolved across JPMS boot layers and classloaders via `PersistenceServiceResolver`).
 The task uses hybrid worker isolation (`JPMSWorkerSupport`): for modular projects (when a `module-info.class` descriptor is detected in the compiled output), the worker runs in a forked process using `processIsolation` configured with `--module-path`, `--add-modules`, dynamic `--add-opens` flags for Hibernate persistence tools, and bootstrap worker bridge files; for non-modular projects, it runs via fast in-process `classLoaderIsolation`. _(Since 1.9.0)_
-The task directly tracks Java compilation output directory changes (`compileJava.destinationDirectory`) and validates every active persistence unit across configured tenant profiles independently.
+The task depends on `sourceSet.classesTaskName` so that schema validation executes against compiled and enhanced/woven bytecode, tracks Java compilation output directory changes (`compileJava.destinationDirectory`), and validates every active persistence unit across configured tenant profiles independently.
 Failures are collected across the entire tenant × unit matrix and reported in a single summary.
 
 [cols="2,2,2,4"]
@@ -849,6 +865,8 @@ The generated JSON follows the GraalVM reachability metadata format and register
 
 The generated resource directory is automatically added to the source set resources, ensuring the JSON file is indexed by IDEs and packaged into the final JAR.
 
+TIP: The task is automatically skipped when no JPA entity classes are discovered in the project. _(Since 1.9.2)_
+
 [#lintnamedqueries]
 === `lintNamedQueries`
 
@@ -860,6 +878,7 @@ _Since 1.6.0_
 Performs a static, compile-time AST verification pass over all `@NamedQuery` and `@NamedStoredProcedureQuery` definitions discovered in the compiled source set output.
 The task uses ASM bytecode scanning to locate query annotations, then validates JPQL/HQL syntax and parameter naming conventions using an ANTLR4-based parser loaded via SPI (resolved via `PersistenceServiceResolver`).
 Processing runs inside an isolated Gradle worker using hybrid execution isolation (`JPMSWorkerSupport`): for modular projects containing `module-info.class`, it runs in a forked process with `processIsolation` and module path configuration; for non-modular projects, it runs using `classLoaderIsolation`. _(Since 1.9.0)_
+The task depends on `sourceSet.classesTaskName` so query AST validation executes against enhanced/woven classes. _(Since 1.9.2)_
 
 [cols="2,2,2,4"]
 |===
@@ -906,7 +925,7 @@ Processing runs inside an isolated Gradle worker using hybrid execution isolatio
 | The output JSON file containing execution metrics (processed files, skipped files, error counts) from the lint analysis pass. The report is written under the consolidated `reports/persistence/` directory.
 |===
 
-TIP: The task is automatically skipped when the linter is disabled via `persistence.main.linter.enabled = false`.
+TIP: The task is automatically skipped when the linter is disabled via `persistence.main.linter.enabled = false` or when no JPA entity classes are discovered in the project. _(Since 1.9.2)_
 
 [#consolidated-reporting-architecture]
 == Consolidated Reporting Architecture

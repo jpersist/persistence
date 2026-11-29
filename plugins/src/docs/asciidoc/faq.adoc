@@ -4,12 +4,8 @@
 [#faq-persistence-xml]
 == Do I need to write a `persistence.xml` manually?
 
-No. The plugin automatically scans your compiled classes for JPA entity annotations and generates a complete `persistence.xml`.
+No. The plugin automatically scans your source files for JPA entity annotations and generates a complete `persistence.xml` prior to Java compilation.
 If you provide a template `persistence.xml` in `src/main/resources/META-INF/`, the plugin merges your entries with the auto-detected entities.
-
-WARNING: When applying the `io.github.jpersist.eclipse-jpa-modelgen` sub-plugin, you *must* provide a `persistence.xml` template with at least the persistence unit name and the full list of entity classes.
-Without it, metamodel generation may not work correctly because the `persistence.xml` is generated _after_ the `compileJava` task.
-See xref:eclipse-plugin.adoc#jpa-static-metamodel-generation-3[EclipseLink Plugin — JPA Static Metamodel Generation] for details and a minimal template example.
 
 [#faq-hibernate-eclipselink]
 == Can I use both Hibernate and EclipseLink in the same project?
@@ -60,7 +56,7 @@ Yes. All JPersist plugins are fully compatible with Gradle's Configuration Cache
 == Does JPersist support the Java Platform Module System (JPMS)?
 
 Yes. Since v1.9.0, JPersist provides native support for JPMS modular projects (`module-info.java`).
-Worker tasks (`hibernateEnhanceClasses`, `validatePersistenceSchema`, and `lintNamedQueries`) automatically detect `module-info.class`, fork isolated worker processes, configure module paths, and dynamically open module packages for bytecode enhancement and schema validation without requiring manual JVM argument configuration.
+Build tasks and compilation actions (`hibernateEnhanceClasses`, `validatePersistenceSchema`, and `lintNamedQueries`) automatically detect `module-info.class`, fork isolated worker processes, configure module paths, and dynamically open module packages for bytecode enhancement and schema validation without requiring manual JVM argument configuration.
 See xref:configuration.adoc#java-platform-module-system[Configuration — Java Platform Module System (JPMS)] for details.
 
 TIP: If a modularized persistence module applies a model generator plugin, it must either add `requires static java.compiler;` in the `module-info.java` or disable adding `@Generated` annotation on generated static metamodel classes using provider Java compiler options.
@@ -68,10 +64,10 @@ TIP: If a modularized persistence module applies a model generator plugin, it mu
 [#faq-bytecode-enhancement]
 == Do I need a runtime `-javaagent` for bytecode enhancement?
 
-No. Both the Hibernate enhancement and EclipseLink static weaving plugins perform bytecode modification at compile time.
+No. Hibernate enhancement, EclipseLink static weaving, and OpenJPA enhancement plugins perform in-place bytecode modifications at compile time via compilation actions attached to `compileJava.doLast`.
 No runtime agent is required.
 
-See xref:hibernate-plugin.adoc#hibernateenhanceclasses[Hibernate Plugin — `hibernateEnhanceClasses`] and xref:eclipse-plugin.adoc#eclipseweaveclasses[EclipseLink Plugin — `eclipseWeaveClasses`] for details.
+See xref:hibernate-plugin.adoc#hibernate-plugin[Hibernate Plugin], xref:eclipse-plugin.adoc#eclipselink-plugin[EclipseLink Plugin], and xref:openjpa-plugin.adoc#openjpa-plugin[OpenJPA Plugin] for details.
 
 [#faq-api-docs]
 == Where can I find the API documentation?

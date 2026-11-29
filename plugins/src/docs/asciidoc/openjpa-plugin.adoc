@@ -58,7 +58,7 @@ The aggregate `io.github.jpersist.openjpa-persistence` plugin is a convenience m
 | Configures the OpenJPA annotation processor for static canonical metamodel class generation (e.g., `Entity_`), enabling type-safe Criteria API queries.
 
 | `io.github.jpersist.openjpa-enhancement`
-| Registers the `openjpa` DSL extension and creates a bytecode enhancement task for every source set whose Java source directories physically exist on disk, forking the OpenJPA `PCEnhancer` tool in an isolated JVM process.
+| Registers the `openjpa` DSL extension and configures compile-time in-place bytecode enhancement via `OpenJPAEnhanceAction` (attached to `compileJava.doLast`) for every source set whose Java source directories physically exist on disk, executing the OpenJPA `PCEnhancer` tool in an isolated JVM process.
 |===
 
 You can apply sub-plugins individually if you only need a subset of the functionality:
@@ -240,22 +240,33 @@ openjpa {
 ----
 
 [#tasks-4]
-== Tasks
+== Tasks and Actions
 
-The plugin registers the following task per Java source set.
-For the `main` source set the task name is `openjpaEnhanceClasses`; for other source sets (e.g. `test`) the source set name is used (e.g. `openjpaEnhanceTestClasses`).
+The plugin wires in-place compile-time bytecode enhancement directly into the `compileJava` task via `OpenJPAEnhanceAction` for every source set whose Java source directories physically exist on disk.
 
-NOTE: The enhancement task is only registered for source sets whose `java.srcDirs` contain at least one directory that physically exists on disk. Source sets with no on-disk Java source directories are silently skipped.
+NOTE: The enhancement configuration is only registered for source sets whose `java.srcDirs` contain at least one directory that physically exists on disk. Source sets with no on-disk Java source directories are silently skipped.
 
 In addition, all tasks inherited from the core `io.github.jpersist.jpa` plugin (`processPersistenceDescriptor`, `validatePersistenceSchema`, `generateJPAGraalVMMetadata`, `lintNamedQueries`) are also available. See xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin] for their documentation.
 
+[#openjpaenhanceaction]
+=== In-Place Bytecode Enhancement (`OpenJPAEnhanceAction`)
+
+_Since 1.9.2_
+
+Starting with v1.9.2, OpenJPA bytecode enhancement is executed directly as an in-place `Action<Task>` (`OpenJPAEnhanceAction`) attached to `compileJava.doLast`.
+Enhancement forks the OpenJPA `PCEnhancer` tool in an isolated process, transforming compiled `.class` files directly in place within the Java compilation destination directory (`compileJava.destinationDirectory`).
+
+In-place enhancement ensures that testing classpaths, application execution, JAR packaging, and downstream subprojects automatically consume enhanced classes without requiring separate output directories or duplicate class exclusions.
+
 [#openjpaenhanceclasses]
-=== `openjpaEnhanceClasses`
+=== `openjpaEnhanceClasses` (Deprecated)
 
 **Group:** `build` +
 **Type:** `OpenJPAEnhanceTask`
 
-Performs compile-time bytecode enhancement on OpenJPA entity classes by forking the OpenJPA `PCEnhancer` tool in an isolated JVM process.
+NOTE: `OpenJPAEnhanceTask` is deprecated as of v1.9.2 in favor of the in-place `OpenJPAEnhanceAction` attached to `compileJava.doLast`.
+
+The legacy standalone task performs compile-time bytecode enhancement on OpenJPA entity classes by forking the OpenJPA `PCEnhancer` tool in an isolated JVM process.
 The task reads raw compiled `.class` files from the Java compilation output directory, copies them into an isolated target directory, and runs the PCEnhancer in-place on the copies.
 
 The enhanced classes are automatically included in the final JAR with higher priority than the original unenhanced classes (using `DuplicatesStrategy.EXCLUDE`), so no additional packaging configuration is needed.

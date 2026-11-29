@@ -15,9 +15,10 @@ import persist.eclipse.gradle.task.EclipseWeaveTask
 /**
  * Main entry point for the EclipseLink Static Weaving Plugin.
  * <p>
- * This plugin applies the {@link org.gradle.api.plugins.JavaPlugin} and registers a high-performance,
- * incremental bytecode modification task for every discovered source set whose
- * {@code java.srcDirs} contain at least one directory that physically exists on disk.
+ * This plugin applies the {@link org.gradle.api.plugins.JavaPlugin} and registers in-place
+ * compile-time bytecode weaving via {@link EclipseWeaveAction} attached to {@code compileJava.doLast}
+ * for every discovered source set whose {@code java.srcDirs} contain at least one directory
+ * that physically exists on disk.
  * It programmatically triggers EclipseLink's <code>StaticWeave</code> execution framework
  * post-compilation, transforming standard JPA entities in-place within the compilation pipeline
  * output boundaries. When the {@code jpa} configuration is present (e.g.&nbsp;via
@@ -29,13 +30,12 @@ import persist.eclipse.gradle.task.EclipseWeaveTask
  * and advanced inline dirty tracking without requiring an active <code>-javaagent</code> JVM argument at runtime.
  * </p>
  * <p>
- * <b>Since 1.5.1:</b> The weaving task is automatically skipped if no
+ * <b>Since 1.5.1:</b> The weaving execution is automatically skipped if no
  * {@code META-INF/persistence.xml} is found in the processed resources output directory,
  * preventing unnecessary failures in modules that do not define a persistence unit.
  * Additionally, the plugin now resolves a source-set-specific {@code jarFile} configuration
  * (e.g.&nbsp;{@code jarFile} for {@code main}, {@code testJarFile} for {@code test}) and feeds
- * it to the {@link EclipseWeaveTask#getJarFileClasspath() jarFileClasspath}, enabling correct
- * resolution of {@code <jar-file>} entries in multi-module projects.
+ * it to the weaving action, enabling correct resolution of {@code <jar-file>} entries in multi-module projects.
  * </p>
  *
  * <p>
@@ -50,16 +50,18 @@ import persist.eclipse.gradle.task.EclipseWeaveTask
  * {@code weavingClasspath} configuration (e.g.&nbsp;{@code weavingClasspath} for {@code main},
  * {@code testWeavingClasspath} for {@code test}) with {@code canBeConsumed = false} and
  * {@code canBeResolved = true}. This configuration lazily extends from the global user-facing
- * {@code weave} configuration, isolating the weaving task execution graph. The
- * {@link EclipseWeaveTask} now reads its {@code weaveClasspath} directly from this isolated
- * internal configuration provider, protecting task property resolution states and maintaining
- * full compatibility with the Gradle Configuration Cache. The weaving task is only registered
- * for source sets that have at least one physical Java source directory present on disk.
- * Source sets with no existing {@code java.srcDirs} directories are silently skipped,
- * preventing clean IDE workspaces from being cluttered with empty tasks
- * (e.g.&nbsp;{@code eclipseWeaveTestClasses}).
+ * {@code weave} configuration, isolating the weaving execution graph.
  * </p>
  *
+ * <p>
+ * <b>Since 1.9.2:</b> The standalone {@link EclipseWeaveTask} is deprecated and replaced by
+ * {@link EclipseWeaveAction}, which executes directly as a {@code doLast} action on the
+ * {@link JavaCompile} task. Compilation is configured to depend on {@code processResources},
+ * and weaving inputs (resources directory, weaving classpath, and jar-file classpath) are
+ * registered on {@link JavaCompile} for reliable incremental build tracking and build caching.
+ * </p>
+ *
+ * @see EclipseWeaveAction
  * @see EclipseWeaveTask
  */
 class EclipseStaticWeavePlugin implements Plugin<Project> {
@@ -68,9 +70,10 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
      * Applies the EclipseLink static weaving configuration to the target project.
      * <p>
      * Creates the {@code weave} configuration, registers per-source-set
-     * {@link EclipseWeaveTask} instances with isolated classpath resolution, hooks
-     * the weave task into the build lifecycle, and provisions the default
-     * {@code org.eclipse.persistence.jpa} dependency when no user override is present.
+     * {@link EclipseWeaveAction} instances attached to {@code compileJava.doLast}
+     * with isolated classpath resolution, registers inputs on the compilation tasks,
+     * and provisions the default {@code org.eclipse.persistence.jpa} dependency when
+     * no user override is present.
      * </p>
      *
      * @param project The target Gradle project.

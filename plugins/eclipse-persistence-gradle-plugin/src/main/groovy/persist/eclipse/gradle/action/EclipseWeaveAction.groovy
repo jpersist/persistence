@@ -31,21 +31,81 @@ import javax.inject.Inject
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
+/**
+ * Post-compilation {@link Action} that performs in-place static bytecode weaving
+ * for EclipseLink entities by executing EclipseLink's {@code StaticWeave} tool
+ * in an isolated JVM process.
+ * <p>
+ * This action is attached to the {@code compileJava} task's {@code doLast} hook,
+ * modifying compiled classes directly in their output directory. It stages
+ * {@code persistence.xml} and referenced {@code <jar-file>} dependencies into a
+ * temporary sandbox directory before invoking {@code StaticWeave}.
+ * </p>
+ *
+ * @since 1.9.2
+ */
 abstract class EclipseWeaveAction implements Action<Task> {
 
     private static final Logger LOGGER = Logging.getLogger(EclipseWeaveAction)
 
+    /**
+     * The processed resources directory containing {@code META-INF/persistence.xml}.
+     *
+     * @return The directory property tracking processed resources.
+     */
     abstract DirectoryProperty getResourcesDir()
+
+    /**
+     * The classpath collection containing EclipseLink tools and runtime binaries
+     * required to execute the {@code StaticWeave} main class.
+     *
+     * @return The file collection managing the weaver runtime binaries.
+     */
     abstract ConfigurableFileCollection getWeaveClasspath()
+
+    /**
+     * The compilation classpath containing domain classes and third-party dependencies
+     * required by EclipseLink for relationship and mapping analysis.
+     *
+     * @return The file collection managing the project's compilation dependencies.
+     */
     abstract ConfigurableFileCollection getCompileClasspath()
+
+    /**
+     * The collection of resolved JAR file dependencies declared via {@code <jar-file>}
+     * entries in the {@code persistence.xml} descriptor.
+     *
+     * @return The file collection managing additional jar file dependencies.
+     */
     abstract ConfigurableFileCollection getJarFileClasspath()
 
+    /**
+     * Injected Gradle file system operations service for staging and cleanup.
+     *
+     * @return The injected file system operations service.
+     */
     @Inject
     abstract FileSystemOperations getFileSystemOperations()
 
+    /**
+     * Injected Gradle execution operations service for launching the JVM process.
+     *
+     * @return The injected execution operations service.
+     */
     @Inject
     abstract ExecOperations getExecOperations()
 
+    /**
+     * Executes in-place static bytecode weaving on the compiled classes output directory
+     * of the given {@link JavaCompile} task.
+     * <p>
+     * Stages the {@code persistence.xml} and matching {@code <jar-file>} dependencies into a
+     * temporary sandbox directory inside the compile task's temporary directory, then forks
+     * an isolated JVM process running {@code org.eclipse.persistence.tools.weaving.jpa.StaticWeave}.
+     * </p>
+     *
+     * @param task The {@link JavaCompile} task whose output classes are to be woven.
+     */
     @Override
     void execute(Task task) {
         JavaCompile compileTask = (JavaCompile) task

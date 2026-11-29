@@ -27,6 +27,7 @@ import java.nio.file.StandardCopyOption
  * </p>
  *
  * @since 1.0.0
+ * @deprecated Replaced by {@link persist.eclipse.gradle.action.EclipseWeaveAction} which performs in-place bytecode weaving directly as a {@code doLast} action on compilation tasks.
  */
 @Deprecated
 @DisableCachingByDefault(because = "Weaving modifies classes in place")
@@ -106,9 +107,20 @@ abstract class EclipseWeaveTask extends DefaultTask {
     @Classpath
     abstract ConfigurableFileCollection getJarFileClasspath()
 
+    /**
+     * Injected Gradle file system operations service used for clearing target output directories
+     * and copying staged files.
+     *
+     * @return The injected file system operations service.
+     */
     @Inject
     abstract FileSystemOperations getFileSystemOperations()
 
+    /**
+     * Injected Gradle execution operations service used to fork the {@code StaticWeave} JVM process.
+     *
+     * @return The injected execution operations service.
+     */
     @Inject
     abstract ExecOperations getExecOperations()
 
@@ -129,6 +141,7 @@ abstract class EclipseWeaveTask extends DefaultTask {
      * </p>
      *
      * @since 1.5.1 Added staging sandbox with dynamic JAR resolution from persistence.xml
+     * @deprecated Replaced by {@link persist.eclipse.gradle.action.EclipseWeaveAction#execute(org.gradle.api.Task)}.
      */
     @Deprecated
     @TaskAction

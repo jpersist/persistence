@@ -16,19 +16,26 @@ import persist.openjpa.gradle.task.OpenJPAEnhanceTask
 /**
  * Gradle plugin that performs compile-time bytecode enhancement for OpenJPA entity classes.
  * <p>
- * This plugin registers per-source-set {@link persist.openjpa.gradle.task.OpenJPAEnhanceTask}
- * instances that fork isolated JVM processes running the OpenJPA {@code PCEnhancer} tool.
+ * This plugin attaches an in-place {@link OpenJPAEnhanceAction} to {@code compileJava.doLast}
+ * that forks an isolated JVM process running the OpenJPA {@code PCEnhancer} tool.
  * Enhanced entity classes gain persistence capability hooks injected directly into the
  * compiled binaries, enabling transparent state management and dirty tracking without
  * runtime proxies or a {@code -javaagent}.
  * </p>
  * <p>
  * The plugin automatically creates an {@code enhancement} dependency configuration, sets up
- * isolated classpath resolution per source set, and hooks the enhancement task into the
- * standard Gradle build lifecycle between compilation and JAR packaging.
+ * isolated classpath resolution per source set, and registers enhancement inputs on the
+ * compilation task for reliable incremental build tracking and build caching.
+ * </p>
+ * <p>
+ * <b>Since 1.9.2:</b> The standalone {@link OpenJPAEnhanceTask} is deprecated and replaced by
+ * {@link OpenJPAEnhanceAction}, which executes directly as a {@code doLast} action on the
+ * {@link JavaCompile} task. Compilation is configured to depend on {@code processResources}.
  * </p>
  *
  * @since 1.8.0
+ * @see OpenJPAEnhanceAction
+ * @see OpenJPAEnhanceTask
  */
 class OpenJPAEnhancementPlugin implements Plugin<Project> {
 
@@ -37,8 +44,8 @@ class OpenJPAEnhancementPlugin implements Plugin<Project> {
      * <p>
      * Registers the {@code openjpa} extension container (if not already present),
      * creates per-source-set isolated classpath configurations, registers
-     * {@link OpenJPAEnhanceTask} instances that fork the OpenJPA {@code PCEnhancer}
-     * tool, hooks them into the build lifecycle, and provisions the default
+     * {@link OpenJPAEnhanceAction} instances attached to {@code compileJava.doLast},
+     * registers enhancement inputs on the compilation tasks, and provisions the default
      * {@code org.apache.openjpa:openjpa} dependency when no user override is present.
      * </p>
      *

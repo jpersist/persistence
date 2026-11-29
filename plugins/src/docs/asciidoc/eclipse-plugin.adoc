@@ -59,7 +59,7 @@ The aggregate `io.github.jpersist.eclipse-persistence` plugin is a convenience m
 | Configures EclipseLink's canonical metamodel generator (`org.eclipse.persistence.jpa.modelgen.processor`) as an annotation processor for every source set, enabling type-safe Criteria API queries.
 
 | `io.github.jpersist.eclipse-static-weave`
-| Registers the `weave` configuration and creates a static weaving task for every source set whose Java source directories physically exist on disk, enabling compile-time lazy loading, fetch graph optimizations, and inline dirty tracking without a runtime `-javaagent`.
+| Registers the `weave` configuration and configures compile-time in-place static bytecode weaving via `EclipseWeaveAction` (attached to `compileJava.doLast`) for every source set whose Java source directories physically exist on disk, enabling compile-time lazy loading, fetch graph optimizations, and inline dirty tracking without a runtime `-javaagent`.
 |===
 
 You can apply sub-plugins individually if you only need a subset of the functionality:
@@ -90,17 +90,14 @@ The `io.github.jpersist.eclipse-jpa-modelgen` sub-plugin automatically:
 * Adds `org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor` to the unified global `modelgenProcessor` configuration container (registered by the `io.github.jpersist.jpa` plugin), but only if the user has not declared any custom dependencies in the `modelgenProcessor` configuration. This allows user overrides inside `modelgenProcessor` to propagate cleanly and safely skip the built-in default. _(Since 1.7.0, previously targeted `annotationProcessor` directly since 1.5.2)_
 * Injects the `-Aeclipselink.persistencexml=<path>` compiler argument pointing to the configured `persistence.xml` location.
 * Detects localized ORM mapping descriptors (`META-INF/orm.xml` and `META-INF/eclipselink-orm.xml`) relative to the configured `persistence.xml` location and passes them to the annotation processor via the `-Aeclipselink.ormxml.location` and `-Aeclipselink.eclipselink-ormxml.location` compiler arguments. _(Since 1.5.1, compiler argument keys corrected in 1.5.2)_
+* Passes custom annotation processor options configured in `jpaModelgen.options` or via `option(key, value)` as `-A<key>=<value>` compiler arguments to the Java compilation task. _(Since 1.9.2)_
 * Registers the annotation processor generated source directory (`build/generated/sources/annotationProcessor/java/<sourceSet>`) into the source set's Java source directories for seamless IDE indexing.
 
 For each JPA entity class annotated with `@Entity`, `@Embeddable`, or `@MappedSuperclass`, EclipseLink generates a corresponding static metamodel class (e.g. `Person_`) that provides compile-time-safe attribute references for Criteria API queries.
 
-WARNING: While it is possible to work without a user-provided `persistence.xml` and rely only on the persistence DSL extension, the `io.github.jpersist.eclipse-jpa-modelgen` sub-plugin may not work properly.
-This is because in this scenario, the `persistence.xml` will be generated _after_ the `compileJava` task and without static metamodel classes.
-For this reason, the user *must* provide a `persistence.xml` template with at least the persistence unit name (mandatory) and the full list of entity classes to include.
-
 TIP: If a modularized persistence module applies a model generator plugin, it must either add `requires static java.compiler;` in the `module-info.java` or disable adding `@Generated` annotation on generated static metamodel classes using provider Java compiler options.
 
-.Example minimal `persistence.xml` template for metamodel generation
+.Example optional minimal `persistence.xml` template for metamodel generation
 [source,xml]
 ----
 <?xml version="1.0" encoding="UTF-8"?>
@@ -130,6 +127,7 @@ eclipselink {
     main {
         jpaModelgen {
             persistenceXml = 'src/main/resources/META-INF/persistence.xml'
+            option 'eclipselink.canonicalmodel.subpackage.provider', 'true'
         }
     }
 }
@@ -142,6 +140,7 @@ eclipselink {
     named("main") {
         jpaModelgen {
             persistenceXml.set(layout.projectDirectory.file("src/main/resources/META-INF/persistence.xml"))
+            option("eclipselink.canonicalmodel.subpackage.provider", "true")
         }
     }
 }
@@ -176,6 +175,11 @@ eclipselink {
 | `RegularFileProperty`
 | `src/<sourceSet>/resources/META-INF/persistence.xml`
 | Path to the `persistence.xml` file used by the EclipseLink canonical metamodel generator. Passed to the annotation processor via the `-Aeclipselink.persistencexml` compiler argument. Accepts a `RegularFileProperty` or a `String` path relative to the project directory.
+
+| `options`
+| `MapProperty<String, String>`
+| _empty_
+| Custom compiler arguments forwarded to EclipseLink's `CanonicalModelProcessor` as `-A<key>=<value>` arguments. Options can be set directly via `options.put(key, value)` or using the `option(key, value)` helper method. _(Since 1.9.2)_
 |===
 
 Example overriding the `persistence.xml` location for a custom source set:
@@ -205,22 +209,34 @@ eclipselink {
 ----
 
 [#tasks-3]
-== Tasks
+== Tasks and Actions
 
-The plugin registers the following task per Java source set.
+The plugin wires in-place compile-time static bytecode weaving directly into the `compileJava` task via `EclipseWeaveAction` for every source set whose Java source directories physically exist on disk.
 
-NOTE: _(Since 1.7.0)_ The weaving task is only registered for source sets whose `java.srcDirs` contain at least one directory that physically exists on disk. Source sets with no on-disk Java source directories are silently skipped, preventing clean IDE workspaces from being cluttered with empty tasks (e.g. `eclipseWeaveTestClasses`).
+NOTE: _(Since 1.7.0)_ Weaving configuration is only registered for source sets whose `java.srcDirs` contain at least one directory that physically exists on disk. Source sets with no on-disk Java source directories are silently skipped, preventing clean IDE workspaces from being cluttered with empty tasks (e.g. `eclipseWeaveTestClasses`).
 
 In addition, all tasks inherited from the core `io.github.jpersist.jpa` plugin (`processPersistenceDescriptor`, `validatePersistenceSchema`, `generateJPAGraalVMMetadata`, `lintNamedQueries`) are also available. See xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin] for their documentation.
 
+[#eclipseweaveaction]
+=== In-Place Static Weaving (`EclipseWeaveAction`)
+
+_Since 1.9.2_
+
+Starting with v1.9.2, static bytecode weaving is executed directly as an in-place `Action<Task>` (`EclipseWeaveAction`) attached to `compileJava.doLast`.
+Weaving transforms compiled `.class` files directly in place within the Java compilation destination directory (`compileJava.destinationDirectory`) using EclipseLink's `StaticWeave` command-line processor in an isolated JVM process.
+
+In-place modification ensures that all downstream consumers — test execution, application runs, JAR packaging, and downstream project dependencies — automatically consume woven entity classes without requiring duplicate class exclusions or separate output directory redirects.
+
 [#eclipseweaveclasses]
-=== `eclipseWeaveClasses`
+=== `eclipseWeaveClasses` (Deprecated)
 
 **Group:** `build` +
 **Type:** `EclipseWeaveTask`
 
-Performs compile-time static bytecode weaving on EclipseLink entity classes using the official EclipseLink `StaticWeave` command-line processor in an isolated JVM process.
-The task reads raw compiled `.class` files from the Java compilation output directory, executes the weaving process, and writes the woven classes to an isolated output directory.
+NOTE: `EclipseWeaveTask` is deprecated as of v1.9.2 in favor of the in-place `EclipseWeaveAction` attached to `compileJava.doLast`.
+
+The legacy standalone task performs compile-time static bytecode weaving on EclipseLink entity classes using the official EclipseLink `StaticWeave` command-line processor in an isolated JVM process.
+The task reads raw compiled `.class` files from the Java compilation output directory, executes the weaving process, and writes the woven classes to an isolated output directory (`build/woven/classes/java/<sourceSet>`).
 The task is automatically skipped if no `META-INF/persistence.xml` is found in the processed resources output directory, preventing unnecessary failures in modules that do not define a persistence unit. _(Since 1.5.1)_
 
 For the `main` source set the task name is `eclipseWeaveClasses`; for other source sets (e.g. `test`) the source set name is used (e.g. `eclipseWeaveTestClasses`).

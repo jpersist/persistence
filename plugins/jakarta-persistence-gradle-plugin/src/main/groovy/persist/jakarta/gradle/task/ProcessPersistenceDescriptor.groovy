@@ -62,7 +62,7 @@ abstract class ProcessPersistenceDescriptor extends DefaultTask {
 
     /**
      * Managed class names from the current source set to inject as
-     * {@code <class>} elements
+     * {@code <class>} elements.
      *
      * @return The lazy list property of class names.
      */
@@ -86,22 +86,45 @@ abstract class ProcessPersistenceDescriptor extends DefaultTask {
      * </p>
      *
      * @return The lazy file property tracking the source descriptor.
+     * @deprecated Use {@link #getSourceFile()} instead.
      */
     @Internal
     @Deprecated
     abstract RegularFileProperty getPersistenceXml()
 
+    /**
+     * The optional user-provided {@code persistence.xml} source template file.
+     * <p>
+     * When present, the task operates in merge mode by parsing the source file,
+     * applying extension configurations and discovered classes, and writing to the
+     * destination. When absent, the task generates the descriptor from scratch.
+     * </p>
+     *
+     * @return The lazy regular file property tracking the input source descriptor.
+     * @since 1.9.2
+     */
     @Optional
     @InputFile
     @PathSensitive(PathSensitivity.RELATIVE)
     abstract RegularFileProperty getSourceFile()
 
+    /**
+     * The output directory where the generated or merged {@code META-INF/persistence.xml}
+     * descriptor will be written.
+     *
+     * @return The lazy directory property tracking the destination resources directory.
+     * @since 1.9.2
+     */
     @OutputDirectory
     abstract DirectoryProperty getDestinationDirectory()
 
     /**
      * The output file where the generated or merged {@code persistence.xml}
      * is written.
+     * <p>
+     * Conventionally resolves to {@code META-INF/persistence.xml} inside the
+     * {@link #getDestinationDirectory() destinationDirectory}.
+     * </p>
      *
      * @return The lazy file property tracking the destination file.
      */
@@ -123,6 +146,11 @@ abstract class ProcessPersistenceDescriptor extends DefaultTask {
     @Input
     abstract MapProperty<String, String> getTransformerSettings()
 
+    /**
+     * Creates a new {@code ProcessPersistenceDescriptor} task instance and configures
+     * conventions linking {@link #getSourceFile()} with {@link #getPersistenceXml()}
+     * and {@link #getDestinationFile()} with {@link #getDestinationDirectory()}.
+     */
     @Inject
     ProcessPersistenceDescriptor() {
         getSourceFile().convention(getPersistenceXml())

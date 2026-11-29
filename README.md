@@ -27,7 +27,7 @@ Modern enterprise applications require robust persistence architectures, but sta
 
 | Traditional Build Setup               | The JPersist Advantage                                                             | Business Impact                                      |
 |:--------------------------------------|:-----------------------------------------------------------------------------------|:-----------------------------------------------------|
-| ❌ Manual `<class>` entity tagging     | **✅ Instant entity discovery** via automated bytecode scanning                   | ⚡ **Faster Onboarding** — Zero boilerplate to write |
+| ❌ Manual `<class>` entity tagging     | **✅ Instant entity discovery** via automated source scanning                     | ⚡ **Faster Onboarding** — Zero boilerplate to write |
 | ❌ Runtime query & mapping errors     | **✅ Compile-time query linting & schema validation**                              | 🛡️ **Zero Runtime Surprises** — Catch bugs in CI     |
 | ❌ Complex performance tuning setup   | **✅ Automatic bytecode enhancement & weaving** (Hibernate, EclipseLink, OpenJPA)  | 🚀 **Peak Performance** — Optimized dirty tracking   |
 | ❌ Fragile Native & Modular setups    | **✅ Out-of-the-box GraalVM metadata & JPMS modular support**                      | ☁️ **Cloud Native Ready** — Fast boot & low memory   |
@@ -56,7 +56,7 @@ Apply the plugin matching your JPA provider. The `jpa` dependency configuration 
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.hibernate-persistence' version '1.9.0'
+    id 'io.github.jpersist.hibernate-persistence' version '1.9.2'
 }
 
 dependencies {
@@ -73,7 +73,7 @@ dependencies {
 
 ```kotlin
 plugins {
-    id("io.github.jpersist.hibernate-persistence") version "1.9.0"
+    id("io.github.jpersist.hibernate-persistence") version "1.9.2"
 }
 
 dependencies {
@@ -92,7 +92,7 @@ dependencies {
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.eclipse-persistence' version '1.9.0'
+    id 'io.github.jpersist.eclipse-persistence' version '1.9.2'
 }
 
 dependencies {
@@ -110,7 +110,7 @@ dependencies {
 
 ```kotlin
 plugins {
-    id("io.github.jpersist.eclipse-persistence") version "1.9.0"
+    id("io.github.jpersist.eclipse-persistence") version "1.9.2"
 }
 
 dependencies {
@@ -130,7 +130,7 @@ dependencies {
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.openjpa-persistence' version '1.9.0'
+    id 'io.github.jpersist.openjpa-persistence' version '1.9.2'
 }
 
 dependencies {
@@ -147,7 +147,7 @@ dependencies {
 
 ```kotlin
 plugins {
-    id("io.github.jpersist.openjpa-persistence") version "1.9.0"
+    id("io.github.jpersist.openjpa-persistence") version "1.9.2"
 }
 
 dependencies {

@@ -30,23 +30,79 @@ import javax.inject.Inject
 /**
  * Post-compilation {@link Action} that performs in-place bytecode enhancement
  * for Apache OpenJPA entities using OpenJPA's {@code PCEnhancer} tool.
+ * <p>
+ * This action is attached to the {@code compileJava} task's {@code doLast} hook,
+ * modifying compiled classes directly in their output directory by executing
+ * {@code org.apache.openjpa.enhance.PCEnhancer} via {@link ExecOperations}.
+ * </p>
  *
  * @since 1.9.2
  */
 abstract class OpenJPAEnhanceAction implements Action<Task> {
 
+    /**
+     * Toggles whether the enhancer should add a default no-argument constructor
+     * to entity classes that lack one.
+     *
+     * @return The lazy property controlling default constructor generation.
+     */
     abstract Property<Boolean> getAddDefaultConstructor()
+
+    /**
+     * Toggles whether the enhancer should enforce property access restrictions
+     * on persistent entity fields.
+     *
+     * @return The lazy property controlling property restriction enforcement.
+     */
     abstract Property<Boolean> getEnforcePropertyRestrictions()
+
+    /**
+     * The processed resources directory containing {@code META-INF/persistence.xml}.
+     *
+     * @return The lazy directory property tracking the processed resources directory.
+     */
     abstract DirectoryProperty getResourcesDir()
+
+    /**
+     * The runtime classpath carrying OpenJPA core toolset binaries.
+     *
+     * @return The file collection managing the OpenJPA enhancer toolset dependencies.
+     */
     abstract ConfigurableFileCollection getEnhancerClasspath()
+
+    /**
+     * The complete compile dependencies of the module, required by OpenJPA to inspect relationship types.
+     *
+     * @return The file collection managing the project's compilation dependencies.
+     */
     abstract ConfigurableFileCollection getCompileClasspath()
 
+    /**
+     * Injected Gradle object factory for creating file collections.
+     *
+     * @return The injected object factory.
+     */
     @Inject
     abstract ObjectFactory getObjectFactory()
 
+    /**
+     * Injected Gradle execution operations service for launching the OpenJPA enhancer JVM process.
+     *
+     * @return The injected execution operations service.
+     */
     @Inject
     abstract ExecOperations getExecOperations()
 
+    /**
+     * Executes the OpenJPA bytecode enhancement process on the compiled classes directory
+     * produced by the given {@link JavaCompile} task.
+     * <p>
+     * Assembles the execution classpath (enhancer classpath, compile classpath, compiled classes,
+     * and processed resources) and forks OpenJPA's {@code PCEnhancer} tool in an isolated JVM process.
+     * </p>
+     *
+     * @param task The {@link JavaCompile} task whose compiled classes are to be enhanced.
+     */
     @Override
     void execute(Task task) {
         JavaCompile compileTask = (JavaCompile) task
