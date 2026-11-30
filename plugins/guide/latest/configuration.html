@@ -605,7 +605,7 @@ $(addBlockSwitches);
 <div id="header">
 <h1>Configuration</h1>
 <div class="details">
-<span id="revnumber">version 1.9.1</span>
+<span id="revnumber">version 1.9.2</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -646,7 +646,7 @@ Use the <code>jarFile</code> dependency configuration together with DSL jar-file
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
     id <span class="string"><span class="delimiter">'</span><span class="content">base</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.1</span><span class="delimiter">'</span></span> apply <span class="predefined-constant">false</span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span> apply <span class="predefined-constant">false</span>
 }
 
 subprojects {
@@ -661,7 +661,7 @@ subprojects {
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
     base
-    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.9.1&quot; apply false
+    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.9.2&quot; apply false
 }
 
 subprojects {
@@ -828,7 +828,7 @@ See <a href="jakarta-plugin.html#jakarta-persistence-plugin">Jakarta Persistence
 <p>JPersist provides first-class, zero-configuration support for modular Java applications using the Java Platform Module System (JPMS / <code>module-info.java</code>).</p>
 </div>
 <div class="paragraph">
-<p>When running build-time analysis and bytecode transformation tasks (<code>hibernateEnhanceClasses</code>, <code>validatePersistenceSchema</code>, and <code>lintNamedQueries</code>), JPersist automatically inspects the compiled classes directory of the target source set.
+<p>When running build-time analysis and bytecode transformation actions/tasks (such as Hibernate bytecode enhancement, <code>validatePersistenceSchema</code>, and <code>lintNamedQueries</code>), JPersist automatically inspects the compiled classes directory of the target source set.
 If a <code>module-info.class</code> descriptor is detected, the plugin configures hybrid execution isolation via the Gradle Worker API:</p>
 </div>
 <div class="ulist">
@@ -898,8 +898,8 @@ Generated source directories for metamodel classes are registered as source root
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 1.9.1<br>
-Last updated 2026-11-19 20:53:17 UTC
+Version 1.9.2<br>
+Last updated 2026-11-30 07:52:30 UTC
 </div>
 </div>
 </body>

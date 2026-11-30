@@ -605,7 +605,7 @@ $(addBlockSwitches);
 <div id="header">
 <h1>Jakarta Persistence Plugin</h1>
 <div class="details">
-<span id="revnumber">version 1.9.1</span>
+<span id="revnumber">version 1.9.2</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -671,7 +671,7 @@ It automatically applies the <code>java</code> plugin, registers a <code>persist
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.1</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -679,7 +679,7 @@ It automatically applies the <code>java</code> plugin, registers a <code>persist
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.9.1&quot;
+    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.9.2&quot;
 }</code></pre>
 </div>
 </div>
@@ -1526,12 +1526,12 @@ No additional configuration is needed — the plugin detects the legacy version 
 <strong>Type:</strong> <code>ProcessPersistenceDescriptor</code></p>
 </div>
 <div class="paragraph">
-<p>Generates or merges the <code>persistence.xml</code> descriptor for the source set.</p>
+<p>Generates or merges the <code>persistence.xml</code> descriptor for the source set prior to Java compilation.</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Merge mode:</strong> When a user-provided <code>src/main/resources/META-INF/persistence.xml</code> exists, the task parses it, applies extension-defined overrides (provider, data source, properties), injects resolved <code>&lt;class&gt;</code> and <code>&lt;jar-file&gt;</code> entries, and writes the result to the destination.</p>
+<p><strong>Merge mode:</strong> When a user-provided <code>src/main/resources/META-INF/persistence.xml</code> (or custom <code>sourceFile</code>) exists, the task parses it, applies extension-defined overrides (provider, data source, properties), injects resolved <code>&lt;class&gt;</code> and <code>&lt;jar-file&gt;</code> entries, and writes the result to the destination directory.</p>
 </li>
 <li>
 <p><strong>Generate mode:</strong> When no source descriptor is present, the task builds a complete <code>persistence.xml</code> from scratch using the DSL configuration.</p>
@@ -1539,7 +1539,8 @@ No additional configuration is needed — the plugin detects the legacy version 
 </ul>
 </div>
 <div class="paragraph">
-<p>The task automatically discovers JPA entity classes annotated with <code>@Entity</code>, <code>@Embeddable</code>, <code>@MappedSuperclass</code>, or <code>@Converter</code> using ASM bytecode scanning on the compiled class output.</p>
+<p>The task automatically discovers JPA entity classes annotated with <code>@Entity</code>, <code>@Embeddable</code>, <code>@MappedSuperclass</code>, or <code>@Converter</code> directly from Java source files (<code>sourceFiles</code>). <em>(Since 1.9.2, previously scanned compiled classes)</em>
+The <code>compileJava</code> task is configured to depend on <code>processPersistenceDescriptor</code> and <code>processResources</code>, ensuring the descriptor is ready before compilation and annotation processor execution.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -1570,6 +1571,12 @@ No additional configuration is needed — the plugin detects the legacy version 
 <td class="tableblock halign-left valign-top"><p class="tableblock">The list of active (enabled) persistence unit configurations to process.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sourceFiles</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ConfigurableFileCollection</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from source set</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Java source files scanned for JPA entity class annotations. <em>(Since 1.9.2)</em></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>includedClasses</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ListProperty&lt;String&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>auto-discovered</em></p></td>
@@ -1582,16 +1589,28 @@ No additional configuration is needed — the plugin detects the legacy version 
 <td class="tableblock halign-left valign-top"><p class="tableblock">Resolved JAR file names injected as <code>&lt;jar-file&gt;</code> elements.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sourceFile</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>RegularFileProperty</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>optional</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Path to the user-provided <code>persistence.xml</code> template. When present, enables merge mode. <em>(Since 1.9.2)</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>destinationDirectory</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DirectoryProperty</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>build/generated/resources/main</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The root output directory for the generated descriptor under <code>META-INF/persistence.xml</code>. <em>(Since 1.9.2)</em></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>persistenceXml</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>RegularFileProperty</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>optional</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Path to the user-provided <code>persistence.xml</code> template. When present, enables merge mode.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>(Deprecated since 1.9.2)</em> Legacy property alias for <code>sourceFile</code>. Retained for backward compatibility.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>destinationFile</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>RegularFileProperty</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>build/generated/resources/main/META-INF/persistence.xml</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The output location of the generated or merged descriptor.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>(Deprecated since 1.9.2)</em> Legacy property for the generated descriptor output file. Retained for backward compatibility.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>transformerSettings</code></p></td>
@@ -1624,7 +1643,7 @@ The task is automatically skipped when no persistence units are enabled.
 <p>Validates that the JPA entity mappings align correctly with the database schema by executing an isolated worker action via Gradle&#8217;s Worker API.
 Validation is performed by an SPI-loaded <code>SchemaValidator</code> obtained via <code>SchemaValidatorFactory</code> (resolved across JPMS boot layers and classloaders via <code>PersistenceServiceResolver</code>).
 The task uses hybrid worker isolation (<code>JPMSWorkerSupport</code>): for modular projects (when a <code>module-info.class</code> descriptor is detected in the compiled output), the worker runs in a forked process using <code>processIsolation</code> configured with <code>--module-path</code>, <code>--add-modules</code>, dynamic <code>--add-opens</code> flags for Hibernate persistence tools, and bootstrap worker bridge files; for non-modular projects, it runs via fast in-process <code>classLoaderIsolation</code>. <em>(Since 1.9.0)</em>
-The task directly tracks Java compilation output directory changes (<code>compileJava.destinationDirectory</code>) and validates every active persistence unit across configured tenant profiles independently.
+The task depends on <code>sourceSet.classesTaskName</code> so that schema validation executes against compiled and enhanced/woven bytecode, tracks Java compilation output directory changes (<code>compileJava.destinationDirectory</code>), and validates every active persistence unit across configured tenant profiles independently.
 Failures are collected across the entire tenant × unit matrix and reported in a single summary.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -1781,6 +1800,18 @@ The task is automatically skipped when no active persistence unit names are pres
 <div class="paragraph">
 <p>The generated resource directory is automatically added to the source set resources, ensuring the JSON file is indexed by IDEs and packaged into the final JAR.</p>
 </div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+The task is automatically skipped when no JPA entity classes are discovered in the project. <em>(Since 1.9.2)</em>
+</td>
+</tr>
+</table>
+</div>
 </div>
 <div class="sect2">
 <h3 id="lintnamedqueries">6.4. <code>lintNamedQueries</code></h3>
@@ -1794,7 +1825,8 @@ The task is automatically skipped when no active persistence unit names are pres
 <div class="paragraph">
 <p>Performs a static, compile-time AST verification pass over all <code>@NamedQuery</code> and <code>@NamedStoredProcedureQuery</code> definitions discovered in the compiled source set output.
 The task uses ASM bytecode scanning to locate query annotations, then validates JPQL/HQL syntax and parameter naming conventions using an ANTLR4-based parser loaded via SPI (resolved via <code>PersistenceServiceResolver</code>).
-Processing runs inside an isolated Gradle worker using hybrid execution isolation (<code>JPMSWorkerSupport</code>): for modular projects containing <code>module-info.class</code>, it runs in a forked process with <code>processIsolation</code> and module path configuration; for non-modular projects, it runs using <code>classLoaderIsolation</code>. <em>(Since 1.9.0)</em></p>
+Processing runs inside an isolated Gradle worker using hybrid execution isolation (<code>JPMSWorkerSupport</code>): for modular projects containing <code>module-info.class</code>, it runs in a forked process with <code>processIsolation</code> and module path configuration; for non-modular projects, it runs using <code>classLoaderIsolation</code>. <em>(Since 1.9.0)</em>
+The task depends on <code>sourceSet.classesTaskName</code> so query AST validation executes against enhanced/woven classes. <em>(Since 1.9.2)</em></p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -1869,7 +1901,7 @@ Processing runs inside an isolated Gradle worker using hybrid execution isolatio
 <div class="title">Tip</div>
 </td>
 <td class="content">
-The task is automatically skipped when the linter is disabled via <code>persistence.main.linter.enabled = false</code>.
+The task is automatically skipped when the linter is disabled via <code>persistence.main.linter.enabled = false</code> or when no JPA entity classes are discovered in the project. <em>(Since 1.9.2)</em>
 </td>
 </tr>
 </table>
@@ -1917,8 +1949,8 @@ This consolidated layout replaces the previous scattered report locations and ma
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 1.9.1<br>
-Last updated 2026-11-19 20:53:17 UTC
+Version 1.9.2<br>
+Last updated 2026-11-30 07:52:30 UTC
 </div>
 </div>
 </body>

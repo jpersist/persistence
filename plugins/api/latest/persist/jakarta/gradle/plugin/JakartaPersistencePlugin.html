@@ -70,7 +70,7 @@ if (location.href.indexOf('is-external=true') == -1) {
     <div>
         <ul class="subNavList">
             <li>Summary:&nbsp;</li>
-            <li><a href="#nested_summary">Nested</a></li>&nbsp;&nbsp;&nbsp;Field&nbsp;&nbsp;&nbsp;<li><a href="#property_summary">Property</a></li>&nbsp;&nbsp;&nbsp;<li><a href="#constructor_summary">Constructor</a></li>&nbsp;&nbsp;&nbsp;<li><a href="#method_summary">Method</a></li>&nbsp;&nbsp;&nbsp;
+            Nested&nbsp;&nbsp;&nbsp;Field&nbsp;&nbsp;&nbsp;<li><a href="#property_summary">Property</a></li>&nbsp;&nbsp;&nbsp;<li><a href="#constructor_summary">Constructor</a></li>&nbsp;&nbsp;&nbsp;<li><a href="#method_summary">Method</a></li>&nbsp;&nbsp;&nbsp;
         </ul>
         <ul class="subNavList">
             <li>&nbsp;|&nbsp;Detail:&nbsp;</li>
@@ -214,29 +214,6 @@ implements <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Plugin.
     <ul class="blockList">
         <li class="blockList">
         <!-- =========== NESTED CLASS SUMMARY =========== -->
-        
-            <ul class="blockList">
-                <li class="blockList"><a name="nested_summary"><!--   --></a>
-                    <h3>Nested Class Summary</h3>
-                    <ul class="blockList">
-                    <table class="overviewSummary" border="0" cellpadding="3" cellspacing="0" summary="Nested Class Summary table, listing nested classes, and an explanation">
-                        <caption><span>Nested classes</span><span class="tabEnd">&nbsp;</span></caption>
-                        <tr>
-                            <th class="colFirst" scope="col">Modifiers</th>
-                            <th class="colLast" scope="col">Name</th>
-                            <th class="colLast" scope="col">Description</th>
-                        </tr>
-                        
-                        <tr class="altColor">
-                            <td class="colFirst"><code><strong>class</strong></code>&nbsp;</td>
-                            <td class="colLast"><code><a href='../../../../persist/jakarta/gradle/plugin/JakartaPersistencePlugin.1.html'>JakartaPersistencePlugin.1</a></code></td>
-                            <td class="colLast"></td>
-                        </tr>
-                        
-                    </table>
-                   </ul>
-                </li>
-            </ul>
         
 
         <!-- =========== ENUM CONSTANT SUMMARY =========== -->
@@ -438,14 +415,14 @@ implements <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Plugin.
  <CODE>persistence-plugin-info.properties</CODE> resource and constructing a
  detached dependency configuration against Maven coordinates.
  <p>
- The JPA version drives artefact selection: versions prior to 3.0 resolve
- <CODE>persistence-tools-legacy</CODE>, while 3.0 and later resolve
- <CODE>persistence-tools-jakarta</CODE>.  The tools version itself is read from
- the <CODE>persistence-tools.version</CODE> property baked into the plugin JAR at
- build time; if the property file is absent or empty a safe fallback version
- (<CODE>4.1.0</CODE>) is used.
- </p> <DL><DT><B>Parameters:</B></DT><DD><code>project</code> -             The Gradle project used to create the detached configuration.</DD><DD><code>jpaVersion</code> -          The active JPA specification version string
-                           (e.g.&nbsp;<CODE>"2.2"</CODE> or <CODE>"3.1"</CODE>).</DD></DL><DL><DT><B>Returns:</B></DT><DD>A <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a> containing the resolved persistence
+ The JPA version drives artefact selection: legacy versions (prior to 3.0) resolve
+ <CODE>hibernate-persistence-tools</CODE>, while 3.0 and later resolve
+ <CODE>hibernate-orm-persistence-tools</CODE>, alongside the H2 database driver.
+ The tools version itself is read from the <CODE>persistence-tools.version</CODE> property
+ baked into the plugin JAR at build time; if the property file is absent or empty a safe
+ fallback version (<CODE>4.1.0</CODE>) is used.
+ </p> <DL><DT><B>Parameters:</B></DT><DD><code>project</code> -     The Gradle project used to create the detached configuration.</DD><DD><code>jpaVersion</code> -  The active JPA specification version string
+                   (e.g.&nbsp;<CODE>"2.2"</CODE> or <CODE>"3.1"</CODE>).</DD></DL><DL><DT><B>Returns:</B></DT><DD>A <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a> containing the resolved persistence
          tools provider JAR and its transitive dependencies.</DD></DL><DL><DT><B>Since:</B></DT><DD>1.8.0</DD></DL></p>
                             </li>
                         </ul>
@@ -484,7 +461,7 @@ implements <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Plugin.
     <div>
         <ul class="subNavList">
             <li>Summary:&nbsp;</li>
-            <li><a href="#nested_summary">Nested</a></li>&nbsp;&nbsp;&nbsp;Field&nbsp;&nbsp;&nbsp;<li><a href="#property_summary">Property</a></li>&nbsp;&nbsp;&nbsp;<li><a href="#constructor_summary">Constructor</a></li>&nbsp;&nbsp;&nbsp;<li><a href="#method_summary">Method</a></li>&nbsp;&nbsp;&nbsp;
+            Nested&nbsp;&nbsp;&nbsp;Field&nbsp;&nbsp;&nbsp;<li><a href="#property_summary">Property</a></li>&nbsp;&nbsp;&nbsp;<li><a href="#constructor_summary">Constructor</a></li>&nbsp;&nbsp;&nbsp;<li><a href="#method_summary">Method</a></li>&nbsp;&nbsp;&nbsp;
         </ul>
         <ul class="subNavList">
             <li>&nbsp;|&nbsp;Detail:&nbsp;</li>

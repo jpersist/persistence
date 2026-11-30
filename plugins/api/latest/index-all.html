@@ -153,6 +153,8 @@ if (location.href.indexOf('is-external=true') == -1) {
 <dt><span class="strong"><a href="persist/openjpa/gradle/plugin/OpenJPAPersistencePlugin.html#apply(org.gradle.api.Project)" title="Method in OpenJPAPersistencePlugin">apply(org.gradle.api.Project)</a></span> - Method in <a href="persist/openjpa/gradle/plugin/OpenJPAPersistencePlugin.html">OpenJPAPersistencePlugin</a>
 </dt><dd> <div class="block">Applies the Jakarta Persistence, OpenJPA Enhancement, and OpenJPA MetaModel Generation
  plugins to the target project.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/plugin/EclipseJpaModelgenPlugin.1.html#asArguments()" title="Method in EclipseJpaModelgenPlugin.1">asArguments()</a></span> - Method in <a href="persist/eclipse/gradle/plugin/EclipseJpaModelgenPlugin.1.html">EclipseJpaModelgenPlugin.1</a>
+</dt><dd> <div class="block"></div></dd>
 </dl>
 
     
@@ -191,6 +193,10 @@ if (location.href.indexOf('is-external=true') == -1) {
 
 <dt><span class="strong"><a href="persist/eclipse/gradle/plugin/EclipseJpaModelgenPlugin.html" title="Class in persist.eclipse.gradle.plugin">EclipseJpaModelgenPlugin</a></span> - Class in <a href="./persist/eclipse/gradle/plugin/package-summary.html">persist.eclipse.gradle.plugin</a>
 </dt><dd><div class="block">Main entry point for the EclipseLink JPA Modelgen Processor Plugin.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/plugin/EclipseJpaModelgenPlugin.1.html" title="Class in persist.eclipse.gradle.plugin.EclipseJpaModelgenPlugin">EclipseJpaModelgenPlugin.1</a></span> - Class in <a href="./persist/eclipse/gradle/plugin/package-summary.html">persist.eclipse.gradle.plugin</a>
+</dt><dd><div class="block"></div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/plugin/EclipseJpaModelgenPlugin.1.html#EclipseJpaModelgenPlugin.1()" title="Constructor in EclipseJpaModelgenPlugin.1">EclipseJpaModelgenPlugin.1()</a></span> - Constructor in <a href="persist/eclipse/gradle/plugin/EclipseJpaModelgenPlugin.1.html">EclipseJpaModelgenPlugin.1</a>
+</dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/eclipse/gradle/plugin/EclipseJpaModelgenPlugin.html#EclipseJpaModelgenPlugin()" title="Constructor in EclipseJpaModelgenPlugin">EclipseJpaModelgenPlugin()</a></span> - Constructor in <a href="persist/eclipse/gradle/plugin/EclipseJpaModelgenPlugin.html">EclipseJpaModelgenPlugin</a>
 </dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/eclipse/gradle/extension/EclipselinkExtension.html" title="Class in persist.eclipse.gradle.extension">EclipselinkExtension</a></span> - Class in <a href="./persist/eclipse/gradle/extension/package-summary.html">persist.eclipse.gradle.extension</a>
@@ -205,10 +211,16 @@ if (location.href.indexOf('is-external=true') == -1) {
 </dt><dd><div class="block">Main entry point for the EclipseLink Static Weaving Plugin.</div></dd>
 <dt><span class="strong"><a href="persist/eclipse/gradle/plugin/EclipseStaticWeavePlugin.html#EclipseStaticWeavePlugin()" title="Constructor in EclipseStaticWeavePlugin">EclipseStaticWeavePlugin()</a></span> - Constructor in <a href="persist/eclipse/gradle/plugin/EclipseStaticWeavePlugin.html">EclipseStaticWeavePlugin</a>
 </dt><dd> <div class="block"></div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/action/EclipseWeaveAction.html" title="Class in persist.eclipse.gradle.action">EclipseWeaveAction</a></span> - Class in <a href="./persist/eclipse/gradle/action/package-summary.html">persist.eclipse.gradle.action</a>
+</dt><dd><div class="block">Post-compilation <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Action.html' title='Action'>Action</a> that performs in-place static bytecode weaving
+ for EclipseLink entities by executing EclipseLink's <CODE>StaticWeave</CODE> tool
+ in an isolated JVM process.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/action/EclipseWeaveAction.html#EclipseWeaveAction()" title="Constructor in EclipseWeaveAction">EclipseWeaveAction()</a></span> - Constructor in <a href="persist/eclipse/gradle/action/EclipseWeaveAction.html">EclipseWeaveAction</a>
+</dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/eclipse/gradle/task/EclipseWeaveTask.html" title="Class in persist.eclipse.gradle.task">EclipseWeaveTask</a></span> - Class in <a href="./persist/eclipse/gradle/task/package-summary.html">persist.eclipse.gradle.task</a>
 </dt><dd><div class="block">A custom Gradle task that handles compile-time static bytecode weaving for EclipseLink entities.</div></dd>
-<dt><span class="strong"><a href="persist/eclipse/gradle/task/EclipseWeaveTask.html#EclipseWeaveTask(org.gradle.process.ExecOperations)" title="Constructor in EclipseWeaveTask">EclipseWeaveTask(org.gradle.process.ExecOperations)</a></span> - Constructor in <a href="persist/eclipse/gradle/task/EclipseWeaveTask.html">EclipseWeaveTask</a>
-</dt><dd> <div class="block">Constructs a new <CODE>EclipseWeaveTask</CODE> instance.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/task/EclipseWeaveTask.html#EclipseWeaveTask()" title="Constructor in EclipseWeaveTask">EclipseWeaveTask()</a></span> - Constructor in <a href="persist/eclipse/gradle/task/EclipseWeaveTask.html">EclipseWeaveTask</a>
+</dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html#enhance()" title="Method in HibernateEnhancementTask">enhance()</a></span> - Method in <a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>
 </dt><dd> <div class="block">Executes bytecode enhancement by submitting an <a href='../../../../persist/hibernate/gradle/worker/EnhancementWorker.html' title='EnhancementWorker'>EnhancementWorker</a> to a
  classloader-isolated worker process.</div></dd>
@@ -229,10 +241,19 @@ if (location.href.indexOf('is-external=true') == -1) {
 </dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/extension/MetaModelExtension.LogLevel.html#ERROR" title="Enum Constant in MetaModelExtension.LogLevel">ERROR</a></span> - Enum Constant in <a href="persist/openjpa/gradle/extension/MetaModelExtension.LogLevel.html">MetaModelExtension.LogLevel</a>
 </dt><dd> <div class="block">Error messages indicating processing failures.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/action/EclipseWeaveAction.html#execute(org.gradle.api.Task)" title="Method in EclipseWeaveAction">execute(org.gradle.api.Task)</a></span> - Method in <a href="persist/eclipse/gradle/action/EclipseWeaveAction.html">EclipseWeaveAction</a>
+</dt><dd> <div class="block">Executes in-place static bytecode weaving on the compiled classes output directory
+ of the given <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/compile/JavaCompile.html' title='JavaCompile'>JavaCompile</a> task.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/worker/EnhancementWorker.html#execute()" title="Method in EnhancementWorker">execute()</a></span> - Method in <a href="persist/hibernate/gradle/worker/EnhancementWorker.html">EnhancementWorker</a>
 </dt><dd> <div class="block">Executes the two-pass bytecode enhancement cycle.</div></dd>
+<dt><span class="strong"><a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html#execute(org.gradle.api.Task)" title="Method in HibernateEnhanceAction">execute(org.gradle.api.Task)</a></span> - Method in <a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html">HibernateEnhanceAction</a>
+</dt><dd> <div class="block">Executes in-place Hibernate bytecode enhancement on the compiled classes directory
+ produced by the given <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/compile/JavaCompile.html' title='JavaCompile'>JavaCompile</a> task.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/worker/LintNamedQueriesWorker.html#execute()" title="Method in LintNamedQueriesWorker">execute()</a></span> - Method in <a href="persist/jakarta/gradle/worker/LintNamedQueriesWorker.html">LintNamedQueriesWorker</a>
 </dt><dd> <div class="block">Executes the named query lint analysis inside the isolated worker process.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html#execute(org.gradle.api.Task)" title="Method in OpenJPAEnhanceAction">execute(org.gradle.api.Task)</a></span> - Method in <a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html">OpenJPAEnhanceAction</a>
+</dt><dd> <div class="block">Executes the OpenJPA bytecode enhancement process on the compiled classes directory
+ produced by the given <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/compile/JavaCompile.html' title='JavaCompile'>JavaCompile</a> task.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/worker/SchemaValidationWorker.html#execute()" title="Method in SchemaValidationWorker">execute()</a></span> - Method in <a href="persist/jakarta/gradle/worker/SchemaValidationWorker.html">SchemaValidationWorker</a>
 </dt><dd> <div class="block">Executes the multi-tenant schema validation pipeline.</div></dd>
 </dl>
@@ -259,6 +280,9 @@ if (location.href.indexOf('is-external=true') == -1) {
 <dt><span class="strong"><a href="persist/openjpa/gradle/extension/EnhancementExtension.html#getAddDefaultConstructor()" title="Method in EnhancementExtension">getAddDefaultConstructor()</a></span> - Method in <a href="persist/openjpa/gradle/extension/EnhancementExtension.html">EnhancementExtension</a>
 </dt><dd> <div class="block">Toggles whether the OpenJPA enhancer should add a default no-argument constructor
  to entity classes that lack one.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html#getAddDefaultConstructor()" title="Method in OpenJPAEnhanceAction">getAddDefaultConstructor()</a></span> - Method in <a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html">OpenJPAEnhanceAction</a>
+</dt><dd> <div class="block">Toggles whether the enhancer should add a default no-argument constructor
+ to entity classes that lack one.</div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html#getAddDefaultConstructor()" title="Method in OpenJPAEnhanceTask">getAddDefaultConstructor()</a></span> - Method in <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>
 </dt><dd> <div class="block">Toggles whether the enhancer should add a default no-argument constructor
  to entity classes that lack one.</div></dd>
@@ -270,6 +294,8 @@ if (location.href.indexOf('is-external=true') == -1) {
  during an incremental build pass.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html#getAssociationManagementEnabled()" title="Method in EnhancementWorker.Parameters">getAssociationManagementEnabled()</a></span> - Method in <a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html">EnhancementWorker.Parameters</a>
 </dt><dd> <div class="block">Whether bidirectional association management enhancement is enabled.</div></dd>
+<dt><span class="strong"><a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html#getAssociationManagementEnabled()" title="Method in HibernateEnhanceAction">getAssociationManagementEnabled()</a></span> - Method in <a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html">HibernateEnhanceAction</a>
+</dt><dd> <div class="block">Toggles Hibernate bidirectional association management enhancement.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html#getAssociationManagementEnabled()" title="Method in HibernateEnhancementTask">getAssociationManagementEnabled()</a></span> - Method in <a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>
 </dt><dd> <div class="block">Toggles whether to automatically manage bidirectional associations across mapped relationship bounds.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/ValidatePersistenceSchema.html#getClassesDir()" title="Method in ValidatePersistenceSchema">getClassesDir()</a></span> - Method in <a href="persist/jakarta/gradle/task/ValidatePersistenceSchema.html">ValidatePersistenceSchema</a>
@@ -280,6 +306,9 @@ if (location.href.indexOf('is-external=true') == -1) {
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/ValidatePersistenceSchema.html#getClasspath()" title="Method in ValidatePersistenceSchema">getClasspath()</a></span> - Method in <a href="persist/jakarta/gradle/task/ValidatePersistenceSchema.html">ValidatePersistenceSchema</a>
 </dt><dd> <div class="block">The complete runtime and compilation classpath containing the compiled entity classes,
  the JPA provider implementation binaries (Hibernate/EclipseLink), and the H2 driver.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/action/EclipseWeaveAction.html#getCompileClasspath()" title="Method in EclipseWeaveAction">getCompileClasspath()</a></span> - Method in <a href="persist/eclipse/gradle/action/EclipseWeaveAction.html">EclipseWeaveAction</a>
+</dt><dd> <div class="block">The compilation classpath containing domain classes and third-party dependencies
+ required by EclipseLink for relationship and mapping analysis.</div></dd>
 <dt><span class="strong"><a href="persist/eclipse/gradle/task/EclipseWeaveTask.html#getCompileClasspath()" title="Method in EclipseWeaveTask">getCompileClasspath()</a></span> - Method in <a href="persist/eclipse/gradle/task/EclipseWeaveTask.html">EclipseWeaveTask</a>
 </dt><dd> <div class="block">The full compilation dependencies classpath necessary for EclipseLink to inspect, map,
  and validate structural relationship models while modifying entity classes.</div></dd>
@@ -287,9 +316,13 @@ if (location.href.indexOf('is-external=true') == -1) {
 </dt><dd> <div class="block">The project's compilation classpath, merged into the worker's
  <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/URLClassLoader.html' title='URLClassLoader'>URLClassLoader</a> so Hibernate can resolve entity relationships,
  embedded types, and enums.</div></dd>
+<dt><span class="strong"><a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html#getCompileClasspath()" title="Method in HibernateEnhanceAction">getCompileClasspath()</a></span> - Method in <a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html">HibernateEnhanceAction</a>
+</dt><dd> <div class="block">Compilation classpath of the module, required for resolving entity type hierarchies.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html#getCompileClasspath()" title="Method in HibernateEnhancementTask">getCompileClasspath()</a></span> - Method in <a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>
 </dt><dd> <div class="block">The full compilation dependencies classpath necessary for Hibernate to inspect, resolve,
  and validate complex relationships or fields during the bytecode analysis phase.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html#getCompileClasspath()" title="Method in OpenJPAEnhanceAction">getCompileClasspath()</a></span> - Method in <a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html">OpenJPAEnhanceAction</a>
+</dt><dd> <div class="block">The complete compile dependencies of the module, required by OpenJPA to inspect relationship types.</div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html#getCompileClasspath()" title="Method in OpenJPAEnhanceTask">getCompileClasspath()</a></span> - Method in <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>
 </dt><dd> <div class="block">The complete compile dependencies of the module, required by OpenJPA to inspect relationship types.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html#getCompiledClassesDir()" title="Method in EnhancementWorker.Parameters">getCompiledClassesDir()</a></span> - Method in <a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html">EnhancementWorker.Parameters</a>
@@ -302,11 +335,16 @@ if (location.href.indexOf('is-external=true') == -1) {
 </dt><dd> <div class="block">The JNDI name of the data source for this persistence unit.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/PersistenceUnitExtension.html#getDescription()" title="Method in PersistenceUnitExtension">getDescription()</a></span> - Method in <a href="persist/jakarta/gradle/extension/PersistenceUnitExtension.html">PersistenceUnitExtension</a>
 </dt><dd> <div class="block">An optional human-readable description for the persistence unit.</div></dd>
+<dt><span class="strong"><a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html#getDestinationDirectory()" title="Method in ProcessPersistenceDescriptor">getDestinationDirectory()</a></span> - Method in <a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html">ProcessPersistenceDescriptor</a>
+</dt><dd> <div class="block">The output directory where the generated or merged <CODE>META-INF/persistence.xml</CODE>
+ descriptor will be written.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html#getDestinationFile()" title="Method in ProcessPersistenceDescriptor">getDestinationFile()</a></span> - Method in <a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html">ProcessPersistenceDescriptor</a>
 </dt><dd> <div class="block">The output file where the generated or merged <CODE>persistence.xml</CODE>
  is written.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html#getDirtyTrackingEnabled()" title="Method in EnhancementWorker.Parameters">getDirtyTrackingEnabled()</a></span> - Method in <a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html">EnhancementWorker.Parameters</a>
 </dt><dd> <div class="block">Whether inline dirty tracking enhancement is enabled.</div></dd>
+<dt><span class="strong"><a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html#getDirtyTrackingEnabled()" title="Method in HibernateEnhanceAction">getDirtyTrackingEnabled()</a></span> - Method in <a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html">HibernateEnhanceAction</a>
+</dt><dd> <div class="block">Toggles Hibernate inline dirty tracking bytecode enhancement.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html#getDirtyTrackingEnabled()" title="Method in HibernateEnhancementTask">getDirtyTrackingEnabled()</a></span> - Method in <a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>
 </dt><dd> <div class="block">Toggles whether to inject inline dirty tracking code directly into entity fields,
  allowing Hibernate to manage changes without relying on heavy reflections during transaction flush phases.</div></dd>
@@ -339,20 +377,37 @@ if (location.href.indexOf('is-external=true') == -1) {
 <dt><span class="strong"><a href="persist/openjpa/gradle/extension/EnhancementExtension.html#getEnforcePropertyRestrictions()" title="Method in EnhancementExtension">getEnforcePropertyRestrictions()</a></span> - Method in <a href="persist/openjpa/gradle/extension/EnhancementExtension.html">EnhancementExtension</a>
 </dt><dd> <div class="block">Toggles whether the OpenJPA enhancer should enforce property access restrictions
  on persistent entity fields.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html#getEnforcePropertyRestrictions()" title="Method in OpenJPAEnhanceAction">getEnforcePropertyRestrictions()</a></span> - Method in <a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html">OpenJPAEnhanceAction</a>
+</dt><dd> <div class="block">Toggles whether the enhancer should enforce property access restrictions
+ on persistent entity fields.</div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html#getEnforcePropertyRestrictions()" title="Method in OpenJPAEnhanceTask">getEnforcePropertyRestrictions()</a></span> - Method in <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>
 </dt><dd> <div class="block">Toggles whether the enhancer should enforce property access restrictions
  on persistent entity fields.</div></dd>
+<dt><span class="strong"><a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html#getEnhanceClasspath()" title="Method in HibernateEnhanceAction">getEnhanceClasspath()</a></span> - Method in <a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html">HibernateEnhanceAction</a>
+</dt><dd> <div class="block">Classpath containing Hibernate bytecode enhancer engine binaries and persistence tools.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html#getEnhanceClasspath()" title="Method in HibernateEnhancementTask">getEnhanceClasspath()</a></span> - Method in <a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>
 </dt><dd> <div class="block">The isolated toolset dependencies classpath carrying the JPersist persistence-tools binaries
  alongside Hibernate core binaries. </div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html#getEnhancedClassesDir()" title="Method in EnhancementWorker.Parameters">getEnhancedClassesDir()</a></span> - Method in <a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html">EnhancementWorker.Parameters</a>
 </dt><dd> <div class="block">The output directory where enhanced class files are written.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html#getEnhancerClasspath()" title="Method in OpenJPAEnhanceAction">getEnhancerClasspath()</a></span> - Method in <a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html">OpenJPAEnhanceAction</a>
+</dt><dd> <div class="block">The runtime classpath carrying OpenJPA core toolset binaries.</div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html#getEnhancerClasspath()" title="Method in OpenJPAEnhanceTask">getEnhancerClasspath()</a></span> - Method in <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>
 </dt><dd> <div class="block">The isolated runtime classpath carrying OpenJPA core toolset binaries.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/PersistenceUnitExtension.html#getExcludedUnlistedClasses()" title="Method in PersistenceUnitExtension">getExcludedUnlistedClasses()</a></span> - Method in <a href="persist/jakarta/gradle/extension/PersistenceUnitExtension.html">PersistenceUnitExtension</a>
 </dt><dd> <div class="block">Whether unlisted entity classes should be excluded from the persistence unit.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/action/EclipseWeaveAction.html#getExecOperations()" title="Method in EclipseWeaveAction">getExecOperations()</a></span> - Method in <a href="persist/eclipse/gradle/action/EclipseWeaveAction.html">EclipseWeaveAction</a>
+</dt><dd> <div class="block">Injected Gradle execution operations service for launching the JVM process.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/task/EclipseWeaveTask.html#getExecOperations()" title="Method in EclipseWeaveTask">getExecOperations()</a></span> - Method in <a href="persist/eclipse/gradle/task/EclipseWeaveTask.html">EclipseWeaveTask</a>
+</dt><dd> <div class="block">Injected Gradle execution operations service used to fork the <CODE>StaticWeave</CODE> JVM process.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html#getExecOperations()" title="Method in OpenJPAEnhanceAction">getExecOperations()</a></span> - Method in <a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html">OpenJPAEnhanceAction</a>
+</dt><dd> <div class="block">Injected Gradle execution operations service for launching the OpenJPA enhancer JVM process.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html#getExecOperations()" title="Method in OpenJPAEnhanceTask">getExecOperations()</a></span> - Method in <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>
+</dt><dd> <div class="block">Injected Gradle execution operations service used to fork the OpenJPA <CODE>PCEnhancer</CODE> process.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html#getExtendedEnhancementEnabled()" title="Method in EnhancementWorker.Parameters">getExtendedEnhancementEnabled()</a></span> - Method in <a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html">EnhancementWorker.Parameters</a>
 </dt><dd> <div class="block">Whether extended bytecode enhancement strategies are enabled.</div></dd>
+<dt><span class="strong"><a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html#getExtendedEnhancementEnabled()" title="Method in HibernateEnhanceAction">getExtendedEnhancementEnabled()</a></span> - Method in <a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html">HibernateEnhanceAction</a>
+</dt><dd> <div class="block">Toggles extended bytecode enhancement for non-entity utility classes.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html#getExtendedEnhancementEnabled()" title="Method in HibernateEnhancementTask">getExtendedEnhancementEnabled()</a></span> - Method in <a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>
 </dt><dd> <div class="block">Toggles whether to enable advanced extended bytecode enhancement strategies.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/LinterExtension.html#getFailOnError()" title="Method in LinterExtension">getFailOnError()</a></span> - Method in <a href="persist/jakarta/gradle/extension/LinterExtension.html">LinterExtension</a>
@@ -363,6 +418,14 @@ if (location.href.indexOf('is-external=true') == -1) {
  immediately fail the Gradle build.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/worker/LintNamedQueriesParameters.html#getFailOnError()" title="Method in LintNamedQueriesParameters">getFailOnError()</a></span> - Method in <a href="persist/jakarta/gradle/worker/LintNamedQueriesParameters.html">LintNamedQueriesParameters</a>
 </dt><dd> <div class="block">Whether errors should fail the build (<CODE>true</CODE>) or be logged as warnings.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/action/EclipseWeaveAction.html#getFileSystemOperations()" title="Method in EclipseWeaveAction">getFileSystemOperations()</a></span> - Method in <a href="persist/eclipse/gradle/action/EclipseWeaveAction.html">EclipseWeaveAction</a>
+</dt><dd> <div class="block">Injected Gradle file system operations service for staging and cleanup.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/task/EclipseWeaveTask.html#getFileSystemOperations()" title="Method in EclipseWeaveTask">getFileSystemOperations()</a></span> - Method in <a href="persist/eclipse/gradle/task/EclipseWeaveTask.html">EclipseWeaveTask</a>
+</dt><dd> <div class="block">Injected Gradle file system operations service used for clearing target output directories
+ and copying staged files.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html#getFileSystemOperations()" title="Method in OpenJPAEnhanceTask">getFileSystemOperations()</a></span> - Method in <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>
+</dt><dd> <div class="block">Injected Gradle file system operations service used for clearing target output directories
+ and copying unenhanced classes.</div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/extension/MetaModelExtension.html#getHeader()" title="Method in MetaModelExtension">getHeader()</a></span> - Method in <a href="persist/openjpa/gradle/extension/MetaModelExtension.html">MetaModelExtension</a>
 </dt><dd> <div class="block">Configures a custom header comment to prepend to the generated metamodel source files.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/LinterExtension.html#getIgnoreWarnings()" title="Method in LinterExtension">getIgnoreWarnings()</a></span> - Method in <a href="persist/jakarta/gradle/extension/LinterExtension.html">LinterExtension</a>
@@ -377,10 +440,13 @@ if (location.href.indexOf('is-external=true') == -1) {
 </dt><dd> <div class="block">The compiled, ASM-discovered fully qualified class names from the source set.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html#getIncludedClasses()" title="Method in ProcessPersistenceDescriptor">getIncludedClasses()</a></span> - Method in <a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html">ProcessPersistenceDescriptor</a>
 </dt><dd> <div class="block">Managed class names from the current source set to inject as
- <CODE>&lt;class&gt;</CODE> elements</div></dd>
+ <CODE>&lt;class&gt;</CODE> elements.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/worker/LintNamedQueriesParameters.html#getIncrementalPass()" title="Method in LintNamedQueriesParameters">getIncrementalPass()</a></span> - Method in <a href="persist/jakarta/gradle/worker/LintNamedQueriesParameters.html">LintNamedQueriesParameters</a>
 </dt><dd> <div class="block">Whether this execution is an incremental delta pass (<CODE>true</CODE>) or
  a full sweep (<CODE>false</CODE>).</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/action/EclipseWeaveAction.html#getJarFileClasspath()" title="Method in EclipseWeaveAction">getJarFileClasspath()</a></span> - Method in <a href="persist/eclipse/gradle/action/EclipseWeaveAction.html">EclipseWeaveAction</a>
+</dt><dd> <div class="block">The collection of resolved JAR file dependencies declared via <CODE>&lt;jar-file&gt;</CODE>
+ entries in the <CODE>persistence.xml</CODE> descriptor.</div></dd>
 <dt><span class="strong"><a href="persist/eclipse/gradle/task/EclipseWeaveTask.html#getJarFileClasspath()" title="Method in EclipseWeaveTask">getJarFileClasspath()</a></span> - Method in <a href="persist/eclipse/gradle/task/EclipseWeaveTask.html">EclipseWeaveTask</a>
 </dt><dd> <div class="block">The input collection of resolved JAR file dependencies declared via <CODE>&lt;jar-file&gt;</CODE> entries
  in the <CODE>persistence.xml</CODE> descriptor.</div></dd>
@@ -391,6 +457,8 @@ if (location.href.indexOf('is-external=true') == -1) {
  as <CODE>&lt;jar-file&gt;</CODE> elements.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html#getJpaVersion()" title="Method in EnhancementWorker.Parameters">getJpaVersion()</a></span> - Method in <a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html">EnhancementWorker.Parameters</a>
 </dt><dd> <div class="block">The JPA specification version for selecting the correct SPI provider.</div></dd>
+<dt><span class="strong"><a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html#getJpaVersion()" title="Method in HibernateEnhanceAction">getJpaVersion()</a></span> - Method in <a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html">HibernateEnhanceAction</a>
+</dt><dd> <div class="block">The active JPA specification version string driving enhancement engine selection.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html#getJpaVersion()" title="Method in HibernateEnhancementTask">getJpaVersion()</a></span> - Method in <a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>
 </dt><dd> <div class="block">The JPA specification version used to determine the annotation namespace
  (<CODE>jakarta.persistence</CODE> vs <CODE>javax.persistence</CODE>) during bytecode scanning.</div></dd>
@@ -408,6 +476,8 @@ if (location.href.indexOf('is-external=true') == -1) {
 </dt><dd> <div class="block">Whether the <a href='#getDataSource()'>data source</a> is JTA-managed.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html#getLazyInitializationEnabled()" title="Method in EnhancementWorker.Parameters">getLazyInitializationEnabled()</a></span> - Method in <a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html">EnhancementWorker.Parameters</a>
 </dt><dd> <div class="block">Whether field-level lazy initialization enhancement is enabled.</div></dd>
+<dt><span class="strong"><a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html#getLazyInitializationEnabled()" title="Method in HibernateEnhanceAction">getLazyInitializationEnabled()</a></span> - Method in <a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html">HibernateEnhanceAction</a>
+</dt><dd> <div class="block">Toggles Hibernate lazy initialization enhancement at the bytecode level.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html#getLazyInitializationEnabled()" title="Method in HibernateEnhancementTask">getLazyInitializationEnabled()</a></span> - Method in <a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>
 </dt><dd> <div class="block">Toggles whether to enhance entities to support field-level lazy initialization.
  </div></dd>
@@ -426,6 +496,10 @@ if (location.href.indexOf('is-external=true') == -1) {
 </dt><dd> <div class="block">The unique identifier for this tenant profile.</div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/extension/MetaModelExtension.html#getNaming()" title="Method in MetaModelExtension">getNaming()</a></span> - Method in <a href="persist/openjpa/gradle/extension/MetaModelExtension.html">MetaModelExtension</a>
 </dt><dd> <div class="block">Configures a custom naming policy for the generated metamodel class identifiers.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html#getObjectFactory()" title="Method in OpenJPAEnhanceAction">getObjectFactory()</a></span> - Method in <a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html">OpenJPAEnhanceAction</a>
+</dt><dd> <div class="block">Injected Gradle object factory for creating file collections.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html#getObjectFactory()" title="Method in OpenJPAEnhanceTask">getObjectFactory()</a></span> - Method in <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>
+</dt><dd> <div class="block">Injected Gradle object factory for creating file collections.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html#getOutputFile()" title="Method in GenerateJPAGraalVMMetadata">getOutputFile()</a></span> - Method in <a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html">GenerateJPAGraalVMMetadata</a>
 </dt><dd> <div class="block">The location where the final <CODE>reflect-config.json</CODE> will be written.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/PersistenceExtension.html#getOutputProperties()" title="Method in PersistenceExtension">getOutputProperties()</a></span> - Method in <a href="persist/jakarta/gradle/extension/PersistenceExtension.html">PersistenceExtension</a>
@@ -451,9 +525,13 @@ if (location.href.indexOf('is-external=true') == -1) {
 <dt><span class="strong"><a href="persist/jakarta/gradle/worker/LintNamedQueriesParameters.html#getRemovedClassFiles()" title="Method in LintNamedQueriesParameters">getRemovedClassFiles()</a></span> - Method in <a href="persist/jakarta/gradle/worker/LintNamedQueriesParameters.html">LintNamedQueriesParameters</a>
 </dt><dd> <div class="block">Relative paths of compiled class files that were removed since the
  last build pass.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/action/EclipseWeaveAction.html#getResourcesDir()" title="Method in EclipseWeaveAction">getResourcesDir()</a></span> - Method in <a href="persist/eclipse/gradle/action/EclipseWeaveAction.html">EclipseWeaveAction</a>
+</dt><dd> <div class="block">The processed resources directory containing <CODE>META-INF/persistence.xml</CODE>.</div></dd>
 <dt><span class="strong"><a href="persist/eclipse/gradle/task/EclipseWeaveTask.html#getResourcesDir()" title="Method in EclipseWeaveTask">getResourcesDir()</a></span> - Method in <a href="persist/eclipse/gradle/task/EclipseWeaveTask.html">EclipseWeaveTask</a>
 </dt><dd> <div class="block">The input directory housing configuration infrastructure metadata files, such as your
  target <CODE>persistence.xml</CODE> or ORM mapping descriptors.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html#getResourcesDir()" title="Method in OpenJPAEnhanceAction">getResourcesDir()</a></span> - Method in <a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html">OpenJPAEnhanceAction</a>
+</dt><dd> <div class="block">The processed resources directory containing <CODE>META-INF/persistence.xml</CODE>.</div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html#getResourcesDir()" title="Method in OpenJPAEnhanceTask">getResourcesDir()</a></span> - Method in <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>
 </dt><dd> <div class="block">The directory containing the processed resources (specifically META-INF/persistence.xml).</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/ValidatePersistenceSchema.html#getResourcesDir()" title="Method in ValidatePersistenceSchema">getResourcesDir()</a></span> - Method in <a href="persist/jakarta/gradle/task/ValidatePersistenceSchema.html">ValidatePersistenceSchema</a>
@@ -481,6 +559,8 @@ if (location.href.indexOf('is-external=true') == -1) {
 </dt><dd> <div class="block">The read-only input source directory containing the clean, raw compiled Java class files before enhancement.</div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html#getSourceClassesDir()" title="Method in OpenJPAEnhanceTask">getSourceClassesDir()</a></span> - Method in <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>
 </dt><dd> <div class="block">The directory containing the clean compiled .class files to be enhanced in place.</div></dd>
+<dt><span class="strong"><a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html#getSourceFile()" title="Method in ProcessPersistenceDescriptor">getSourceFile()</a></span> - Method in <a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html">ProcessPersistenceDescriptor</a>
+</dt><dd> <div class="block">The optional user-provided <CODE>persistence.xml</CODE> source template file.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html#getSourceFiles()" title="Method in GenerateJPAGraalVMMetadata">getSourceFiles()</a></span> - Method in <a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html">GenerateJPAGraalVMMetadata</a>
 </dt><dd> <div class="block">The input source files collection tracking active Java source code files (<CODE>.java</CODE>).
  </div></dd>
@@ -539,9 +619,14 @@ if (location.href.indexOf('is-external=true') == -1) {
  </div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/PersistenceExtension.html#getVersion()" title="Method in PersistenceExtension">getVersion()</a></span> - Method in <a href="persist/jakarta/gradle/extension/PersistenceExtension.html">PersistenceExtension</a>
 </dt><dd> <div class="block">The JPA specification version written into the generated <CODE>persistence.xml</CODE>.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/action/EclipseWeaveAction.html#getWeaveClasspath()" title="Method in EclipseWeaveAction">getWeaveClasspath()</a></span> - Method in <a href="persist/eclipse/gradle/action/EclipseWeaveAction.html">EclipseWeaveAction</a>
+</dt><dd> <div class="block">The classpath collection containing EclipseLink tools and runtime binaries
+ required to execute the <CODE>StaticWeave</CODE> main class.</div></dd>
 <dt><span class="strong"><a href="persist/eclipse/gradle/task/EclipseWeaveTask.html#getWeaveClasspath()" title="Method in EclipseWeaveTask">getWeaveClasspath()</a></span> - Method in <a href="persist/eclipse/gradle/task/EclipseWeaveTask.html">EclipseWeaveTask</a>
 </dt><dd> <div class="block">The standalone classpath collection carrying the EclipseLink core libraries and tool binaries
  required to execute the <CODE>StaticWeave</CODE> main class execution process.</div></dd>
+<dt><span class="strong"><a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html#getWorkerExecutor()" title="Method in HibernateEnhanceAction">getWorkerExecutor()</a></span> - Method in <a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html">HibernateEnhanceAction</a>
+</dt><dd> <div class="block">Injected Gradle worker executor used to dispatch isolated enhancement work.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html#getXmlVersion()" title="Method in ProcessPersistenceDescriptor">getXmlVersion()</a></span> - Method in <a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html">ProcessPersistenceDescriptor</a>
 </dt><dd> <div class="block">The JPA specification version to set on the root <CODE>&lt;persistence&gt;</CODE>
  element.</div></dd>
@@ -552,6 +637,11 @@ if (location.href.indexOf('is-external=true') == -1) {
 <h2 class="title">H</h2>
 <dl>
 
+<dt><span class="strong"><a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html" title="Class in persist.hibernate.gradle.action">HibernateEnhanceAction</a></span> - Class in <a href="./persist/hibernate/gradle/action/package-summary.html">persist.hibernate.gradle.action</a>
+</dt><dd><div class="block">Post-compilation <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Action.html' title='Action'>Action</a> that performs in-place Hibernate bytecode enhancement
+ on compiled classes using a classloader-isolated <a href='../../../../persist/hibernate/gradle/worker/EnhancementWorker.html' title='EnhancementWorker'>EnhancementWorker</a>.</div></dd>
+<dt><span class="strong"><a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html#HibernateEnhanceAction()" title="Constructor in HibernateEnhanceAction">HibernateEnhanceAction()</a></span> - Constructor in <a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html">HibernateEnhanceAction</a>
+</dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/plugin/HibernateEnhancementPlugin.html" title="Class in persist.hibernate.gradle.plugin">HibernateEnhancementPlugin</a></span> - Class in <a href="./persist/hibernate/gradle/plugin/package-summary.html">persist.hibernate.gradle.plugin</a>
 </dt><dd><div class="block">Main entry point for the Hibernate Bytecode Enhancement Plugin.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/plugin/HibernateEnhancementPlugin.html#HibernateEnhancementPlugin()" title="Constructor in HibernateEnhancementPlugin">HibernateEnhancementPlugin()</a></span> - Constructor in <a href="persist/hibernate/gradle/plugin/HibernateEnhancementPlugin.html">HibernateEnhancementPlugin</a>
@@ -559,7 +649,7 @@ if (location.href.indexOf('is-external=true') == -1) {
 <dt><span class="strong"><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html" title="Class in persist.hibernate.gradle.task">HibernateEnhancementTask</a></span> - Class in <a href="./persist/hibernate/gradle/task/package-summary.html">persist.hibernate.gradle.task</a>
 </dt><dd><div class="block">A custom Gradle task that performs compile-time bytecode enhancement on Hibernate entities
  using a classloader-isolated worker process.</div></dd>
-<dt><span class="strong"><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html#HibernateEnhancementTask(org.gradle.workers.WorkerExecutor)" title="Constructor in HibernateEnhancementTask">HibernateEnhancementTask(org.gradle.workers.WorkerExecutor)</a></span> - Constructor in <a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>
+<dt><span class="strong"><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html#HibernateEnhancementTask(org.gradle.workers.WorkerExecutor, org.gradle.api.file.FileSystemOperations)" title="Constructor in HibernateEnhancementTask">HibernateEnhancementTask(org.gradle.workers.WorkerExecutor, org.gradle.api.file.FileSystemOperations)</a></span> - Constructor in <a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>
 </dt><dd> <div class="block">Creates a new task instance.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/extension/HibernateExtension.html" title="Class in persist.hibernate.gradle.extension">HibernateExtension</a></span> - Class in <a href="./persist/hibernate/gradle/extension/package-summary.html">persist.hibernate.gradle.extension</a>
 </dt><dd><div class="block">Root extension configuration block for Hibernate Persistence Utilities.</div></dd>
@@ -594,10 +684,6 @@ if (location.href.indexOf('is-external=true') == -1) {
 
 <dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html" title="Class in persist.jakarta.gradle.plugin">JakartaPersistencePlugin</a></span> - Class in <a href="./persist/jakarta/gradle/plugin/package-summary.html">persist.jakarta.gradle.plugin</a>
 </dt><dd><div class="block">Gradle plugin that manages Jakarta Persistence (JPA) descriptor generation.</div></dd>
-<dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.1.html" title="Class in persist.jakarta.gradle.plugin.JakartaPersistencePlugin">JakartaPersistencePlugin.1</a></span> - Class in <a href="./persist/jakarta/gradle/plugin/package-summary.html">persist.jakarta.gradle.plugin</a>
-</dt><dd><div class="block"></div></dd>
-<dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.1.html#JakartaPersistencePlugin.1()" title="Constructor in JakartaPersistencePlugin.1">JakartaPersistencePlugin.1()</a></span> - Constructor in <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.1.html">JakartaPersistencePlugin.1</a>
-</dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html#JakartaPersistencePlugin()" title="Constructor in JakartaPersistencePlugin">JakartaPersistencePlugin()</a></span> - Constructor in <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html">JakartaPersistencePlugin</a>
 </dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html#JAR_LOCATION_ATTRIBUTE" title="Property in JakartaPersistencePlugin">JAR_LOCATION_ATTRIBUTE</a></span> - Property in <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html">JakartaPersistencePlugin</a>
@@ -716,14 +802,19 @@ if (location.href.indexOf('is-external=true') == -1) {
 <h2 class="title">O</h2>
 <dl>
 
+<dt><span class="strong"><a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html" title="Class in persist.openjpa.gradle.action">OpenJPAEnhanceAction</a></span> - Class in <a href="./persist/openjpa/gradle/action/package-summary.html">persist.openjpa.gradle.action</a>
+</dt><dd><div class="block">Post-compilation <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Action.html' title='Action'>Action</a> that performs in-place bytecode enhancement
+ for Apache OpenJPA entities using OpenJPA's <CODE>PCEnhancer</CODE> tool.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html#OpenJPAEnhanceAction()" title="Constructor in OpenJPAEnhanceAction">OpenJPAEnhanceAction()</a></span> - Constructor in <a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html">OpenJPAEnhanceAction</a>
+</dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/plugin/OpenJPAEnhancementPlugin.html" title="Class in persist.openjpa.gradle.plugin">OpenJPAEnhancementPlugin</a></span> - Class in <a href="./persist/openjpa/gradle/plugin/package-summary.html">persist.openjpa.gradle.plugin</a>
 </dt><dd><div class="block">Gradle plugin that performs compile-time bytecode enhancement for OpenJPA entity classes.</div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/plugin/OpenJPAEnhancementPlugin.html#OpenJPAEnhancementPlugin()" title="Constructor in OpenJPAEnhancementPlugin">OpenJPAEnhancementPlugin()</a></span> - Constructor in <a href="persist/openjpa/gradle/plugin/OpenJPAEnhancementPlugin.html">OpenJPAEnhancementPlugin</a>
 </dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html" title="Class in persist.openjpa.gradle.task">OpenJPAEnhanceTask</a></span> - Class in <a href="./persist/openjpa/gradle/task/package-summary.html">persist.openjpa.gradle.task</a>
 </dt><dd><div class="block">A custom Gradle task that handles compile-time bytecode enhancement for Apache OpenJPA entities.</div></dd>
-<dt><span class="strong"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html#OpenJPAEnhanceTask(org.gradle.process.ExecOperations)" title="Constructor in OpenJPAEnhanceTask">OpenJPAEnhanceTask(org.gradle.process.ExecOperations)</a></span> - Constructor in <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>
-</dt><dd> <div class="block">Constructs a new <CODE>OpenJPAEnhanceTask</CODE> instance.</div></dd>
+<dt><span class="strong"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html#OpenJPAEnhanceTask()" title="Constructor in OpenJPAEnhanceTask">OpenJPAEnhanceTask()</a></span> - Constructor in <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>
+</dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/extension/OpenJPAExtension.html" title="Class in persist.openjpa.gradle.extension">OpenJPAExtension</a></span> - Class in <a href="./persist/openjpa/gradle/extension/package-summary.html">persist.openjpa.gradle.extension</a>
 </dt><dd><div class="block">Source-set-scoped configuration container for OpenJPA tools.</div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/extension/OpenJPAExtension.html#OpenJPAExtension(java.lang.String, org.gradle.api.model.ObjectFactory)" title="Constructor in OpenJPAExtension">OpenJPAExtension(java.lang.String, org.gradle.api.model.ObjectFactory)</a></span> - Constructor in <a href="persist/openjpa/gradle/extension/OpenJPAExtension.html">OpenJPAExtension</a>
@@ -737,6 +828,11 @@ if (location.href.indexOf('is-external=true') == -1) {
 </dt><dd><div class="block">An aggregate utility plugin that configures a comprehensive OpenJPA toolbelt out-of-the-box.</div></dd>
 <dt><span class="strong"><a href="persist/openjpa/gradle/plugin/OpenJPAPersistencePlugin.html#OpenJPAPersistencePlugin()" title="Constructor in OpenJPAPersistencePlugin">OpenJPAPersistencePlugin()</a></span> - Constructor in <a href="persist/openjpa/gradle/plugin/OpenJPAPersistencePlugin.html">OpenJPAPersistencePlugin</a>
 </dt><dd> <div class="block"></div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/extension/JpaModelgenExtension.html#option(java.lang.String, java.lang.String)" title="Method in JpaModelgenExtension">option(java.lang.String, java.lang.String)</a></span> - Method in <a href="persist/eclipse/gradle/extension/JpaModelgenExtension.html">JpaModelgenExtension</a>
+</dt><dd> <div class="block">Appends a single annotation processor option key-value pair.</div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/extension/JpaModelgenExtension.html#options" title="Property in JpaModelgenExtension">options</a></span> - Property in <a href="persist/eclipse/gradle/extension/JpaModelgenExtension.html">JpaModelgenExtension</a>
+</dt><dd> <div class="block">Additional compiler annotation processor options passed to the EclipseLink
+ <CODE>CanonicalModelProcessor</CODE> as <CODE>-A&lt;key&gt;=&lt;value&gt;</CODE> arguments.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/PersistenceExtension.html#outputProperty(java.lang.String, java.lang.String)" title="Method in PersistenceExtension">outputProperty(java.lang.String, java.lang.String)</a></span> - Method in <a href="persist/jakarta/gradle/extension/PersistenceExtension.html">PersistenceExtension</a>
 </dt><dd> <div class="block">Sets a single XML transformer output property.</div></dd>
 </dl>
@@ -770,7 +866,9 @@ if (location.href.indexOf('is-external=true') == -1) {
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html" title="Class in persist.jakarta.gradle.task">ProcessPersistenceDescriptor</a></span> - Class in <a href="./persist/jakarta/gradle/task/package-summary.html">persist.jakarta.gradle.task</a>
 </dt><dd><div class="block">Gradle task that generates or merges a JPA <CODE>persistence.xml</CODE> descriptor.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html#ProcessPersistenceDescriptor()" title="Constructor in ProcessPersistenceDescriptor">ProcessPersistenceDescriptor()</a></span> - Constructor in <a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html">ProcessPersistenceDescriptor</a>
-</dt><dd> <div class="block"></div></dd>
+</dt><dd> <div class="block">Creates a new <CODE>ProcessPersistenceDescriptor</CODE> task instance and configures
+ conventions linking <a href='#getSourceFile()'>getSourceFile()</a> with <a href='#getPersistenceXml()'>getPersistenceXml()</a>
+ and <a href='#getDestinationFile()'>getDestinationFile()</a> with <a href='#getDestinationDirectory()'>getDestinationDirectory()</a>.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/PersistenceUnitExtension.html#properties(Closure<?>)" title="Method in PersistenceUnitExtension">properties(Closure&lt;?&gt;)</a></span> - Method in <a href="persist/jakarta/gradle/extension/PersistenceUnitExtension.html">PersistenceUnitExtension</a>
 </dt><dd> <div class="block">Configures vendor-specific properties using a DSL closure.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/PersistenceUnitExtension.html#property(java.lang.String, java.lang.String)" title="Method in PersistenceUnitExtension">property(java.lang.String, java.lang.String)</a></span> - Method in <a href="persist/jakarta/gradle/extension/PersistenceUnitExtension.html">PersistenceUnitExtension</a>
@@ -815,6 +913,8 @@ if (location.href.indexOf('is-external=true') == -1) {
  database schema inside an isolated worker process.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/worker/SchemaValidationWorker.html#SchemaValidationWorker()" title="Constructor in SchemaValidationWorker">SchemaValidationWorker()</a></span> - Constructor in <a href="persist/jakarta/gradle/worker/SchemaValidationWorker.html">SchemaValidationWorker</a>
 </dt><dd> <div class="block"></div></dd>
+<dt><span class="strong"><a href="persist/eclipse/gradle/extension/JpaModelgenExtension.html#setOptions(Map<String, String>)" title="Method in JpaModelgenExtension">setOptions(Map&lt;String, String&gt;)</a></span> - Method in <a href="persist/eclipse/gradle/extension/JpaModelgenExtension.html">JpaModelgenExtension</a>
+</dt><dd> <div class="block">Replaces all configured annotation processor options with the entries in the given map.</div></dd>
 <dt><span class="strong"><a href="persist/eclipse/gradle/extension/JpaModelgenExtension.html#setPersistenceXml(java.lang.String)" title="Method in JpaModelgenExtension">setPersistenceXml(java.lang.String)</a></span> - Method in <a href="persist/eclipse/gradle/extension/JpaModelgenExtension.html">JpaModelgenExtension</a>
 </dt><dd> <div class="block">Operator overload shortcut allowing developers to assign the <CODE>persistence.xml</CODE> location
  using a simple Groovy String path syntax.</div></dd>
@@ -871,8 +971,6 @@ if (location.href.indexOf('is-external=true') == -1) {
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/registry/JPAVersionStrategyRegistry.html#version" title="Property in JPAVersionStrategyRegistry">version</a></span> - Property in <a href="persist/jakarta/gradle/task/registry/JPAVersionStrategyRegistry.html">JPAVersionStrategyRegistry</a>
 </dt><dd> <div class="block">The XML version for the <CODE>&lt;persistence&gt;</CODE> root element.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/worker/LintNamedQueriesWorker.StoredProcedureDataExtractor.1.1.html#visit(java.lang.String, java.lang.Object)" title="Method in LintNamedQueriesWorker.StoredProcedureDataExtractor.1.1">visit(java.lang.String, java.lang.Object)</a></span> - Method in <a href="persist/jakarta/gradle/worker/LintNamedQueriesWorker.StoredProcedureDataExtractor.1.1.html">LintNamedQueriesWorker.StoredProcedureDataExtractor.1.1</a>
-</dt><dd> <div class="block"></div></dd>
-<dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.1.html#visitAnnotation(java.lang.String, boolean)" title="Method in JakartaPersistencePlugin.1">visitAnnotation(java.lang.String, boolean)</a></span> - Method in <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.1.html">JakartaPersistencePlugin.1</a>
 </dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/worker/LintNamedQueriesWorker.StoredProcedureDataExtractor.1.html#visitAnnotation(java.lang.String, java.lang.String)" title="Method in LintNamedQueriesWorker.StoredProcedureDataExtractor.1">visitAnnotation(java.lang.String, java.lang.String)</a></span> - Method in <a href="persist/jakarta/gradle/worker/LintNamedQueriesWorker.StoredProcedureDataExtractor.1.html">LintNamedQueriesWorker.StoredProcedureDataExtractor.1</a>
 </dt><dd> <div class="block"></div></dd>

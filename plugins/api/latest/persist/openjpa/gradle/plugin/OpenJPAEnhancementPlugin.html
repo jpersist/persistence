@@ -112,17 +112,22 @@ implements <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Plugin.
 
     <p> Gradle plugin that performs compile-time bytecode enhancement for OpenJPA entity classes.
  <p>
- This plugin registers per-source-set <a href='../../../../persist/openjpa/gradle/task/OpenJPAEnhanceTask.html' title='OpenJPAEnhanceTask'>OpenJPAEnhanceTask</a>
- instances that fork isolated JVM processes running the OpenJPA <CODE>PCEnhancer</CODE> tool.
+ This plugin attaches an in-place <a href='../../../../persist/openjpa/gradle/action/OpenJPAEnhanceAction.html' title='OpenJPAEnhanceAction'>OpenJPAEnhanceAction</a> to <CODE>compileJava.doLast</CODE>
+ that forks an isolated JVM process running the OpenJPA <CODE>PCEnhancer</CODE> tool.
  Enhanced entity classes gain persistence capability hooks injected directly into the
  compiled binaries, enabling transparent state management and dirty tracking without
  runtime proxies or a <CODE>-javaagent</CODE>.
  </p>
  <p>
  The plugin automatically creates an <CODE>enhancement</CODE> dependency configuration, sets up
- isolated classpath resolution per source set, and hooks the enhancement task into the
- standard Gradle build lifecycle between compilation and JAR packaging.
- </p> <DL><DT><B>Since:</B></DT><DD>1.8.0</DD></DL></p>
+ isolated classpath resolution per source set, and registers enhancement inputs on the
+ compilation task for reliable incremental build tracking and build caching.
+ </p>
+ <p>
+ <b>Since 1.9.2:</b> The standalone <a href='../../../../persist/openjpa/gradle/task/OpenJPAEnhanceTask.html' title='OpenJPAEnhanceTask'>OpenJPAEnhanceTask</a> is deprecated and replaced by
+ <a href='../../../../persist/openjpa/gradle/action/OpenJPAEnhanceAction.html' title='OpenJPAEnhanceAction'>OpenJPAEnhanceAction</a>, which executes directly as a <CODE>doLast</CODE> action on the
+ <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/compile/JavaCompile.html' title='JavaCompile'>JavaCompile</a> task. Compilation is configured to depend on <CODE>processResources</CODE>.
+ </p> <DL><DT><B>Since:</B></DT><DD>1.8.0</DD></DL><DL><DT><B>See Also:</B></DT><DD><a href='../../../../persist/openjpa/gradle/action/OpenJPAEnhanceAction.html' title='OpenJPAEnhanceAction'>OpenJPAEnhanceAction</a></DD><DD><a href='../../../../persist/openjpa/gradle/task/OpenJPAEnhanceTask.html' title='OpenJPAEnhanceTask'>OpenJPAEnhanceTask</a></DD></DL></p>
 
           </li>
     </ul>
@@ -265,8 +270,8 @@ implements <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Plugin.
  <p>
  Registers the <CODE>openjpa</CODE> extension container (if not already present),
  creates per-source-set isolated classpath configurations, registers
- <a href='../../../../persist/openjpa/gradle/task/OpenJPAEnhanceTask.html' title='OpenJPAEnhanceTask'>OpenJPAEnhanceTask</a> instances that fork the OpenJPA <CODE>PCEnhancer</CODE>
- tool, hooks them into the build lifecycle, and provisions the default
+ <a href='../../../../persist/openjpa/gradle/action/OpenJPAEnhanceAction.html' title='OpenJPAEnhanceAction'>OpenJPAEnhanceAction</a> instances attached to <CODE>compileJava.doLast</CODE>,
+ registers enhancement inputs on the compilation tasks, and provisions the default
  <CODE>org.apache.openjpa:openjpa</CODE> dependency when no user override is present.
  </p> <DL><DT><B>Parameters:</B></DT><DD><code>project</code> -  The target Gradle project.</DD></DL></p>
                             </li>

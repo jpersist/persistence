@@ -605,7 +605,7 @@ $(addBlockSwitches);
 <div id="header">
 <h1>Examples</h1>
 <div class="details">
-<span id="revnumber">version 1.9.1</span>
+<span id="revnumber">version 1.9.2</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -639,7 +639,7 @@ Each example demonstrates a minimal JPA project using one of the supported plugi
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
     id <span class="string"><span class="delimiter">'</span><span class="content">java-library</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
 }
 
 dependencies {
@@ -658,7 +658,7 @@ repositories {
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
     `java-library`
-    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.9.0&quot;
+    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.9.2&quot;
 }
 
 dependencies {
@@ -688,7 +688,7 @@ repositories {
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
     id <span class="string"><span class="delimiter">'</span><span class="content">java-library</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
 }
 
 dependencies {
@@ -709,7 +709,7 @@ repositories {
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
     `java-library`
-    id(&quot;io.github.jpersist.eclipse-persistence&quot;) version &quot;1.9.0&quot;
+    id(&quot;io.github.jpersist.eclipse-persistence&quot;) version &quot;1.9.2&quot;
 }
 
 dependencies {
@@ -741,7 +741,7 @@ repositories {
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
     id <span class="string"><span class="delimiter">'</span><span class="content">java-library</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
     id <span class="string"><span class="delimiter">'</span><span class="content">com.netflix.nebula.dependency-recommender</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">14.2.1</span><span class="delimiter">'</span></span>
 }
 
@@ -780,7 +780,7 @@ repositories {
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
     `java-library`
-    id(&quot;io.github.jpersist.openjpa-persistence&quot;) version &quot;1.9.0&quot;
+    id(&quot;io.github.jpersist.openjpa-persistence&quot;) version &quot;1.9.2&quot;
     id(&quot;com.netflix.nebula.dependency-recommender&quot;) version &quot;14.2.1&quot;
 }
 
@@ -831,7 +831,7 @@ It explicitly configures a persistence unit with a provider class and custom pro
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
     id <span class="string"><span class="delimiter">'</span><span class="content">java-library</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
 }
 
 dependencies {
@@ -862,7 +862,7 @@ repositories {
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
     `java-library`
-    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.9.0&quot;
+    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.9.2&quot;
 }
 
 dependencies {
@@ -1034,9 +1034,7 @@ The plugin merges auto-detected entity classes with the entries defined in this 
 <div class="title">Tip</div>
 </td>
 <td class="content">
-Providing a <code>persistence.xml</code> template is optional when using the Hibernate or core JPA plugin.
-However, it is <strong>required</strong> when applying the <code>io.github.jpersist.eclipse-jpa-modelgen</code> sub-plugin.
-See <a href="eclipse-plugin.html#eclipselink-plugin">EclipseLink Plugin</a> for details.
+Providing a <code>persistence.xml</code> template is optional across all plugins. When omitted, the plugin automatically generates a complete descriptor from scratch based on the DSL configuration and discovered entity classes.
 </td>
 </tr>
 </table>
@@ -1046,8 +1044,8 @@ See <a href="eclipse-plugin.html#eclipselink-plugin">EclipseLink Plugin</a> for 
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 1.9.1<br>
-Last updated 2026-11-19 20:53:17 UTC
+Version 1.9.2<br>
+Last updated 2026-11-30 07:52:30 UTC
 </div>
 </div>
 </body>

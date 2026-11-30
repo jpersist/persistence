@@ -1,6 +1,8 @@
+persist.eclipse.gradle.action
 persist.eclipse.gradle.extension
 persist.eclipse.gradle.plugin
 persist.eclipse.gradle.task
+persist.hibernate.gradle.action
 persist.hibernate.gradle.extension
 persist.hibernate.gradle.plugin
 persist.hibernate.gradle.task
@@ -12,6 +14,7 @@ persist.jakarta.gradle.task.delegate
 persist.jakarta.gradle.task.registry
 persist.jakarta.gradle.util
 persist.jakarta.gradle.worker
+persist.openjpa.gradle.action
 persist.openjpa.gradle.extension
 persist.openjpa.gradle.plugin
 persist.openjpa.gradle.task

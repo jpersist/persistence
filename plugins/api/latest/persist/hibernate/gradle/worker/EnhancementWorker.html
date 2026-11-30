@@ -122,11 +122,12 @@ implements <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/Wor
  the results to an isolated target directory.
  </p>
  <p>
- This worker is submitted by <a href='../../../../persist/hibernate/gradle/task/HibernateEnhancementTask.html' title='HibernateEnhancementTask'>HibernateEnhancementTask</a>
+ This worker is submitted by <a href='../../../../persist/hibernate/gradle/action/HibernateEnhanceAction.html' title='HibernateEnhanceAction'>HibernateEnhanceAction</a>
+ (or the legacy <a href='../../../../persist/hibernate/gradle/task/HibernateEnhancementTask.html' title='HibernateEnhancementTask'>HibernateEnhancementTask</a>)
  using <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html#classLoaderIsolation' title='classLoaderIsolation'>classLoaderIsolation</a>,
  ensuring that the Persistence Tools SPI factories and Hibernate core binaries are loaded
  in a separate classloader that does not pollute the Gradle daemon's own classpath.
- </p> <DL><DT><B>Since:</B></DT><DD>1.8.0</DD></DL><DL><DT><B>See Also:</B></DT><DD><a href='../../../../persist/hibernate/gradle/task/HibernateEnhancementTask.html' title='HibernateEnhancementTask'>HibernateEnhancementTask</a></DD><DD>persistence.tools.spi.EnhancerProvider</DD></DL></p>
+ </p> <DL><DT><B>Since:</B></DT><DD>1.8.0</DD></DL><DL><DT><B>See Also:</B></DT><DD><a href='../../../../persist/hibernate/gradle/action/HibernateEnhanceAction.html' title='HibernateEnhanceAction'>HibernateEnhanceAction</a></DD><DD><a href='../../../../persist/hibernate/gradle/task/HibernateEnhancementTask.html' title='HibernateEnhancementTask'>HibernateEnhancementTask</a></DD><DD>persistence.tools.spi.EnhancerProvider</DD></DL></p>
 
           </li>
     </ul>

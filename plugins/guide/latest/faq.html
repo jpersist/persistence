@@ -605,7 +605,7 @@ $(addBlockSwitches);
 <div id="header">
 <h1>FAQ</h1>
 <div class="details">
-<span id="revnumber">version 1.9.1</span>
+<span id="revnumber">version 1.9.2</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -625,22 +625,8 @@ $(addBlockSwitches);
 <h2 id="faq-persistence-xml">1. Do I need to write a <code>persistence.xml</code> manually?</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>No. The plugin automatically scans your compiled classes for JPA entity annotations and generates a complete <code>persistence.xml</code>.
+<p>No. The plugin automatically scans your source files for JPA entity annotations and generates a complete <code>persistence.xml</code> prior to Java compilation.
 If you provide a template <code>persistence.xml</code> in <code>src/main/resources/META-INF/</code>, the plugin merges your entries with the auto-detected entities.</p>
-</div>
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Warning</div>
-</td>
-<td class="content">
-When applying the <code>io.github.jpersist.eclipse-jpa-modelgen</code> sub-plugin, you <strong>must</strong> provide a <code>persistence.xml</code> template with at least the persistence unit name and the full list of entity classes.
-Without it, metamodel generation may not work correctly because the <code>persistence.xml</code> is generated <em>after</em> the <code>compileJava</code> task.
-See <a href="eclipse-plugin.html#jpa-static-metamodel-generation-3">EclipseLink Plugin — JPA Static Metamodel Generation</a> for details and a minimal template example.
-</td>
-</tr>
-</table>
 </div>
 </div>
 </div>
@@ -659,9 +645,9 @@ For example, instead of applying one of the aggregator plugins (<code>io.github.
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.1</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-jpamodelgen</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.1</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-static-weave</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.1</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-jpamodelgen</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-static-weave</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -669,9 +655,9 @@ For example, instead of applying one of the aggregator plugins (<code>io.github.
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.9.1&quot;
-    id(&quot;io.github.jpersist.hibernate-jpamodelgen&quot;) version &quot;1.9.1&quot;
-    id(&quot;io.github.jpersist.eclipse-static-weave&quot;) version &quot;1.9.1&quot;
+    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.9.2&quot;
+    id(&quot;io.github.jpersist.hibernate-jpamodelgen&quot;) version &quot;1.9.2&quot;
+    id(&quot;io.github.jpersist.eclipse-static-weave&quot;) version &quot;1.9.2&quot;
 }</code></pre>
 </div>
 </div>
@@ -706,7 +692,7 @@ The default version is <code>3.0</code> (Jakarta Persistence 3.0).</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Yes. Since v1.9.0, JPersist provides native support for JPMS modular projects (<code>module-info.java</code>).
-Worker tasks (<code>hibernateEnhanceClasses</code>, <code>validatePersistenceSchema</code>, and <code>lintNamedQueries</code>) automatically detect <code>module-info.class</code>, fork isolated worker processes, configure module paths, and dynamically open module packages for bytecode enhancement and schema validation without requiring manual JVM argument configuration.
+Build tasks and compilation actions (<code>hibernateEnhanceClasses</code>, <code>validatePersistenceSchema</code>, and <code>lintNamedQueries</code>) automatically detect <code>module-info.class</code>, fork isolated worker processes, configure module paths, and dynamically open module packages for bytecode enhancement and schema validation without requiring manual JVM argument configuration.
 See <a href="configuration.html#java-platform-module-system">Configuration — Java Platform Module System (JPMS)</a> for details.</p>
 </div>
 <div class="admonitionblock tip">
@@ -727,11 +713,11 @@ If a modularized persistence module applies a model generator plugin, it must ei
 <h2 id="faq-bytecode-enhancement">6. Do I need a runtime <code>-javaagent</code> for bytecode enhancement?</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>No. Both the Hibernate enhancement and EclipseLink static weaving plugins perform bytecode modification at compile time.
+<p>No. Hibernate enhancement, EclipseLink static weaving, and OpenJPA enhancement plugins perform in-place bytecode modifications at compile time via compilation actions attached to <code>compileJava.doLast</code>.
 No runtime agent is required.</p>
 </div>
 <div class="paragraph">
-<p>See <a href="hibernate-plugin.html#hibernateenhanceclasses">Hibernate Plugin — <code>hibernateEnhanceClasses</code></a> and <a href="eclipse-plugin.html#eclipseweaveclasses">EclipseLink Plugin — <code>eclipseWeaveClasses</code></a> for details.</p>
+<p>See <a href="hibernate-plugin.html#hibernate-plugin">Hibernate Plugin</a>, <a href="eclipse-plugin.html#eclipselink-plugin">EclipseLink Plugin</a>, and <a href="openjpa-plugin.html#openjpa-plugin">OpenJPA Plugin</a> for details.</p>
 </div>
 </div>
 </div>
@@ -747,8 +733,8 @@ The User Guide is available at <a href="https://jpersist.github.io/persistence/p
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 1.9.1<br>
-Last updated 2026-11-19 20:53:17 UTC
+Version 1.9.2<br>
+Last updated 2026-11-30 07:52:30 UTC
 </div>
 </div>
 </body>

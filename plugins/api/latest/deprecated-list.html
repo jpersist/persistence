@@ -70,11 +70,45 @@ if (location.href.indexOf('is-external=true') == -1) {
     <h2 title="Contents">Contents</h2>
     <ul>
         
+        <li><a href="#class">Deprecated Class</a></li>
+        
         <li><a href="#method">Deprecated Method</a></li>
         
     </ul>
 </div>
 <div class="contentContainer">
+
+<!-- Deprecated class/interface/enum types -->
+    <a name="class"><!--   --></a><ul class="blockList">
+    <li class="blockList">
+        <table border="0" cellpadding="3" cellspacing="0" summary="Deprecated Classes table, listing deprecated classes, and an explanation">
+            <caption><span>Deprecated Classes</span><span class="tabEnd">&nbsp;</span></caption>
+            <tr>
+                <th class="colOne" scope="col">Class and Description</th>
+            </tr>
+            <tbody>
+            <tr class="altColor">
+                <td class="colOne"><a href="persist/eclipse/gradle/task/EclipseWeaveTask.html">EclipseWeaveTask</a>
+                    <div class="block"><i>A custom Gradle task that handles compile-time static bytecode weaving for EclipseLink entities.</i></div>
+                </td>
+            </tr>
+            <tr class="rowColor">
+                <td class="colOne"><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>
+                    <div class="block"><i>A custom Gradle task that performs compile-time bytecode enhancement on Hibernate entities
+ using a classloader-isolated worker process.</i></div>
+                </td>
+            </tr>
+            <tr class="altColor">
+                <td class="colOne"><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>
+                    <div class="block"><i>A custom Gradle task that handles compile-time bytecode enhancement for Apache OpenJPA entities.</i></div>
+                </td>
+            </tr>
+            
+            </tbody>
+        </table>
+    </li>
+</ul>
+
 
 <a name="method"><!--   --></a><ul class="blockList">
     <li class="blockList">
@@ -85,8 +119,29 @@ if (location.href.indexOf('is-external=true') == -1) {
             </tr>
             <tbody>
             <tr class="altColor">
+                <td class="colOne"><strong><a href="persist/eclipse/gradle/task/EclipseWeaveTask.html#weave()">EclipseWeaveTask#weave</a></strong>()
+                    <div class="block"><i>The core action block for the task execution.</i></div>
+                </td>
+            </tr>
+            <tr class="altColor">
                 <td class="colOne"><strong><a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html#getOutputFile()">GenerateJPAGraalVMMetadata#getOutputFile</a></strong>()
                     <div class="block"><i>The location where the final <CODE>reflect-config.json</CODE> will be written.</i></div>
+                </td>
+            </tr>
+            <tr class="altColor">
+                <td class="colOne"><strong><a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html#enhance()">HibernateEnhancementTask#enhance</a></strong>()
+                    <div class="block"><i>Executes bytecode enhancement by submitting an <a href='../../../../persist/hibernate/gradle/worker/EnhancementWorker.html' title='EnhancementWorker'>EnhancementWorker</a> to a
+ classloader-isolated worker process.</i></div>
+                </td>
+            </tr>
+            <tr class="altColor">
+                <td class="colOne"><strong><a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html#enhance()">OpenJPAEnhanceTask#enhance</a></strong>()
+                    <div class="block"><i>Executes the OpenJPA bytecode enhancement process.</i></div>
+                </td>
+            </tr>
+            <tr class="altColor">
+                <td class="colOne"><strong><a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html#getPersistenceXml()">ProcessPersistenceDescriptor#getPersistenceXml</a></strong>()
+                    <div class="block"><i>The optional user-provided <CODE>persistence.xml</CODE> source file.</i></div>
                 </td>
             </tr>
             

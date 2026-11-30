@@ -101,7 +101,8 @@ if (location.href.indexOf('is-external=true') == -1) {
             <!-- todo: direct known subclasses -->
             <hr>
 
-<pre>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/DisableCachingByDefault.html' title='DisableCachingByDefault'>DisableCachingByDefault</a>(because: OpenJPA enhancement modifies class files in place)
+<pre>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Deprecated.html' title='Deprecated'>Deprecated</a>
+@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/DisableCachingByDefault.html' title='DisableCachingByDefault'>DisableCachingByDefault</a>(because: OpenJPA enhancement modifies class files in place)
 abstract class OpenJPAEnhanceTask
 extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTask.html' title='DefaultTask'>DefaultTask</a></pre>
 
@@ -109,7 +110,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
  <p>
  This task forks an isolated JVM process running OpenJPA's official <CODE>PCEnhancer</CODE> tool
  to inject persistence capability hooks directly into the compiled class binaries.
- </p> <DL><DT><B>Since:</B></DT><DD>1.8.0</DD></DL></p>
+ </p><DL><DT><B>deprecated:</B></DT><DD>Replaced by <a href='../../../../persist/openjpa/gradle/action/OpenJPAEnhanceAction.html' title='OpenJPAEnhanceAction'>OpenJPAEnhanceAction</a> which performs in-place bytecode enhancement directly as a <CODE>doLast</CODE> action on compilation tasks.</DD></DL> <DL><DT><B>Since:</B></DT><DD>1.8.0</DD></DL></p>
 
           </li>
     </ul>
@@ -166,7 +167,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         
                         <tr class="altColor">
                             <td class="colFirst">
-                                <code><strong><a href="#OpenJPAEnhanceTask(org.gradle.process.ExecOperations)">OpenJPAEnhanceTask</a></strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/process/ExecOperations.html' title='ExecOperations'>ExecOperations</a> execOperations)</code><br>Constructs a new <CODE>OpenJPAEnhanceTask</CODE> instance.</td>
+                                <code><strong><a href="#OpenJPAEnhanceTask()">OpenJPAEnhanceTask</a></strong>()</code><br></td>
                         </tr>
                         
                     </table>
@@ -224,17 +225,36 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         
                         <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
-                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/DirectoryProperty.html' title='DirectoryProperty'>DirectoryProperty</a></code></td>
-                            <td class="colLast"><code><strong><a href="#getResourcesDir()">getResourcesDir</a></strong>()</code><br>The directory containing the processed resources (specifically META-INF/persistence.xml).</td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/process/ExecOperations.html' title='ExecOperations'>ExecOperations</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getExecOperations()">getExecOperations</a></strong>()</code><br>Injected Gradle execution operations service used to fork the OpenJPA <CODE>PCEnhancer</CODE> process.</td>
+                        </tr>
+                        
+                        <tr class="altColor">
+                            <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/FileSystemOperations.html' title='FileSystemOperations'>FileSystemOperations</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getFileSystemOperations()">getFileSystemOperations</a></strong>()</code><br>Injected Gradle file system operations service used for clearing target output directories
+ and copying unenhanced classes.</td>
+                        </tr>
+                        
+                        <tr class="rowColor">
+                            <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/model/ObjectFactory.html' title='ObjectFactory'>ObjectFactory</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getObjectFactory()">getObjectFactory</a></strong>()</code><br>Injected Gradle object factory for creating file collections.</td>
                         </tr>
                         
                         <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/DirectoryProperty.html' title='DirectoryProperty'>DirectoryProperty</a></code></td>
-                            <td class="colLast"><code><strong><a href="#getSourceClassesDir()">getSourceClassesDir</a></strong>()</code><br>The directory containing the clean compiled .class files to be enhanced in place.</td>
+                            <td class="colLast"><code><strong><a href="#getResourcesDir()">getResourcesDir</a></strong>()</code><br>The directory containing the processed resources (specifically META-INF/persistence.xml).</td>
                         </tr>
                         
                         <tr class="rowColor">
+                            <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/DirectoryProperty.html' title='DirectoryProperty'>DirectoryProperty</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getSourceClassesDir()">getSourceClassesDir</a></strong>()</code><br>The directory containing the clean compiled .class files to be enhanced in place.</td>
+                        </tr>
+                        
+                        <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/DirectoryProperty.html' title='DirectoryProperty'>DirectoryProperty</a></code></td>
                             <td class="colLast"><code><strong><a href="#getTargetClassesDir()">getTargetClassesDir</a></strong>()</code><br>The isolated output directory where the enhanced class files are written.</td>
@@ -287,11 +307,11 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                 </a>
                     <h3>Constructor Detail</h3>
                     
-                        <a name="OpenJPAEnhanceTask(org.gradle.process.ExecOperations)"><!-- --></a>
+                        <a name="OpenJPAEnhanceTask()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/inject/Inject.html' title='Inject'>Inject</a><br><strong>OpenJPAEnhanceTask</strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/process/ExecOperations.html' title='ExecOperations'>ExecOperations</a> execOperations)</h4>
-                                <p> Constructs a new <CODE>OpenJPAEnhanceTask</CODE> instance. <DL><DT><B>Parameters:</B></DT><DD><code>execOperations</code> -  The injected execution operations service for forking JVM processes.</DD></DL></p>
+                                <h4><strong>OpenJPAEnhanceTask</strong>()</h4>
+                                <p></p>
                             </li>
                         </ul>
                     
@@ -311,13 +331,13 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         <a name="enhance()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/TaskAction.html' title='TaskAction'>TaskAction</a><br>void <strong>enhance</strong>()</h4>
+                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Deprecated.html' title='Deprecated'>Deprecated</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/TaskAction.html' title='TaskAction'>TaskAction</a><br>void <strong>enhance</strong>()</h4>
                                 <p> Executes the OpenJPA bytecode enhancement process.
  <p>
  Copies the clean compiled classes into the isolated target directory, assembles
  the execution classpath, and forks the OpenJPA <CODE>PCEnhancer</CODE> tool in an
  isolated JVM process to perform in-place enhancement.
- </p></p>
+ </p><DL><DT><B>deprecated:</B></DT><DD>Replaced by <a href='../../../../persist/openjpa/gradle/action/OpenJPAEnhanceAction.html#execute(org.gradle.api.Task)' title='OpenJPAEnhanceAction.execute'>OpenJPAEnhanceAction.execute</a>.</DD></DL> </p>
                             </li>
                         </ul>
                     
@@ -358,6 +378,31 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                             <li class="blockList">
                                 <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/CompileClasspath.html' title='CompileClasspath'>CompileClasspath</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a> <strong>getEnhancerClasspath</strong>()</h4>
                                 <p> The isolated runtime classpath carrying OpenJPA core toolset binaries. <DL><DT><B>Returns:</B></DT><DD>The file collection managing the OpenJPA enhancer toolset dependencies.</DD></DL></p>
+                            </li>
+                        </ul>
+                    
+                        <a name="getExecOperations()"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/inject/Inject.html' title='Inject'>Inject</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/process/ExecOperations.html' title='ExecOperations'>ExecOperations</a> <strong>getExecOperations</strong>()</h4>
+                                <p> Injected Gradle execution operations service used to fork the OpenJPA <CODE>PCEnhancer</CODE> process. <DL><DT><B>Returns:</B></DT><DD>The injected execution operations service.</DD></DL></p>
+                            </li>
+                        </ul>
+                    
+                        <a name="getFileSystemOperations()"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/inject/Inject.html' title='Inject'>Inject</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/FileSystemOperations.html' title='FileSystemOperations'>FileSystemOperations</a> <strong>getFileSystemOperations</strong>()</h4>
+                                <p> Injected Gradle file system operations service used for clearing target output directories
+ and copying unenhanced classes. <DL><DT><B>Returns:</B></DT><DD>The injected file system operations service.</DD></DL></p>
+                            </li>
+                        </ul>
+                    
+                        <a name="getObjectFactory()"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/inject/Inject.html' title='Inject'>Inject</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/model/ObjectFactory.html' title='ObjectFactory'>ObjectFactory</a> <strong>getObjectFactory</strong>()</h4>
+                                <p> Injected Gradle object factory for creating file collections. <DL><DT><B>Returns:</B></DT><DD>The injected object factory.</DD></DL></p>
                             </li>
                         </ul>
                     

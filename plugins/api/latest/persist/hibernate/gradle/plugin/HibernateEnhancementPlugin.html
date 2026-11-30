@@ -113,33 +113,34 @@ implements <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Plugin.
     <p> Main entry point for the Hibernate Bytecode Enhancement Plugin.
  <p>
  This plugin applies the <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/plugins/JavaPlugin.html' title='JavaPlugin'>JavaPlugin</a>, registers a customizable
- <code>hibernate</code> configuration extension block, and dynamically instantiates an independent
- <a href='../../../../persist/hibernate/gradle/task/HibernateEnhancementTask.html' title='HibernateEnhancementTask'>HibernateEnhancementTask</a> for every active project source set layout whose
+ <code>hibernate</code> configuration extension block, and attaches an in-place
+ <a href='../../../../persist/hibernate/gradle/action/HibernateEnhanceAction.html' title='HibernateEnhanceAction'>HibernateEnhanceAction</a> to <CODE>compileJava.doLast</CODE> for every active project source set layout whose
  <CODE>java.srcDirs</CODE> contain at least one directory that physically exists on disk.
  </p>
  <p>
- To ensure absolute compliance with the Gradle Configuration Cache and incremental verification states,
- this plugin manages separate input/output staging directory targets, safeguarding compilation
- <code>UP-TO-DATE</code> checking parameters across multi-module build paths.
- </p>
- <p>
- <b>Since 1.7.0:</b> The enhancement task is only registered for source sets that have
+ <b>Since 1.7.0:</b> Enhancement is only registered for source sets that have
  at least one physical Java source directory present on disk. Source sets with no existing
  <CODE>java.srcDirs</CODE> directories are silently skipped, preventing clean IDE workspaces
- from being cluttered with empty tasks (e.g.&nbsp;<CODE>hibernateEnhanceTestClasses</CODE>).
+ from being cluttered with empty configurations.
  </p>
  <p>
- <b>Since 1.8.0:</b> The enhancement task now delegates bytecode transformation to an
+ <b>Since 1.8.0:</b> Bytecode transformation is delegated to an
  isolated <a href='../../../../persist/hibernate/gradle/worker/EnhancementWorker.html' title='EnhancementWorker'>EnhancementWorker</a> submitted via
- <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html#classLoaderIsolation' title='classLoaderIsolation'>classLoaderIsolation</a>.
+ <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html' title='WorkerExecutor'>WorkerExecutor</a>.
  The plugin resolves the active JPA specification version from the
  <a href='../../../../persist/jakarta/gradle/extension/PersistenceExtension.html' title='PersistenceExtension'>PersistenceExtension</a> registered by the
  <a href='../../../../persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html' title='JakartaPersistencePlugin'>JakartaPersistencePlugin</a> and dynamically selects the correct
  Persistence Tools provider library (<CODE>persistence-tools-jakarta</CODE> or
  <CODE>persistence-tools-legacy</CODE>) into a per-source-set isolated classpath
- configuration. This decouples the enhancement task from direct Hibernate API
+ configuration. This decouples enhancement from direct Hibernate API
  imports and ensures the Gradle daemon's classpath remains unpolluted.
- </p> <DL><DT><B>See Also:</B></DT><DD><a href='../../../../persist/hibernate/gradle/extension/HibernateExtension.html' title='HibernateExtension'>HibernateExtension</a></DD><DD><a href='../../../../persist/hibernate/gradle/worker/EnhancementWorker.html' title='EnhancementWorker'>EnhancementWorker</a></DD></DL></p>
+ </p>
+ <p>
+ <b>Since 1.9.2:</b> The standalone <a href='../../../../persist/hibernate/gradle/task/HibernateEnhancementTask.html' title='HibernateEnhancementTask'>HibernateEnhancementTask</a> is deprecated and replaced by
+ <a href='../../../../persist/hibernate/gradle/action/HibernateEnhanceAction.html' title='HibernateEnhanceAction'>HibernateEnhanceAction</a>, which executes directly as a <CODE>doLast</CODE> action on the
+ <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/compile/JavaCompile.html' title='JavaCompile'>JavaCompile</a> task. Enhancement settings, version providers, and toolset classpaths are
+ registered as inputs on <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/compile/JavaCompile.html' title='JavaCompile'>JavaCompile</a> for reliable incremental build tracking and caching.
+ </p> <DL><DT><B>See Also:</B></DT><DD><a href='../../../../persist/hibernate/gradle/extension/HibernateExtension.html' title='HibernateExtension'>HibernateExtension</a></DD><DD><a href='../../../../persist/hibernate/gradle/action/HibernateEnhanceAction.html' title='HibernateEnhanceAction'>HibernateEnhanceAction</a></DD><DD><a href='../../../../persist/hibernate/gradle/worker/EnhancementWorker.html' title='EnhancementWorker'>EnhancementWorker</a></DD></DL></p>
 
           </li>
     </ul>
@@ -282,8 +283,9 @@ implements <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Plugin.
  <p>
  Registers the <CODE>hibernate</CODE> extension, resolves the active JPA specification
  version from the <a href='../../../../persist/jakarta/gradle/extension/PersistenceExtension.html' title='PersistenceExtension'>PersistenceExtension</a>, creates per-source-set isolated
- classpath configurations carrying the correct Persistence Tools provider, and
- registers <a href='../../../../persist/hibernate/gradle/task/HibernateEnhancementTask.html' title='HibernateEnhancementTask'>HibernateEnhancementTask</a> instances wired into the build lifecycle.
+ classpath configurations carrying the correct Persistence Tools provider, registers
+ <a href='../../../../persist/hibernate/gradle/action/HibernateEnhanceAction.html' title='HibernateEnhanceAction'>HibernateEnhanceAction</a> instances attached to <CODE>compileJava.doLast</CODE>,
+ and registers enhancement inputs on the compilation tasks.
  </p> <DL><DT><B>Parameters:</B></DT><DD><code>project</code> -  The target Gradle project.</DD></DL></p>
                             </li>
                         </ul>

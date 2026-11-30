@@ -101,7 +101,8 @@ if (location.href.indexOf('is-external=true') == -1) {
             <!-- todo: direct known subclasses -->
             <hr>
 
-<pre>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/DisableCachingByDefault.html' title='DisableCachingByDefault'>DisableCachingByDefault</a>(because: Weaving modifies classes in place)
+<pre>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Deprecated.html' title='Deprecated'>Deprecated</a>
+@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/DisableCachingByDefault.html' title='DisableCachingByDefault'>DisableCachingByDefault</a>(because: Weaving modifies classes in place)
 abstract class EclipseWeaveTask
 extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTask.html' title='DefaultTask'>DefaultTask</a></pre>
 
@@ -115,7 +116,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
  <p>
  Designed to satisfy strict Gradle Configuration Cache rules and incremental build validations,
  this task isolates its input/output directory tracking to avoid cache invalidation loops.
- </p> <DL><DT><B>Since:</B></DT><DD>1.0.0</DD></DL></p>
+ </p><DL><DT><B>deprecated:</B></DT><DD>Replaced by <a href='../../../../persist/eclipse/gradle/action/EclipseWeaveAction.html' title='EclipseWeaveAction'>EclipseWeaveAction</a> which performs in-place bytecode weaving directly as a <CODE>doLast</CODE> action on compilation tasks.</DD></DL> <DL><DT><B>Since:</B></DT><DD>1.0.0</DD></DL></p>
 
           </li>
     </ul>
@@ -172,7 +173,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         
                         <tr class="altColor">
                             <td class="colFirst">
-                                <code><strong><a href="#EclipseWeaveTask(org.gradle.process.ExecOperations)">EclipseWeaveTask</a></strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/process/ExecOperations.html' title='ExecOperations'>ExecOperations</a> execOperations)</code><br>Constructs a new <CODE>EclipseWeaveTask</CODE> instance.</td>
+                                <code><strong><a href="#EclipseWeaveTask()">EclipseWeaveTask</a></strong>()</code><br></td>
                         </tr>
                         
                     </table>
@@ -201,6 +202,19 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a></code></td>
                             <td class="colLast"><code><strong><a href="#getCompileClasspath()">getCompileClasspath</a></strong>()</code><br>The full compilation dependencies classpath necessary for EclipseLink to inspect, map,
  and validate structural relationship models while modifying entity classes.</td>
+                        </tr>
+                        
+                        <tr class="rowColor">
+                            <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/process/ExecOperations.html' title='ExecOperations'>ExecOperations</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getExecOperations()">getExecOperations</a></strong>()</code><br>Injected Gradle execution operations service used to fork the <CODE>StaticWeave</CODE> JVM process.</td>
+                        </tr>
+                        
+                        <tr class="altColor">
+                            <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/FileSystemOperations.html' title='FileSystemOperations'>FileSystemOperations</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getFileSystemOperations()">getFileSystemOperations</a></strong>()</code><br>Injected Gradle file system operations service used for clearing target output directories
+ and copying staged files.</td>
                         </tr>
                         
                         <tr class="rowColor">
@@ -289,15 +303,11 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                 </a>
                     <h3>Constructor Detail</h3>
                     
-                        <a name="EclipseWeaveTask(org.gradle.process.ExecOperations)"><!-- --></a>
+                        <a name="EclipseWeaveTask()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/inject/Inject.html' title='Inject'>Inject</a><br><strong>EclipseWeaveTask</strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/process/ExecOperations.html' title='ExecOperations'>ExecOperations</a> execOperations)</h4>
-                                <p> Constructs a new <CODE>EclipseWeaveTask</CODE> instance.
- <p>
- Uses Gradle dependency injection to pass an active <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/process/ExecOperations.html' title='ExecOperations'>ExecOperations</a> instance safely,
- keeping the task configuration cache compliant without leaking live project handles.
- </p> <DL><DT><B>Parameters:</B></DT><DD><code>execOperations</code> -  The injected execution manager utility.</DD></DL></p>
+                                <h4><strong>EclipseWeaveTask</strong>()</h4>
+                                <p></p>
                             </li>
                         </ul>
                     
@@ -323,10 +333,27 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                             </li>
                         </ul>
                     
+                        <a name="getExecOperations()"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/inject/Inject.html' title='Inject'>Inject</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/process/ExecOperations.html' title='ExecOperations'>ExecOperations</a> <strong>getExecOperations</strong>()</h4>
+                                <p> Injected Gradle execution operations service used to fork the <CODE>StaticWeave</CODE> JVM process. <DL><DT><B>Returns:</B></DT><DD>The injected execution operations service.</DD></DL></p>
+                            </li>
+                        </ul>
+                    
+                        <a name="getFileSystemOperations()"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/inject/Inject.html' title='Inject'>Inject</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/FileSystemOperations.html' title='FileSystemOperations'>FileSystemOperations</a> <strong>getFileSystemOperations</strong>()</h4>
+                                <p> Injected Gradle file system operations service used for clearing target output directories
+ and copying staged files. <DL><DT><B>Returns:</B></DT><DD>The injected file system operations service.</DD></DL></p>
+                            </li>
+                        </ul>
+                    
                         <a name="getJarFileClasspath()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Internal.html' title='Internal'>Internal</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a> <strong>getJarFileClasspath</strong>()</h4>
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Classpath.html' title='Classpath'>Classpath</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a> <strong>getJarFileClasspath</strong>()</h4>
                                 <p> The input collection of resolved JAR file dependencies declared via <CODE>&lt;jar-file&gt;</CODE> entries
  in the <CODE>persistence.xml</CODE> descriptor.
  <p>
@@ -387,7 +414,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         <a name="weave()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/TaskAction.html' title='TaskAction'>TaskAction</a><br>void <strong>weave</strong>()</h4>
+                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Deprecated.html' title='Deprecated'>Deprecated</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/TaskAction.html' title='TaskAction'>TaskAction</a><br>void <strong>weave</strong>()</h4>
                                 <p> The core action block for the task execution.
  <p>
  Creates a temporary staging sandbox directory, copies processed resources into it, then
@@ -401,7 +428,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
  <CODE>org.eclipse.persistence.tools.weaving.jpa.StaticWeave</CODE> main class, using the
  sandbox as the <CODE>-persistenceinfo</CODE> source to map byte structures cleanly from
  the raw source to the enhanced output target.
- </p> <DL><DT><B>Since:</B></DT><DD>1.5.1 Added staging sandbox with dynamic JAR resolution from persistence.xml</DD></DL></p>
+ </p><DL><DT><B>deprecated:</B></DT><DD>Replaced by <a href='../../../../persist/eclipse/gradle/action/EclipseWeaveAction.html#execute(org.gradle.api.Task)' title='EclipseWeaveAction.execute'>EclipseWeaveAction.execute</a>.</DD></DL> <DL><DT><B>Since:</B></DT><DD>1.5.1 Added staging sandbox with dynamic JAR resolution from persistence.xml</DD></DL></p>
                             </li>
                         </ul>
                     

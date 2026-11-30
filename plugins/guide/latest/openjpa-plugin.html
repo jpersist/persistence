@@ -605,7 +605,7 @@ $(addBlockSwitches);
 <div id="header">
 <h1>OpenJPA Plugin</h1>
 <div class="details">
-<span id="revnumber">version 1.9.1</span>
+<span id="revnumber">version 1.9.2</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -620,9 +620,10 @@ $(addBlockSwitches);
 <li><a href="#enhancementextension-properties-2">4.3. <code>EnhancementExtension</code> Properties</a></li>
 </ul>
 </li>
-<li><a href="#tasks-4">5. Tasks</a>
+<li><a href="#tasks-4">5. Tasks and Actions</a>
 <ul class="sectlevel2">
-<li><a href="#openjpaenhanceclasses">5.1. <code>openjpaEnhanceClasses</code></a></li>
+<li><a href="#openjpaenhanceaction">5.1. In-Place Bytecode Enhancement (<code>OpenJPAEnhanceAction</code>)</a></li>
+<li><a href="#openjpaenhanceclasses">5.2. <code>openjpaEnhanceClasses</code> (Deprecated)</a></li>
 </ul>
 </li>
 <li><a href="#dependencies-configuration-enhancement">6. Dependencies Configuration: <code>enhancement</code></a></li>
@@ -651,7 +652,7 @@ It automatically applies the core <code>io.github.jpersist.jpa</code> plugin (se
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.1</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
 }
 
 dependencies {
@@ -665,7 +666,7 @@ dependencies {
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.openjpa-persistence&quot;) version &quot;1.9.1&quot;
+    id(&quot;io.github.jpersist.openjpa-persistence&quot;) version &quot;1.9.2&quot;
 }
 
 dependencies {
@@ -718,7 +719,7 @@ Use it to declare an OpenJPA platform BOM so that all OpenJPA module versions ar
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.github.jpersist.openjpa-enhancement</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Registers the <code>openjpa</code> DSL extension and creates a bytecode enhancement task for every source set whose Java source directories physically exist on disk, forking the OpenJPA <code>PCEnhancer</code> tool in an isolated JVM process.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Registers the <code>openjpa</code> DSL extension and configures compile-time in-place bytecode enhancement via <code>OpenJPAEnhanceAction</code> (attached to <code>compileJava.doLast</code>) for every source set whose Java source directories physically exist on disk, executing the OpenJPA <code>PCEnhancer</code> tool in an isolated JVM process.</p></td>
 </tr>
 </tbody>
 </table>
@@ -729,7 +730,7 @@ Use it to declare an OpenJPA platform BOM so that all OpenJPA module versions ar
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-enhancement</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.1</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-enhancement</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -737,7 +738,7 @@ Use it to declare an OpenJPA platform BOM so that all OpenJPA module versions ar
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.openjpa-enhancement&quot;) version &quot;1.9.1&quot;
+    id(&quot;io.github.jpersist.openjpa-enhancement&quot;) version &quot;1.9.2&quot;
 }</code></pre>
 </div>
 </div>
@@ -983,11 +984,10 @@ It is a <code>NamedDomainObjectContainer</code> scoped per Java source set, expo
 </div>
 </div>
 <div class="sect1">
-<h2 id="tasks-4">5. Tasks</h2>
+<h2 id="tasks-4">5. Tasks and Actions</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The plugin registers the following task per Java source set.
-For the <code>main</code> source set the task name is <code>openjpaEnhanceClasses</code>; for other source sets (e.g. <code>test</code>) the source set name is used (e.g. <code>openjpaEnhanceTestClasses</code>).</p>
+<p>The plugin wires in-place compile-time bytecode enhancement directly into the <code>compileJava</code> task via <code>OpenJPAEnhanceAction</code> for every source set whose Java source directories physically exist on disk.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -996,7 +996,7 @@ For the <code>main</code> source set the task name is <code>openjpaEnhanceClasse
 <div class="title">Note</div>
 </td>
 <td class="content">
-The enhancement task is only registered for source sets whose <code>java.srcDirs</code> contain at least one directory that physically exists on disk. Source sets with no on-disk Java source directories are silently skipped.
+The enhancement configuration is only registered for source sets whose <code>java.srcDirs</code> contain at least one directory that physically exists on disk. Source sets with no on-disk Java source directories are silently skipped.
 </td>
 </tr>
 </table>
@@ -1005,13 +1005,38 @@ The enhancement task is only registered for source sets whose <code>java.srcDirs
 <p>In addition, all tasks inherited from the core <code>io.github.jpersist.jpa</code> plugin (<code>processPersistenceDescriptor</code>, <code>validatePersistenceSchema</code>, <code>generateJPAGraalVMMetadata</code>, <code>lintNamedQueries</code>) are also available. See <a href="jakarta-plugin.html#jakarta-persistence-plugin">Jakarta Persistence Plugin</a> for their documentation.</p>
 </div>
 <div class="sect2">
-<h3 id="openjpaenhanceclasses">5.1. <code>openjpaEnhanceClasses</code></h3>
+<h3 id="openjpaenhanceaction">5.1. In-Place Bytecode Enhancement (<code>OpenJPAEnhanceAction</code>)</h3>
+<div class="paragraph">
+<p><em>Since 1.9.2</em></p>
+</div>
+<div class="paragraph">
+<p>Starting with v1.9.2, OpenJPA bytecode enhancement is executed directly as an in-place <code>Action&lt;Task&gt;</code> (<code>OpenJPAEnhanceAction</code>) attached to <code>compileJava.doLast</code>.
+Enhancement forks the OpenJPA <code>PCEnhancer</code> tool in an isolated process, transforming compiled <code>.class</code> files directly in place within the Java compilation destination directory (<code>compileJava.destinationDirectory</code>).</p>
+</div>
+<div class="paragraph">
+<p>In-place enhancement ensures that testing classpaths, application execution, JAR packaging, and downstream subprojects automatically consume enhanced classes without requiring separate output directories or duplicate class exclusions.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="openjpaenhanceclasses">5.2. <code>openjpaEnhanceClasses</code> (Deprecated)</h3>
 <div class="paragraph">
 <p><strong>Group:</strong> <code>build</code><br>
 <strong>Type:</strong> <code>OpenJPAEnhanceTask</code></p>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+<code>OpenJPAEnhanceTask</code> is deprecated as of v1.9.2 in favor of the in-place <code>OpenJPAEnhanceAction</code> attached to <code>compileJava.doLast</code>.
+</td>
+</tr>
+</table>
+</div>
 <div class="paragraph">
-<p>Performs compile-time bytecode enhancement on OpenJPA entity classes by forking the OpenJPA <code>PCEnhancer</code> tool in an isolated JVM process.
+<p>The legacy standalone task performs compile-time bytecode enhancement on OpenJPA entity classes by forking the OpenJPA <code>PCEnhancer</code> tool in an isolated JVM process.
 The task reads raw compiled <code>.class</code> files from the Java compilation output directory, copies them into an isolated target directory, and runs the PCEnhancer in-place on the copies.</p>
 </div>
 <div class="paragraph">
@@ -1147,8 +1172,8 @@ In most cases you do not need to declare this dependency explicitly — the defa
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 1.9.1<br>
-Last updated 2026-11-19 20:53:17 UTC
+Version 1.9.2<br>
+Last updated 2026-11-30 07:52:30 UTC
 </div>
 </div>
 </body>

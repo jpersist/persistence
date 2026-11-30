@@ -175,7 +175,9 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         
                         <tr class="altColor">
                             <td class="colFirst">
-                                <code><strong><a href="#ProcessPersistenceDescriptor()">ProcessPersistenceDescriptor</a></strong>()</code><br></td>
+                                <code><strong><a href="#ProcessPersistenceDescriptor()">ProcessPersistenceDescriptor</a></strong>()</code><br>Creates a new <CODE>ProcessPersistenceDescriptor</CODE> task instance and configures
+ conventions linking <a href='#getSourceFile()'>getSourceFile()</a> with <a href='#getPersistenceXml()'>getPersistenceXml()</a>
+ and <a href='#getDestinationFile()'>getDestinationFile()</a> with <a href='#getDestinationDirectory()'>getDestinationDirectory()</a>.</td>
                         </tr>
                         
                     </table>
@@ -201,29 +203,42 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         
                         <tr class="altColor">
                             <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/DirectoryProperty.html' title='DirectoryProperty'>DirectoryProperty</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getDestinationDirectory()">getDestinationDirectory</a></strong>()</code><br>The output directory where the generated or merged <CODE>META-INF/persistence.xml</CODE>
+ descriptor will be written.</td>
+                        </tr>
+                        
+                        <tr class="rowColor">
+                            <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a></code></td>
                             <td class="colLast"><code><strong><a href="#getDestinationFile()">getDestinationFile</a></strong>()</code><br>The output file where the generated or merged <CODE>persistence.xml</CODE>
  is written.</td>
                         </tr>
                         
-                        <tr class="rowColor">
+                        <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/ListProperty.html' title='ListProperty'>ListProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt;</code></td>
                             <td class="colLast"><code><strong><a href="#getIncludedClasses()">getIncludedClasses</a></strong>()</code><br>Managed class names from the current source set to inject as
- <CODE>&lt;class&gt;</CODE> elements</td>
+ <CODE>&lt;class&gt;</CODE> elements.</td>
                         </tr>
                         
-                        <tr class="altColor">
+                        <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/ListProperty.html' title='ListProperty'>ListProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt;</code></td>
                             <td class="colLast"><code><strong><a href="#getJarFileNames()">getJarFileNames</a></strong>()</code><br>Resolved JAR file names from the <CODE>jarFile</CODE> configuration to inject
  as <CODE>&lt;jar-file&gt;</CODE> elements.</td>
                         </tr>
                         
-                        <tr class="rowColor">
+                        <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a></code></td>
                             <td class="colLast"><code><strong><a href="#getPersistenceXml()">getPersistenceXml</a></strong>()</code><br>The optional user-provided <CODE>persistence.xml</CODE> source file.</td>
+                        </tr>
+                        
+                        <tr class="rowColor">
+                            <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getSourceFile()">getSourceFile</a></strong>()</code><br>The optional user-provided <CODE>persistence.xml</CODE> source template file.</td>
                         </tr>
                         
                         <tr class="altColor">
@@ -302,8 +317,10 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         <a name="ProcessPersistenceDescriptor()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4><strong>ProcessPersistenceDescriptor</strong>()</h4>
-                                <p></p>
+                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/inject/Inject.html' title='Inject'>Inject</a><br><strong>ProcessPersistenceDescriptor</strong>()</h4>
+                                <p> Creates a new <CODE>ProcessPersistenceDescriptor</CODE> task instance and configures
+ conventions linking <a href='#getSourceFile()'>getSourceFile()</a> with <a href='#getPersistenceXml()'>getPersistenceXml()</a>
+ and <a href='#getDestinationFile()'>getDestinationFile()</a> with <a href='#getDestinationDirectory()'>getDestinationDirectory()</a>.</p>
                             </li>
                         </ul>
                     
@@ -320,12 +337,25 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                 </a>
                     <h3>Method Detail</h3>
                     
+                        <a name="getDestinationDirectory()"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/OutputDirectory.html' title='OutputDirectory'>OutputDirectory</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/DirectoryProperty.html' title='DirectoryProperty'>DirectoryProperty</a> <strong>getDestinationDirectory</strong>()</h4>
+                                <p> The output directory where the generated or merged <CODE>META-INF/persistence.xml</CODE>
+ descriptor will be written. <DL><DT><B>Returns:</B></DT><DD>The lazy directory property tracking the destination resources directory.</DD></DL><DL><DT><B>Since:</B></DT><DD>1.9.2</DD></DL></p>
+                            </li>
+                        </ul>
+                    
                         <a name="getDestinationFile()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/OutputFile.html' title='OutputFile'>OutputFile</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a> <strong>getDestinationFile</strong>()</h4>
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Internal.html' title='Internal'>Internal</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a> <strong>getDestinationFile</strong>()</h4>
                                 <p> The output file where the generated or merged <CODE>persistence.xml</CODE>
- is written. <DL><DT><B>Returns:</B></DT><DD>The lazy file property tracking the destination file.</DD></DL></p>
+ is written.
+ <p>
+ Conventionally resolves to <CODE>META-INF/persistence.xml</CODE> inside the
+ <a href='#getDestinationDirectory()'>destinationDirectory</a>.
+ </p> <DL><DT><B>Returns:</B></DT><DD>The lazy file property tracking the destination file.</DD></DL></p>
                             </li>
                         </ul>
                     
@@ -334,7 +364,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                             <li class="blockList">
                                 <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Input.html' title='Input'>Input</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/ListProperty.html' title='ListProperty'>ListProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt; <strong>getIncludedClasses</strong>()</h4>
                                 <p> Managed class names from the current source set to inject as
- <CODE>&lt;class&gt;</CODE> elements <DL><DT><B>Returns:</B></DT><DD>The lazy list property of class names.</DD></DL></p>
+ <CODE>&lt;class&gt;</CODE> elements. <DL><DT><B>Returns:</B></DT><DD>The lazy list property of class names.</DD></DL></p>
                             </li>
                         </ul>
                     
@@ -350,12 +380,25 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         <a name="getPersistenceXml()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Optional.html' title='Optional'>Optional</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/InputFile.html' title='InputFile'>InputFile</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/PathSensitive.html' title='PathSensitive'>PathSensitive</a>(value: PathSensitivity.ABSOLUTE)<br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a> <strong>getPersistenceXml</strong>()</h4>
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Internal.html' title='Internal'>Internal</a><br>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Deprecated.html' title='Deprecated'>Deprecated</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a> <strong>getPersistenceXml</strong>()</h4>
                                 <p> The optional user-provided <CODE>persistence.xml</CODE> source file.
  <p>
  When present, the task operates in merge mode; when absent, it
  generates the descriptor from scratch.
- </p> <DL><DT><B>Returns:</B></DT><DD>The lazy file property tracking the source descriptor.</DD></DL></p>
+ </p><DL><DT><B>deprecated:</B></DT><DD>Use <a href='#getSourceFile()'>getSourceFile()</a> instead.</DD></DL> <DL><DT><B>Returns:</B></DT><DD>The lazy file property tracking the source descriptor.</DD></DL></p>
+                            </li>
+                        </ul>
+                    
+                        <a name="getSourceFile()"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Optional.html' title='Optional'>Optional</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/InputFile.html' title='InputFile'>InputFile</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/PathSensitive.html' title='PathSensitive'>PathSensitive</a>(value: PathSensitivity.RELATIVE)<br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a> <strong>getSourceFile</strong>()</h4>
+                                <p> The optional user-provided <CODE>persistence.xml</CODE> source template file.
+ <p>
+ When present, the task operates in merge mode by parsing the source file,
+ applying extension configurations and discovered classes, and writing to the
+ destination. When absent, the task generates the descriptor from scratch.
+ </p> <DL><DT><B>Returns:</B></DT><DD>The lazy regular file property tracking the input source descriptor.</DD></DL><DL><DT><B>Since:</B></DT><DD>1.9.2</DD></DL></p>
                             </li>
                         </ul>
                     

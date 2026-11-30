@@ -605,7 +605,7 @@ $(addBlockSwitches);
 <div id="header">
 <h1>EclipseLink Plugin</h1>
 <div class="details">
-<span id="revnumber">version 1.9.1</span>
+<span id="revnumber">version 1.9.2</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -619,9 +619,10 @@ $(addBlockSwitches);
 <li><a href="#jpamodelgenextension-properties-3">4.2. <code>JpaModelgenExtension</code> Properties</a></li>
 </ul>
 </li>
-<li><a href="#tasks-3">5. Tasks</a>
+<li><a href="#tasks-3">5. Tasks and Actions</a>
 <ul class="sectlevel2">
-<li><a href="#eclipseweaveclasses">5.1. <code>eclipseWeaveClasses</code></a></li>
+<li><a href="#eclipseweaveaction">5.1. In-Place Static Weaving (<code>EclipseWeaveAction</code>)</a></li>
+<li><a href="#eclipseweaveclasses">5.2. <code>eclipseWeaveClasses</code> (Deprecated)</a></li>
 </ul>
 </li>
 <li><a href="#the-weave-configuration">6. The <code>weave</code> Configuration</a></li>
@@ -648,7 +649,7 @@ It automatically applies the core <code>io.github.jpersist.jpa</code> plugin (se
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.1</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
 }
 
 dependencies {
@@ -663,7 +664,7 @@ dependencies {
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.eclipse-persistence&quot;) version &quot;1.9.1&quot;
+    id(&quot;io.github.jpersist.eclipse-persistence&quot;) version &quot;1.9.2&quot;
 }
 
 dependencies {
@@ -717,7 +718,7 @@ Use it to declare an EclipseLink platform BOM so that all EclipseLink module ver
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.github.jpersist.eclipse-static-weave</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Registers the <code>weave</code> configuration and creates a static weaving task for every source set whose Java source directories physically exist on disk, enabling compile-time lazy loading, fetch graph optimizations, and inline dirty tracking without a runtime <code>-javaagent</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Registers the <code>weave</code> configuration and configures compile-time in-place static bytecode weaving via <code>EclipseWeaveAction</code> (attached to <code>compileJava.doLast</code>) for every source set whose Java source directories physically exist on disk, enabling compile-time lazy loading, fetch graph optimizations, and inline dirty tracking without a runtime <code>-javaagent</code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -728,7 +729,7 @@ Use it to declare an EclipseLink platform BOM so that all EclipseLink module ver
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-static-weave</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.1</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-static-weave</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -736,7 +737,7 @@ Use it to declare an EclipseLink platform BOM so that all EclipseLink module ver
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.eclipse-static-weave&quot;) version &quot;1.9.1&quot;
+    id(&quot;io.github.jpersist.eclipse-static-weave&quot;) version &quot;1.9.2&quot;
 }</code></pre>
 </div>
 </div>
@@ -766,26 +767,15 @@ Use it to declare an EclipseLink platform BOM so that all EclipseLink module ver
 <p>Detects localized ORM mapping descriptors (<code>META-INF/orm.xml</code> and <code>META-INF/eclipselink-orm.xml</code>) relative to the configured <code>persistence.xml</code> location and passes them to the annotation processor via the <code>-Aeclipselink.ormxml.location</code> and <code>-Aeclipselink.eclipselink-ormxml.location</code> compiler arguments. <em>(Since 1.5.1, compiler argument keys corrected in 1.5.2)</em></p>
 </li>
 <li>
+<p>Passes custom annotation processor options configured in <code>jpaModelgen.options</code> or via <code>option(key, value)</code> as <code>-A&lt;key&gt;=&lt;value&gt;</code> compiler arguments to the Java compilation task. <em>(Since 1.9.2)</em></p>
+</li>
+<li>
 <p>Registers the annotation processor generated source directory (<code>build/generated/sources/annotationProcessor/java/&lt;sourceSet&gt;</code>) into the source set&#8217;s Java source directories for seamless IDE indexing.</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
 <p>For each JPA entity class annotated with <code>@Entity</code>, <code>@Embeddable</code>, or <code>@MappedSuperclass</code>, EclipseLink generates a corresponding static metamodel class (e.g. <code>Person_</code>) that provides compile-time-safe attribute references for Criteria API queries.</p>
-</div>
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Warning</div>
-</td>
-<td class="content">
-While it is possible to work without a user-provided <code>persistence.xml</code> and rely only on the persistence DSL extension, the <code>io.github.jpersist.eclipse-jpa-modelgen</code> sub-plugin may not work properly.
-This is because in this scenario, the <code>persistence.xml</code> will be generated <em>after</em> the <code>compileJava</code> task and without static metamodel classes.
-For this reason, the user <strong>must</strong> provide a <code>persistence.xml</code> template with at least the persistence unit name (mandatory) and the full list of entity classes to include.
-</td>
-</tr>
-</table>
 </div>
 <div class="admonitionblock tip">
 <table>
@@ -800,7 +790,7 @@ If a modularized persistence module applies a model generator plugin, it must ei
 </table>
 </div>
 <div class="listingblock">
-<div class="title">Example minimal <code>persistence.xml</code> template for metamodel generation</div>
+<div class="title">Example optional minimal <code>persistence.xml</code> template for metamodel generation</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="xml"><span class="preprocessor">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;</span>
 <span class="tag">&lt;persistence</span> <span class="attribute-name">xmlns</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">https://jakarta.ee/xml/ns/persistence</span><span class="delimiter">&quot;</span></span>
@@ -832,6 +822,7 @@ Each entry exposes a nested <code>jpaModelgen</code> sub-block to control the ca
     main {
         jpaModelgen {
             persistenceXml = <span class="string"><span class="delimiter">'</span><span class="content">src/main/resources/META-INF/persistence.xml</span><span class="delimiter">'</span></span>
+            option <span class="string"><span class="delimiter">'</span><span class="content">eclipselink.canonicalmodel.subpackage.provider</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">true</span><span class="delimiter">'</span></span>
         }
     }
 }</code></pre>
@@ -844,6 +835,7 @@ Each entry exposes a nested <code>jpaModelgen</code> sub-block to control the ca
     named(&quot;main&quot;) {
         jpaModelgen {
             persistenceXml.set(layout.projectDirectory.file(&quot;src/main/resources/META-INF/persistence.xml&quot;))
+            option(&quot;eclipselink.canonicalmodel.subpackage.provider&quot;, &quot;true&quot;)
         }
     }
 }</code></pre>
@@ -906,6 +898,12 @@ Each entry exposes a nested <code>jpaModelgen</code> sub-block to control the ca
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>src/&lt;sourceSet&gt;/resources/META-INF/persistence.xml</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Path to the <code>persistence.xml</code> file used by the EclipseLink canonical metamodel generator. Passed to the annotation processor via the <code>-Aeclipselink.persistencexml</code> compiler argument. Accepts a <code>RegularFileProperty</code> or a <code>String</code> path relative to the project directory.</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>options</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MapProperty&lt;String, String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>empty</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Custom compiler arguments forwarded to EclipseLink&#8217;s <code>CanonicalModelProcessor</code> as <code>-A&lt;key&gt;=&lt;value&gt;</code> arguments. Options can be set directly via <code>options.put(key, value)</code> or using the <code>option(key, value)</code> helper method. <em>(Since 1.9.2)</em></p></td>
+</tr>
 </tbody>
 </table>
 <div class="paragraph">
@@ -939,10 +937,10 @@ Each entry exposes a nested <code>jpaModelgen</code> sub-block to control the ca
 </div>
 </div>
 <div class="sect1">
-<h2 id="tasks-3">5. Tasks</h2>
+<h2 id="tasks-3">5. Tasks and Actions</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The plugin registers the following task per Java source set.</p>
+<p>The plugin wires in-place compile-time static bytecode weaving directly into the <code>compileJava</code> task via <code>EclipseWeaveAction</code> for every source set whose Java source directories physically exist on disk.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -951,7 +949,7 @@ Each entry exposes a nested <code>jpaModelgen</code> sub-block to control the ca
 <div class="title">Note</div>
 </td>
 <td class="content">
-<em>(Since 1.7.0)</em> The weaving task is only registered for source sets whose <code>java.srcDirs</code> contain at least one directory that physically exists on disk. Source sets with no on-disk Java source directories are silently skipped, preventing clean IDE workspaces from being cluttered with empty tasks (e.g. <code>eclipseWeaveTestClasses</code>).
+<em>(Since 1.7.0)</em> Weaving configuration is only registered for source sets whose <code>java.srcDirs</code> contain at least one directory that physically exists on disk. Source sets with no on-disk Java source directories are silently skipped, preventing clean IDE workspaces from being cluttered with empty tasks (e.g. <code>eclipseWeaveTestClasses</code>).
 </td>
 </tr>
 </table>
@@ -960,14 +958,39 @@ Each entry exposes a nested <code>jpaModelgen</code> sub-block to control the ca
 <p>In addition, all tasks inherited from the core <code>io.github.jpersist.jpa</code> plugin (<code>processPersistenceDescriptor</code>, <code>validatePersistenceSchema</code>, <code>generateJPAGraalVMMetadata</code>, <code>lintNamedQueries</code>) are also available. See <a href="jakarta-plugin.html#jakarta-persistence-plugin">Jakarta Persistence Plugin</a> for their documentation.</p>
 </div>
 <div class="sect2">
-<h3 id="eclipseweaveclasses">5.1. <code>eclipseWeaveClasses</code></h3>
+<h3 id="eclipseweaveaction">5.1. In-Place Static Weaving (<code>EclipseWeaveAction</code>)</h3>
+<div class="paragraph">
+<p><em>Since 1.9.2</em></p>
+</div>
+<div class="paragraph">
+<p>Starting with v1.9.2, static bytecode weaving is executed directly as an in-place <code>Action&lt;Task&gt;</code> (<code>EclipseWeaveAction</code>) attached to <code>compileJava.doLast</code>.
+Weaving transforms compiled <code>.class</code> files directly in place within the Java compilation destination directory (<code>compileJava.destinationDirectory</code>) using EclipseLink&#8217;s <code>StaticWeave</code> command-line processor in an isolated JVM process.</p>
+</div>
+<div class="paragraph">
+<p>In-place modification ensures that all downstream consumers — test execution, application runs, JAR packaging, and downstream project dependencies — automatically consume woven entity classes without requiring duplicate class exclusions or separate output directory redirects.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="eclipseweaveclasses">5.2. <code>eclipseWeaveClasses</code> (Deprecated)</h3>
 <div class="paragraph">
 <p><strong>Group:</strong> <code>build</code><br>
 <strong>Type:</strong> <code>EclipseWeaveTask</code></p>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+<code>EclipseWeaveTask</code> is deprecated as of v1.9.2 in favor of the in-place <code>EclipseWeaveAction</code> attached to <code>compileJava.doLast</code>.
+</td>
+</tr>
+</table>
+</div>
 <div class="paragraph">
-<p>Performs compile-time static bytecode weaving on EclipseLink entity classes using the official EclipseLink <code>StaticWeave</code> command-line processor in an isolated JVM process.
-The task reads raw compiled <code>.class</code> files from the Java compilation output directory, executes the weaving process, and writes the woven classes to an isolated output directory.
+<p>The legacy standalone task performs compile-time static bytecode weaving on EclipseLink entity classes using the official EclipseLink <code>StaticWeave</code> command-line processor in an isolated JVM process.
+The task reads raw compiled <code>.class</code> files from the Java compilation output directory, executes the weaving process, and writes the woven classes to an isolated output directory (<code>build/woven/classes/java/&lt;sourceSet&gt;</code>).
 The task is automatically skipped if no <code>META-INF/persistence.xml</code> is found in the processed resources output directory, preventing unnecessary failures in modules that do not define a persistence unit. <em>(Since 1.5.1)</em></p>
 </div>
 <div class="paragraph">
@@ -1111,8 +1134,8 @@ The task is wired into the build lifecycle automatically — it runs after <code
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 1.9.1<br>
-Last updated 2026-11-19 20:53:17 UTC
+Version 1.9.2<br>
+Last updated 2026-11-30 07:52:30 UTC
 </div>
 </div>
 </body>
