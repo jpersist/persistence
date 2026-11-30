@@ -450,6 +450,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
             // 2. Add external framework dependencies from runtimeClasspath configuration
             // runtimeClasspath contains Hibernate/EclipseLink but does NOT track processResources outputs!
+            task.getClasspath().from(project.configurations.named(sourceSet.compileClasspathConfigurationName))
             task.getClasspath().from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
 
             // 3. 🌟 OPTIMIZED TOOLSET EXTRACTION: Direct extraction from active Plugin ClassLoader
@@ -512,6 +513,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
             // Feed compilation runtime configurations safely using execution views
             task.classpath.from(sourceSet.output.classesDirs)
+            task.classpath.from(project.configurations.named(sourceSet.compileClasspathConfigurationName))
             task.classpath.from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
 
             // Ensure the plugin's own compiled files directory is attached to locate the worker classes
