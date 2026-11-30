@@ -14,6 +14,7 @@ import org.gradle.api.file.FileTree
 import org.gradle.api.file.FileTreeElement
 import org.gradle.api.plugins.JavaLibraryPlugin
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.language.base.plugins.LifecycleBasePlugin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -84,9 +85,9 @@ import persist.jakarta.gradle.task.ValidatePersistenceSchema
  *                 process.</li>
  *             <li>Registers a {@code generateJPAGraalVMMetadata} (or
  *                 {@code generate<SourceSet>JPAGraalVMMetadata})
- *                 {@link GenerateJPAGraalVMMetadata} task that produces a
- *                 GraalVM {@code reflect-config.json} for all discovered JPA
- *                 entity classes.</li>
+ *                 {@link GenerateJPAGraalVMMetadata} task that produces GraalVM
+ *                 {@code reflect-config.json} and {@code resource-config.json} metadata
+ *                 for all discovered JPA entity classes and mapping files.</li>
  *         </ul>
  *     </li>
  * </ol>
@@ -233,7 +234,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
                 configureProcessPersistenceDescriptorTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider, jarFileConfigProvider)
 
-                configureGenerateJPAGraalVMMetadataTask(project, sourceSet, activeSourceFilesProvider, discoveredClassesProvider)
+                configureGenerateJPAGraalVMMetadataTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider)
 
                 configureValidatePersistenceSchemaTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider)
 
@@ -288,7 +289,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             })
 
             // Natively bind active source files as inputs to trigger accurate incremental build caching
-            task.inputs.files(activeSourceFilesProvider)
+            task.inputs.files(activeSourceFilesProvider).withPathSensitivity(PathSensitivity.RELATIVE)
 
             // Safe input lookup tracking direct source files — only set when the file exists
             // so that @Optional @InputFile allows the task to run in generate-from-scratch mode
@@ -328,24 +329,31 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
     /**
      * Registers and configures a {@link GenerateJPAGraalVMMetadata} task for the
-     * given source set, wiring the discovered entity class names into the GraalVM
-     * {@code reflect-config.json} generation pipeline.
+     * given source set, wiring the discovered entity class names and XML mapping files
+     * into the GraalVM {@code reflect-config.json} and {@code resource-config.json}
+     * metadata generation pipeline.
      *
      * @param project                   The Gradle project.
      * @param sourceSet                 The source set to configure.
+     * @param extension                 The persistence extension providing DSL configuration.
      * @param activeSourceFilesProvider Lazy provider for the filtered source file tree used for incremental input tracking.
      * @param discoveredClassesProvider Lazy provider for discovered JPA entity class names.
      */
     private static void configureGenerateJPAGraalVMMetadataTask(Project project,
                                                                 SourceSet sourceSet,
+                                                                PersistenceExtension extension,
                                                                 Provider<FileTree> activeSourceFilesProvider,
                                                                 Provider<List<String>> discoveredClassesProvider) {
         // Register GraalVM Native Image Metadata Generation Task
         def graalVMTaskName = sourceSet.name == 'main' ? "generateJPAGraalVMMetadata" : "generate${sourceSet.name.capitalize()}JPAGraalVMMetadata"
 
+        // Capture sourceSet resource directories at configuration time (no Project/SourceSet reference inside closure)
+        Set<File> resourceSrcDirs = new LinkedHashSet<>(sourceSet.resources.srcDirs)
+        def units = extension.persistenceUnits
+
         def graalVMTaskProvider = project.tasks.register(graalVMTaskName, GenerateJPAGraalVMMetadata) { task ->
             task.group = LifecycleBasePlugin.BUILD_GROUP
-            task.description = "Generates GraalVM reflect-config.json metadata for source set ${sourceSet.name}"
+            task.description = "Generates GraalVM reflect-config.json and resource-config.json metadata for source set ${sourceSet.name}"
 
             task.sourceFiles.from(activeSourceFilesProvider)
 
@@ -354,9 +362,30 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
             // Use the group and name parameters to isolate the target path perfectly following GraalVM spec standards
             String groupPath = project.group ? project.group.toString().replace('.', '/') : 'unspecified'
-            String targetPath = "generated/graalvm-resources/${sourceSet.name}/META-INF/native-image/${groupPath}/${project.name}/reflect-config.json"
+            String basePath = "generated/graalvm-resources/${sourceSet.name}/META-INF/native-image/${groupPath}/${project.name}"
 
-            task.reflectConfigFile.set(project.layout.buildDirectory.file(targetPath))
+            task.reflectConfigFile.set(project.layout.buildDirectory.file("${basePath}/reflect-config.json"))
+            task.resourceConfigFile.set(project.layout.buildDirectory.file("${basePath}/resource-config.json"))
+
+            task.mappingFiles.set(project.providers.provider {
+                Set<String> files = new LinkedHashSet<>()
+
+                // Auto-detect implicit JPA default mapping file (META-INF/orm.xml) if physically present
+                boolean hasDefaultOrmXml = resourceSrcDirs.any { File resDir ->
+                    new File(resDir, "META-INF/orm.xml").exists()
+                }
+
+                if (hasDefaultOrmXml) {
+                    files.add("META-INF/orm.xml")
+                }
+
+                // Append any explicit <mapping-file> paths declared on enabled persistence units
+                units.matching { it.enabled.getOrElse(true) }.each { unit ->
+                    files.addAll(unit.mappingFiles.getOrElse([]))
+                }
+
+                return files
+            })
 
             // Natively skip task execution when the discovered JPA classes list evaluates to empty
             task.onlyIf { !discoveredClassesProvider.get().isEmpty() }

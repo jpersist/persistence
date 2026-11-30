@@ -700,6 +700,43 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         assert result.output.contains("missing table")
     }
 
+    def "should restore LintNamedQueries and GenerateJPAGraalVMMetadata outputs from build cache after clean"() {
+        given: "an isolated local build cache directory"
+        File localBuildCacheDir = new File(testProjectDir.toFile(), "local-build-cache")
+        new File(testProjectDir.toFile(), "settings.gradle") << """
+            buildCache {
+                local {
+                    directory = file('${localBuildCacheDir.absolutePath.replace('\\', '/')}')
+                }
+            }
+        """
+
+        when: "running the tasks for the first time with --build-cache"
+        def firstResult = createRunner()
+            .withArguments(':stock-management-persistence-module:lintNamedQueries',
+                ':stock-management-persistence-module:generateJPAGraalVMMetadata',
+                '--build-cache',
+                '--stacktrace')
+            .build()
+
+        then: "both tasks execute and populate the build cache"
+        firstResult.task(":stock-management-persistence-module:lintNamedQueries").outcome == TaskOutcome.SUCCESS
+        firstResult.task(":stock-management-persistence-module:generateJPAGraalVMMetadata").outcome == TaskOutcome.SUCCESS
+
+        when: "cleaning build outputs and re-running with --build-cache"
+        def secondResult = createRunner()
+            .withArguments(':stock-management-persistence-module:clean',
+                ':stock-management-persistence-module:lintNamedQueries',
+                ':stock-management-persistence-module:generateJPAGraalVMMetadata',
+                '--build-cache',
+                '--stacktrace')
+            .build()
+
+        then: "both cacheable tasks are restored directly from the build cache"
+        secondResult.task(":stock-management-persistence-module:lintNamedQueries").outcome == TaskOutcome.FROM_CACHE
+        secondResult.task(":stock-management-persistence-module:generateJPAGraalVMMetadata").outcome == TaskOutcome.FROM_CACHE
+    }
+
     private GradleRunner createRunner() {
         def jacocoAgentJvmArg = System.getProperty('jacocoAgentJvmArg')
         def jacocoDestFile = System.getProperty('jacocoDestFile')

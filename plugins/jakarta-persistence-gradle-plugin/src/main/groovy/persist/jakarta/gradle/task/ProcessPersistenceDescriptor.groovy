@@ -6,17 +6,16 @@ import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.Nested
 import org.gradle.api.tasks.OutputDirectory
-import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
-import org.gradle.work.DisableCachingByDefault
 import persist.jakarta.gradle.extension.PersistenceUnitExtension
 import persist.jakarta.gradle.task.registry.JPAVersionStrategyRegistry
 
@@ -40,7 +39,7 @@ import javax.inject.Inject
  *
  * @since 1.1.0
  */
-@DisableCachingByDefault(because = "Process overwrite persistence.xml in place")
+@CacheableTask
 abstract class ProcessPersistenceDescriptor extends DefaultTask {
 
     /**

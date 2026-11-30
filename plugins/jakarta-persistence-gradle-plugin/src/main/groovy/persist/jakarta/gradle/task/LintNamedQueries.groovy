@@ -9,7 +9,6 @@ import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.*
 import org.gradle.work.ChangeType
-import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.Incremental
 import org.gradle.work.InputChanges
 import org.gradle.workers.WorkerExecutor
@@ -23,7 +22,7 @@ import javax.inject.Inject
  *
  * @since 1.6.0
  */
-@DisableCachingByDefault(because = "Validates active source metadata state at execution time")
+@CacheableTask
 abstract class LintNamedQueries extends DefaultTask {
 
     /**
@@ -210,7 +209,6 @@ abstract class LintNamedQueries extends DefaultTask {
         // 3. Generate and save a structured JSON execution metrics report on the file system
         Map reportMetadata = [
             taskName          : name,
-            timestamp         : System.currentTimeMillis(),
             incremental       : isIncrementalPass,
             totalFilesDetected: totalTargetFiles,
             processedFiles    : totalProcessed,
