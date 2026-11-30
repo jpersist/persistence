@@ -1,6 +1,7 @@
 package persist.hibernate.gradle.task
 
 import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.tasks.CompileClasspath
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -42,8 +43,10 @@ import javax.inject.Inject
  * </p>
  *
  * @since 1.0.0
+ * @deprecated Replaced by {@link persist.hibernate.gradle.action.HibernateEnhanceAction} which performs in-place bytecode enhancement directly as a {@code doLast} action on compilation tasks.
  * @see EnhancementWorker
  */
+@Deprecated
 @DisableCachingByDefault(because = "Enhancement modifies classes in place")
 abstract class HibernateEnhancementTask extends DefaultTask {
 
@@ -139,16 +142,20 @@ abstract class HibernateEnhancementTask extends DefaultTask {
 
     /** The Gradle worker executor used to submit isolated bytecode enhancement work actions. */
     private final WorkerExecutor workerExecutor
+    /** The Gradle file system operations service used for directory cleanup. */
+    private final FileSystemOperations fileSystemOperations
 
     /**
      * Creates a new task instance.
      *
-     * @param workerExecutor The Gradle {@link WorkerExecutor} used to submit
-     *                       the isolated enhancement work action.
+     * @param workerExecutor       The Gradle {@link WorkerExecutor} used to submit
+     *                             the isolated enhancement work action.
+     * @param fileSystemOperations The Gradle {@link FileSystemOperations} used for directory cleanup.
      */
     @Inject
-    HibernateEnhancementTask(WorkerExecutor workerExecutor) {
+    HibernateEnhancementTask(WorkerExecutor workerExecutor, FileSystemOperations fileSystemOperations) {
         this.workerExecutor = workerExecutor
+        this.fileSystemOperations = fileSystemOperations
     }
 
     /**
@@ -161,7 +168,10 @@ abstract class HibernateEnhancementTask extends DefaultTask {
      * classloader so that the Persistence Tools SPI and the Hibernate bytecode provider
      * are available without polluting the Gradle daemon's own classpath.
      * </p>
+     *
+     * @deprecated Replaced by {@link persist.hibernate.gradle.action.HibernateEnhanceAction#execute(org.gradle.api.Task)}.
      */
+    @Deprecated
     @TaskAction
     void enhance() {
         def version = jpaVersion.get()
@@ -186,6 +196,12 @@ abstract class HibernateEnhancementTask extends DefaultTask {
             src,
             allModularFiles
         )
+
+        // Clean stale enhanced classes before running worker
+        fileSystemOperations.delete { spec ->
+            spec.delete(dst)
+        }
+        dst.mkdirs()
 
         workQueue.submit(EnhancementWorker) { params ->
             params.jpaVersion.set(version)

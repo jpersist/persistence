@@ -2,6 +2,7 @@ package persist.eclipse.gradle.task
 
 import groovy.xml.XmlParser
 import org.gradle.api.DefaultTask
+import org.gradle.api.file.FileSystemOperations
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
@@ -26,7 +27,9 @@ import java.nio.file.StandardCopyOption
  * </p>
  *
  * @since 1.0.0
+ * @deprecated Replaced by {@link persist.eclipse.gradle.action.EclipseWeaveAction} which performs in-place bytecode weaving directly as a {@code doLast} action on compilation tasks.
  */
+@Deprecated
 @DisableCachingByDefault(because = "Weaving modifies classes in place")
 abstract class EclipseWeaveTask extends DefaultTask {
 
@@ -101,25 +104,25 @@ abstract class EclipseWeaveTask extends DefaultTask {
      * @return The file collection managing additional jar file dependencies.
      * @since 1.5.1
      */
-    @Internal
+    @Classpath
     abstract ConfigurableFileCollection getJarFileClasspath()
 
-    /** The injected Gradle execution operations service for forking isolated JVM processes. */
-    private ExecOperations execOperations
-
     /**
-     * Constructs a new {@code EclipseWeaveTask} instance.
-     * <p>
-     * Uses Gradle dependency injection to pass an active {@link ExecOperations} instance safely,
-     * keeping the task configuration cache compliant without leaking live project handles.
-     * </p>
+     * Injected Gradle file system operations service used for clearing target output directories
+     * and copying staged files.
      *
-     * @param execOperations The injected execution manager utility.
+     * @return The injected file system operations service.
      */
     @Inject
-    EclipseWeaveTask(ExecOperations execOperations) {
-        this.execOperations = execOperations
-    }
+    abstract FileSystemOperations getFileSystemOperations()
+
+    /**
+     * Injected Gradle execution operations service used to fork the {@code StaticWeave} JVM process.
+     *
+     * @return The injected execution operations service.
+     */
+    @Inject
+    abstract ExecOperations getExecOperations()
 
     /**
      * The core action block for the task execution.
@@ -138,12 +141,20 @@ abstract class EclipseWeaveTask extends DefaultTask {
      * </p>
      *
      * @since 1.5.1 Added staging sandbox with dynamic JAR resolution from persistence.xml
+     * @deprecated Replaced by {@link persist.eclipse.gradle.action.EclipseWeaveAction#execute(org.gradle.api.Task)}.
      */
+    @Deprecated
     @TaskAction
     void weave() {
         def resourcesFolder = getResourcesDir().get().asFile
         def sourceFolder = getSourceClassesDir().get().asFile
         def targetFolder = getTargetClassesDir().get().asFile
+
+        // Clean stale woven files before regenerating outputs
+        fileSystemOperations.delete { spec ->
+            spec.delete(targetFolder)
+        }
+        targetFolder.mkdirs()
 
         // Create a temporary staging sandbox directory inside the build directory
         // to collect all referenced dependencies in a single flat path layout
@@ -154,7 +165,7 @@ abstract class EclipseWeaveTask extends DefaultTask {
         stagingSandboxDir.mkdirs()
 
         // 1. Sync over the base processed meta resources assets hierarchy (META-INF/persistence.xml)
-        project.copy { spec ->
+        fileSystemOperations.copy { spec ->
             spec.from(resourcesFolder)
             spec.into(stagingSandboxDir)
         }

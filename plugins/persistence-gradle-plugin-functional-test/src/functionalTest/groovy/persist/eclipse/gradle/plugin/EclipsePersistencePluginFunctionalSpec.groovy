@@ -45,8 +45,6 @@ class EclipsePersistencePluginFunctionalSpec extends Specification {
 
         then: "the core java compilation and processing tasks pass cleanly"
         result.task(":compileJava").outcome == TaskOutcome.SUCCESS
-        result.task(":eclipseWeaveClasses").outcome == TaskOutcome.SUCCESS
-        result.task(":eclipseWeaveTestClasses").outcome == TaskOutcome.SKIPPED
         result.task(":jar").outcome == TaskOutcome.SUCCESS
 
         and: "the persistence descriptor task shifts from SKIPPED to SUCCESS due to auto-registration"
@@ -78,11 +76,21 @@ class EclipsePersistencePluginFunctionalSpec extends Specification {
         File jarFile = new File(projectDir.toFile(), 'build/libs/test-eclipse-persistence-module.jar')
         assert jarFile.exists()
 
-        and: "the compiled class is present in the final packaged archive package structure"
+        and: "the compiled and statically woven class is present in the final packaged archive"
         JarFile archive = new JarFile(jarFile)
-        assert archive.getJarEntry('org/eclipse/persistence/entity/Person.class') != null
-        assert archive.getJarEntry('org/eclipse/persistence/entity/Person_.class') != null
-        archive.close()
+        try {
+            def personEntry = archive.getJarEntry('org/eclipse/persistence/entity/Person.class')
+            assert personEntry != null
+            assert archive.getJarEntry('org/eclipse/persistence/entity/Person_.class') != null
+
+            // Verify the packaged Person.class is the woven version, not the raw compileJava output
+            byte[] classBytes = archive.getInputStream(personEntry).bytes
+            String constantPoolText = new String(classBytes, 'ISO-8859-1')
+            assert constantPoolText.contains('org/eclipse/persistence/internal/weaving/PersistenceWeaved')
+            assert constantPoolText.contains('_persistence_checkFetched')
+        } finally {
+            archive.close()
+        }
     }
 
     def "plugin supports incremental builds and respects UP_TO_DATE task checks"() {
@@ -93,8 +101,7 @@ class EclipsePersistencePluginFunctionalSpec extends Specification {
         def firstResult = runner.build()
 
         then:
-        firstResult.task(":eclipseWeaveClasses").outcome == TaskOutcome.SUCCESS
-        firstResult.task(":eclipseWeaveTestClasses").outcome == TaskOutcome.SKIPPED
+        firstResult.task(":compileJava").outcome == TaskOutcome.SUCCESS
         JACOCO_ACTIVE || firstResult.output.contains("Configuration cache entry stored.")
 
         when: "Second execution with no code changes"
@@ -103,8 +110,6 @@ class EclipsePersistencePluginFunctionalSpec extends Specification {
         then: "Every step checks green and is safely bypassed"
         JACOCO_ACTIVE || secondResult.output.contains("Configuration cache entry reused.")
         secondResult.task(":compileJava").outcome == TaskOutcome.SUCCESS    // Becomes up-to-date from the third build
-        secondResult.task(":eclipseWeaveClasses").outcome == TaskOutcome.UP_TO_DATE
-        secondResult.task(":eclipseWeaveTestClasses").outcome == TaskOutcome.SKIPPED
         secondResult.task(":jar").outcome == TaskOutcome.UP_TO_DATE
     }
 
@@ -112,11 +117,7 @@ class EclipsePersistencePluginFunctionalSpec extends Specification {
         def jacocoAgentJvmArg = System.getProperty('jacocoAgentJvmArg')
         def jacocoDestFile = System.getProperty('jacocoDestFile')
 
-        // Configuration cache is incompatible with Java agents in TestKit builds,
-        // so it must be disabled when the JaCoCo agent is active for coverage collection
-        def arguments = jacocoAgentJvmArg
-            ? ['jar', '--stacktrace', '--no-configuration-cache']
-            : ['jar', '--stacktrace', '--configuration-cache']
+        def arguments = ['jar', '--stacktrace', '--configuration-cache']
 
         def runner = GradleRunner.create()
             .withProjectDir(projectDir.toFile())

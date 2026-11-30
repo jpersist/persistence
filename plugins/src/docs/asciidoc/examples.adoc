@@ -103,6 +103,4 @@ The plugin merges auto-detected entity classes with the entries defined in this 
 include::{examplesdir}/hibernate-example/src/main/resources/META-INF/persistence.xml[]
 ----
 
-TIP: Providing a `persistence.xml` template is optional when using the Hibernate or core JPA plugin.
-However, it is *required* when applying the `io.github.jpersist.eclipse-jpa-modelgen` sub-plugin.
-See xref:eclipse-plugin.adoc#eclipselink-plugin[EclipseLink Plugin] for details.
+TIP: Providing a `persistence.xml` template is optional across all plugins. When omitted, the plugin automatically generates a complete descriptor from scratch based on the DSL configuration and discovered entity classes.

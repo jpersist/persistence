@@ -5,6 +5,8 @@ import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPlugin
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.language.jvm.tasks.ProcessResources
+import org.gradle.process.CommandLineArgumentProvider
 import persist.eclipse.gradle.extension.EclipselinkExtension
 
 /**
@@ -66,6 +68,8 @@ class EclipseJpaModelgenPlugin implements Plugin<Project> {
     void apply(Project project) {
         project.plugins.apply(JavaPlugin)
 
+        def objects = project.objects
+
         // 1. Create a NamedDomainObjectContainer using Gradle's ObjectFactory
         def container = project.objects.domainObjectContainer(EclipselinkExtension)
 
@@ -78,10 +82,17 @@ class EclipseJpaModelgenPlugin implements Plugin<Project> {
             // (e.g., this instantly builds 'eclipselink.main' and 'eclipselink.test')
             EclipselinkExtension extension = container.maybeCreate(sourceSet.name)
 
-            // Setup default convention layout relative to the specific source set resources
+            // Locate the native processResources task and map its destinationDirectory safely via ObjectFactory
+            def processResourcesName = sourceSet.processResourcesTaskName
+            def processResourcesProvider = project.tasks.named(processResourcesName, ProcessResources)
+            def processResourcesDestinationDir = processResourcesProvider.flatMap { task ->
+                objects.directoryProperty().fileValue(task.destinationDir)
+            }
+
+            // Default persistenceXml convention to the processed resources output (includes generated/merged descriptors)
             extension.jpaModelgen { jpaModelgen ->
                 jpaModelgen.persistenceXml.convention(
-                    project.layout.projectDirectory.file("src/${sourceSet.name}/resources/META-INF/persistence.xml")
+                    processResourcesDestinationDir.map { dir -> dir.file('META-INF/persistence.xml') }
                 )
             }
 
@@ -90,28 +101,31 @@ class EclipseJpaModelgenPlugin implements Plugin<Project> {
             sourceSet.java.srcDir(project.layout.buildDirectory.dir("generated/sources/annotationProcessor/java/${sourceSet.name}"))
 
             // 4. Safely configure JavaCompile arguments using the source-set-specific path
-            String compileTaskName = sourceSet.compileJavaTaskName
-            project.tasks.named(compileTaskName, JavaCompile) { compileTask ->
-                // Configure compiler arguments safely via a lazy provider block
-                compileTask.options.compilerArgs.addAll(project.provider {
-                    File pXmlFile = extension.jpaModelgen.persistenceXml.get().asFile
-                    List<String> argsList = ["-Aeclipselink.persistencexml=${pXmlFile.absolutePath}"]
+            project.tasks.named(sourceSet.compileJavaTaskName, JavaCompile) { compileTask ->
+                // Ensure processResources (and any upstream descriptor generation) completes before compileJava
+                compileTask.dependsOn(processResourcesName)
 
-                    // Automatically check if localized ORM descriptors exist and link them dynamically
-                    File resourcesRootDir = pXmlFile.parentFile.parentFile // src/main/resources
-                    if (resourcesRootDir && resourcesRootDir.exists()) {
-                        File ormXml = new File(resourcesRootDir, "META-INF/orm.xml")
-                        File elOrmXml = new File(resourcesRootDir, "META-INF/eclipselink-orm.xml")
+                // Use a lazy CommandLineArgumentProvider (Configuration Cache safe, captures no Project reference)
+                def persistenceXmlProp = extension.jpaModelgen.persistenceXml
+                def optionsProp = extension.jpaModelgen.options
 
-                        if (ormXml.exists()) {
-                            argsList.add("-Aeclipselink.ormxml.location=${ormXml.absolutePath}")
+                compileTask.inputs.property("eclipselinkModelgenOptions", optionsProp)
+
+                compileTask.options.compilerArgumentProviders.add(new CommandLineArgumentProvider() {
+
+                    @Override
+                    Iterable<String> asArguments() {
+                        File pXmlFile = persistenceXmlProp.get().asFile
+                        List<String> argsList = ["-Aeclipselink.persistencexml=${pXmlFile.absolutePath}".toString()]
+
+                        optionsProp.getOrElse([:]).each { String key, String value ->
+                            argsList.add("-A${key}=${value}".toString())
                         }
-                        if (elOrmXml.exists()) {
-                            argsList.add("-Aeclipselink.eclipselink-ormxml.location=${elOrmXml.absolutePath}")
-                        }
+
+                        return argsList
                     }
-                    return argsList
-                }.get())
+
+                })
             }
         }
 

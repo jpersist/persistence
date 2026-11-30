@@ -45,7 +45,6 @@ class OpenJPAPersistencePluginFunctionalSpec extends Specification {
 
         then: "the core java compilation and processing tasks pass cleanly"
         result.task(":compileJava").outcome == TaskOutcome.SUCCESS
-        result.task(":openjpaEnhanceClasses").outcome == TaskOutcome.SUCCESS
         result.task(":jar").outcome == TaskOutcome.SUCCESS
 
         and: "the persistence descriptor task shifts from SKIPPED to SUCCESS due to auto-registration"
@@ -78,9 +77,19 @@ class OpenJPAPersistencePluginFunctionalSpec extends Specification {
 
         and: "the compiled class is present in the final packaged archive package structure"
         JarFile archive = new JarFile(jarFile)
-        assert archive.getJarEntry('openbook/domain/Book.class') != null
-        assert archive.getJarEntry('openbook/domain/Book_.class') != null
-        archive.close()
+        try {
+            def bookEntry = archive.getJarEntry('openbook/domain/Book.class')
+            assert bookEntry != null
+            assert archive.getJarEntry('openbook/domain/Book_.class') != null
+
+            // Verify the packaged Book.class is the enhanced version, not the raw compileJava output
+            byte[] classBytes = archive.getInputStream(bookEntry).bytes
+            String constantPoolText = new String(classBytes, 'ISO-8859-1')
+            assert constantPoolText.contains('org/apache/openjpa/enhance/PersistenceCapable')
+            assert constantPoolText.contains('pcGet')
+        } finally {
+            archive.close()
+        }
     }
 
     def "plugin supports incremental builds and respects UP_TO_DATE task checks"() {
@@ -91,7 +100,7 @@ class OpenJPAPersistencePluginFunctionalSpec extends Specification {
         def firstResult = runner.build()
 
         then:
-        firstResult.task(":openjpaEnhanceClasses").outcome == TaskOutcome.SUCCESS
+        firstResult.task(":compileJava").outcome == TaskOutcome.SUCCESS
         JACOCO_ACTIVE || firstResult.output.contains("Configuration cache entry stored.")
 
         when: "Second execution with no code changes"
@@ -100,7 +109,6 @@ class OpenJPAPersistencePluginFunctionalSpec extends Specification {
         then: "Every step checks green and is safely bypassed"
         JACOCO_ACTIVE || secondResult.output.contains("Configuration cache entry reused.")
         secondResult.task(":compileJava").outcome == TaskOutcome.SUCCESS
-        secondResult.task(":openjpaEnhanceClasses").outcome == TaskOutcome.UP_TO_DATE
         secondResult.task(":jar").outcome == TaskOutcome.UP_TO_DATE
     }
 
@@ -108,11 +116,7 @@ class OpenJPAPersistencePluginFunctionalSpec extends Specification {
         def jacocoAgentJvmArg = System.getProperty('jacocoAgentJvmArg')
         def jacocoDestFile = System.getProperty('jacocoDestFile')
 
-        // Configuration cache is incompatible with Java agents in TestKit builds,
-        // so it must be disabled when the JaCoCo agent is active for coverage collection
-        def arguments = jacocoAgentJvmArg
-            ? ['jar', '--stacktrace', '--no-configuration-cache']
-            : ['jar', '--stacktrace', '--configuration-cache']
+        def arguments = ['jar', '--stacktrace', '--configuration-cache']
 
         def runner = GradleRunner.create()
             .withProjectDir(projectDir.toFile())

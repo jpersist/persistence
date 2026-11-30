@@ -36,7 +36,7 @@
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.hibernate-persistence' version '1.9.0'
+    id 'io.github.jpersist.hibernate-persistence' version '1.9.2'
 }
 ```
 
@@ -44,7 +44,7 @@ plugins {
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.eclipse-persistence' version '1.9.0'
+    id 'io.github.jpersist.eclipse-persistence' version '1.9.2'
 }
 ```
 
@@ -52,7 +52,7 @@ plugins {
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.openjpa-persistence' version '1.9.0'
+    id 'io.github.jpersist.openjpa-persistence' version '1.9.2'
 }
 ```
 
@@ -130,7 +130,7 @@ persistence-gradle-plugin-functional-test  (Functional Tests)
 
 JPersist provides zero-configuration support for modular Java applications using the Java Platform Module System (JPMS / `module-info.java`).
 
-When running build-time bytecode transformation and analysis tasks (`hibernateEnhanceClasses`, `validatePersistenceSchema`, and `lintNamedQueries`), JPersist automatically inspects the compiled classes directory of the target source set:
+When running build-time bytecode enhancement and analysis operations (such as `HibernateEnhanceAction`, `validatePersistenceSchema`, and `lintNamedQueries`), JPersist automatically inspects the compiled classes directory of the target source set:
 
 - **Modular Projects (`module-info.class` present):** Tasks execute inside an isolated forked JVM process (`processIsolation`) configured with `--module-path`, `--add-modules`, dynamic `--add-opens` flags granting Hibernate persistence tools reflective access to all module packages, and bootstrap worker bridge files.
 - **Non-Modular Projects (traditional classpath):** Tasks execute in-process using fast `classLoaderIsolation`, avoiding process forking overhead.

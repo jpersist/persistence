@@ -17,8 +17,13 @@ dependencies {
 
 persistence {
     main {
+        version = '3.1'
         persistenceUnits {
             'bookstore-service-persistence-unit' {
+                provider = 'org.eclipse.persistence.jpa.PersistenceProvider'
+                dataSource = 'jdbc/bookstore'
+                jta = true
+
                 jarFile(project(':common-persistence-module')) { jarTask ->
                     "lib/${jarTask.archiveFileName.get()}"
                 }

@@ -23,13 +23,15 @@ import persistence.tools.spi.EnhancerProvider
  * the results to an isolated target directory.
  * </p>
  * <p>
- * This worker is submitted by {@link persist.hibernate.gradle.task.HibernateEnhancementTask}
+ * This worker is submitted by {@link persist.hibernate.gradle.action.HibernateEnhanceAction}
+ * (or the legacy {@link persist.hibernate.gradle.task.HibernateEnhancementTask})
  * using {@link org.gradle.workers.WorkerExecutor#classLoaderIsolation classLoaderIsolation},
  * ensuring that the Persistence Tools SPI factories and Hibernate core binaries are loaded
  * in a separate classloader that does not pollute the Gradle daemon's own classpath.
  * </p>
  *
  * @since 1.8.0
+ * @see persist.hibernate.gradle.action.HibernateEnhanceAction
  * @see persist.hibernate.gradle.task.HibernateEnhancementTask
  * @see persistence.tools.spi.EnhancerProvider
  */
@@ -90,7 +92,9 @@ abstract class EnhancementWorker implements WorkAction<Parameters> {
                         outputFile.bytes = enhancedBytes
                         log.lifecycle("Successfully enhanced class : ${className}")
                     } else {
-                        outputFile.bytes = originalBytes
+                        if (outputFile != file) {
+                            outputFile.bytes = originalBytes
+                        }
                         log.lifecycle("Skipping class (unmodified) : ${className}")
                     }
                 }
@@ -103,7 +107,8 @@ abstract class EnhancementWorker implements WorkAction<Parameters> {
      * <p>
      * Carries the JPA version, input/output directories, the project's compilation
      * classpath, and the four bytecode enhancement toggle flags from the
-     * {@link persist.hibernate.gradle.task.HibernateEnhancementTask} into the
+     * {@link persist.hibernate.gradle.action.HibernateEnhanceAction} (or legacy
+     * {@link persist.hibernate.gradle.task.HibernateEnhancementTask}) into the
      * isolated worker process.
      * </p>
      *

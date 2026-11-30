@@ -2,21 +2,23 @@ package persist.eclipse.gradle.plugin
 
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.file.DuplicatesStrategy
 import org.gradle.api.plugins.JavaPlugin
+import org.gradle.api.tasks.ClasspathNormalizer
+import org.gradle.api.tasks.CompileClasspathNormalizer
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.compile.JavaCompile
-import org.gradle.jvm.tasks.Jar
-import org.gradle.language.base.plugins.LifecycleBasePlugin
 import org.gradle.language.jvm.tasks.ProcessResources
+import persist.eclipse.gradle.action.EclipseWeaveAction
 import persist.eclipse.gradle.task.EclipseWeaveTask
 
 /**
  * Main entry point for the EclipseLink Static Weaving Plugin.
  * <p>
- * This plugin applies the {@link org.gradle.api.plugins.JavaPlugin} and registers a high-performance,
- * incremental bytecode modification task for every discovered source set whose
- * {@code java.srcDirs} contain at least one directory that physically exists on disk.
+ * This plugin applies the {@link org.gradle.api.plugins.JavaPlugin} and registers in-place
+ * compile-time bytecode weaving via {@link EclipseWeaveAction} attached to {@code compileJava.doLast}
+ * for every discovered source set whose {@code java.srcDirs} contain at least one directory
+ * that physically exists on disk.
  * It programmatically triggers EclipseLink's <code>StaticWeave</code> execution framework
  * post-compilation, transforming standard JPA entities in-place within the compilation pipeline
  * output boundaries. When the {@code jpa} configuration is present (e.g.&nbsp;via
@@ -28,13 +30,12 @@ import persist.eclipse.gradle.task.EclipseWeaveTask
  * and advanced inline dirty tracking without requiring an active <code>-javaagent</code> JVM argument at runtime.
  * </p>
  * <p>
- * <b>Since 1.5.1:</b> The weaving task is automatically skipped if no
+ * <b>Since 1.5.1:</b> The weaving execution is automatically skipped if no
  * {@code META-INF/persistence.xml} is found in the processed resources output directory,
  * preventing unnecessary failures in modules that do not define a persistence unit.
  * Additionally, the plugin now resolves a source-set-specific {@code jarFile} configuration
  * (e.g.&nbsp;{@code jarFile} for {@code main}, {@code testJarFile} for {@code test}) and feeds
- * it to the {@link EclipseWeaveTask#getJarFileClasspath() jarFileClasspath}, enabling correct
- * resolution of {@code <jar-file>} entries in multi-module projects.
+ * it to the weaving action, enabling correct resolution of {@code <jar-file>} entries in multi-module projects.
  * </p>
  *
  * <p>
@@ -49,16 +50,18 @@ import persist.eclipse.gradle.task.EclipseWeaveTask
  * {@code weavingClasspath} configuration (e.g.&nbsp;{@code weavingClasspath} for {@code main},
  * {@code testWeavingClasspath} for {@code test}) with {@code canBeConsumed = false} and
  * {@code canBeResolved = true}. This configuration lazily extends from the global user-facing
- * {@code weave} configuration, isolating the weaving task execution graph. The
- * {@link EclipseWeaveTask} now reads its {@code weaveClasspath} directly from this isolated
- * internal configuration provider, protecting task property resolution states and maintaining
- * full compatibility with the Gradle Configuration Cache. The weaving task is only registered
- * for source sets that have at least one physical Java source directory present on disk.
- * Source sets with no existing {@code java.srcDirs} directories are silently skipped,
- * preventing clean IDE workspaces from being cluttered with empty tasks
- * (e.g.&nbsp;{@code eclipseWeaveTestClasses}).
+ * {@code weave} configuration, isolating the weaving execution graph.
  * </p>
  *
+ * <p>
+ * <b>Since 1.9.2:</b> The standalone {@link EclipseWeaveTask} is deprecated and replaced by
+ * {@link EclipseWeaveAction}, which executes directly as a {@code doLast} action on the
+ * {@link JavaCompile} task. Compilation is configured to depend on {@code processResources},
+ * and weaving inputs (resources directory, weaving classpath, and jar-file classpath) are
+ * registered on {@link JavaCompile} for reliable incremental build tracking and build caching.
+ * </p>
+ *
+ * @see EclipseWeaveAction
  * @see EclipseWeaveTask
  */
 class EclipseStaticWeavePlugin implements Plugin<Project> {
@@ -67,9 +70,10 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
      * Applies the EclipseLink static weaving configuration to the target project.
      * <p>
      * Creates the {@code weave} configuration, registers per-source-set
-     * {@link EclipseWeaveTask} instances with isolated classpath resolution, hooks
-     * the weave task into the build lifecycle, and provisions the default
-     * {@code org.eclipse.persistence.jpa} dependency when no user override is present.
+     * {@link EclipseWeaveAction} instances attached to {@code compileJava.doLast}
+     * with isolated classpath resolution, registers inputs on the compilation tasks,
+     * and provisions the default {@code org.eclipse.persistence.jpa} dependency when
+     * no user override is present.
      * </p>
      *
      * @param project The target Gradle project.
@@ -93,6 +97,8 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
                 String compileTaskName = sourceSet.getCompileJavaTaskName()
                 String weaveTaskName = "eclipseWeave${classesTaskName.capitalize()}"
 
+                def objects = project.objects
+
                 def jarFileConfigName = sourceSet.name == 'main' ? "jarFile" : "${sourceSet.name}JarFile"
 
                 // Instantiate source-set-specific internal weaving classpaths
@@ -109,68 +115,32 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
 
                 // Locate the native, built-in processResources task provider
                 def processResourcesProvider = project.tasks.named(sourceSet.processResourcesTaskName, ProcessResources)
-                def processResourcesDestinationDir = processResourcesProvider.flatMap {task ->
-                    project.layout.dir(project.provider { task.destinationDir })
+                def processResourcesDestinationDir = processResourcesProvider.flatMap { task ->
+                    objects.directoryProperty().fileValue(task.destinationDir)
                 }
 
-                // Map to an explicitly isolated woven directory
-                def wovenClassesDir = project.layout.buildDirectory.dir("woven/classes/java/${sourceSet.name}")
+                def weaveAction = objects.newInstance(EclipseWeaveAction)
+                weaveAction.resourcesDir.set(processResourcesDestinationDir)
+                weaveAction.jarFileClasspath.from(project.configurations.matching { it.name == jarFileConfigName })
+                weaveAction.weaveClasspath.from(weavingClasspathProvider)
+                weaveAction.compileClasspath.from(sourceSet.compileClasspath)
 
-                // Register your weaving task at the PROJECT level (Fixed Context!)
-                def weaveTaskProvider = project.tasks.register(weaveTaskName, EclipseWeaveTask) { task ->
-                    task.group = LifecycleBasePlugin.BUILD_GROUP
-                    task.description = "Performs EclipseLink static weaving of entity ${classesTaskName}"
+                compileJavaProvider.configure { compileTask ->
+                    // Ensure persistence.xml is generated and copied before compileJava runs
+                    compileTask.dependsOn(processResourcesProvider)
 
-                    // Source comes directly from the compile output directory
-                    task.sourceClassesDir.set(compileJavaProvider.flatMap { it.destinationDirectory })
+                    // Register weaving inputs on compileJava so up-to-date & build cache invalidate if persistence.xml or weaveClasspath changes
+                    compileTask.inputs.files(processResourcesDestinationDir)
+                        .withPathSensitivity(PathSensitivity.RELATIVE)
+                        .withPropertyName("eclipseWeaveResourcesDir")
+                    compileTask.inputs.files(weavingClasspathProvider)
+                        .withNormalizer(CompileClasspathNormalizer)
+                        .withPropertyName("eclipseWeaveClasspath")
+                    compileTask.inputs.files(project.configurations.matching { it.name == jarFileConfigName })
+                        .withNormalizer(ClasspathNormalizer)
+                        .withPropertyName("eclipseWeaveJarFileClasspath")
 
-                    // Target goes to a brand new isolated directory
-                    task.targetClassesDir.set(wovenClassesDir)
-
-                    // Pass the native processResources destination directory as the resource info root!
-                    // This guarantees that all resources, metadata files, and the generated persistence.xml
-                    // are fully present on disk before weaving begins.
-                    task.resourcesDir.set(processResourcesDestinationDir)
-
-                    // Feed the resolved multi-module jars configuration straight to the task
-                    // Safely hook into the configuration container only if it exists.
-                    task.jarFileClasspath.from(project.provider {
-                        def config = project.configurations.matching { it.name == jarFileConfigName }.first()
-                        return config ? config.files : []
-                    })
-
-                    // Wire the classpaths safely using lazy FileCollections
-                    // Task reads directly from the isolated internal configuration provider
-                    task.weaveClasspath.from(weavingClasspathProvider)
-                    task.compileClasspath.from(sourceSet.compileClasspath)
-
-                    // Skip weaving if no persistence.xml available
-                    task.onlyIf("Performs weaving only if persistence.xml is available") {
-                        processResourcesDestinationDir.get().file("META-INF/persistence.xml").asFile.exists()
-                    }
-
-                    // Explicitly dictate that weaving runs after BOTH compilation and resource processing are finalized
-                    task.mustRunAfter(compileJavaProvider)
-                    task.mustRunAfter(processResourcesProvider)
-                    task.dependsOn(processResourcesProvider)
-                }
-
-                // Safely feed both directories to the jar task and prioritize woven outputs
-                project.tasks.withType(Jar).configureEach { jarTask ->
-
-                    // 1. Tell Gradle how to resolve duplicate file conflicts
-                    jarTask.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
-                    // 2. Add the WOVEN classes FIRST so they take precedence
-                    jarTask.from(weaveTaskProvider.flatMap { task -> task.getTargetClassesDir() })
-
-                    // 3. Add the ORIGINAL classes SECOND (Duplicates matching woven classes will be ignored)
-                    jarTask.from(compileJavaProvider.flatMap { task -> task.destinationDirectory })
-                }
-
-                // Hook the weaving task back into the build lifecycle
-                project.tasks.named(classesTaskName) { classesTask ->
-                    classesTask.dependsOn(weaveTaskProvider)
+                    compileTask.doLast("eclipseWeave", weaveAction)
                 }
             }
         }

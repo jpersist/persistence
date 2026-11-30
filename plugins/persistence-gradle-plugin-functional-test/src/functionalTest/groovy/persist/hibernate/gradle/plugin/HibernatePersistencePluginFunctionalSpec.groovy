@@ -49,8 +49,6 @@ class HibernatePersistencePluginFunctionalSpec extends Specification {
         then:
         result.task(":compileJava").outcome == TaskOutcome.SUCCESS
         result.task(":compileTestJava") == null
-        result.task(":hibernateEnhanceClasses").outcome == TaskOutcome.SUCCESS
-        result.task(":hibernateEnhanceTestClasses") == null
         // Now persistence unit present in persistence.xml are auto-registered
         result.task(":processPersistenceDescriptor").outcome == TaskOutcome.SUCCESS
         result.task(":jar").outcome == TaskOutcome.SUCCESS
@@ -64,10 +62,21 @@ class HibernatePersistencePluginFunctionalSpec extends Specification {
         File jarFile = new File(projectDir.toFile(), "build/libs/test-hibernate-persistence-module.jar")
         jarFile.exists()
 
-        and: "The generated static metamodel companion class file is packed"
+        and: "the compiled and statically enhanced class is present in the final packaged archive"
         JarFile archive = new JarFile(jarFile)
-        archive.getJarEntry("org/hibernate/persistence/entity/Person_.class") != null
-        archive.close()
+        try {
+            def personEntry = archive.getJarEntry('org/hibernate/persistence/entity/Person.class')
+            assert personEntry != null
+            assert archive.getJarEntry('org/hibernate/persistence/entity/Person_.class') != null
+
+            // Verify the packaged Person.class is the enhanced version, not the raw compileJava output
+            byte[] classBytes = archive.getInputStream(personEntry).bytes
+            String constantPoolText = new String(classBytes, 'ISO-8859-1')
+            assert constantPoolText.contains('org/hibernate/engine/spi/ManagedEntity')
+            assert constantPoolText.contains('$$_hibernate_')
+        } finally {
+            archive.close()
+        }
     }
 
     def "plugin applies successfully and builds downstream tasks with configuration cache support"() {
@@ -80,8 +89,6 @@ class HibernatePersistencePluginFunctionalSpec extends Specification {
         then:
         firstResult.task(":compileJava").outcome == TaskOutcome.SUCCESS
         firstResult.task(":compileTestJava") == null
-        firstResult.task(":hibernateEnhanceClasses").outcome == TaskOutcome.SUCCESS
-        firstResult.task(":hibernateEnhanceTestClasses") == null
         firstResult.task(":jar").outcome == TaskOutcome.SUCCESS
         JACOCO_ACTIVE || firstResult.output.contains("Configuration cache entry stored.")
 
@@ -92,8 +99,6 @@ class HibernatePersistencePluginFunctionalSpec extends Specification {
         JACOCO_ACTIVE || secondResult.output.contains("Configuration cache entry reused.")
         secondResult.task(":compileJava").outcome == TaskOutcome.SUCCESS    // Becomes up-to-date from the third build
         secondResult.task(":compileTestJava") == null
-        secondResult.task(":hibernateEnhanceClasses").outcome == TaskOutcome.UP_TO_DATE
-        secondResult.task(":hibernateEnhanceTestClasses") == null
         secondResult.task(":jar").outcome == TaskOutcome.UP_TO_DATE
     }
 
@@ -101,11 +106,7 @@ class HibernatePersistencePluginFunctionalSpec extends Specification {
         def jacocoAgentJvmArg = System.getProperty('jacocoAgentJvmArg')
         def jacocoDestFile = System.getProperty('jacocoDestFile')
 
-        // Configuration cache is incompatible with Java agents in TestKit builds,
-        // so it must be disabled when the JaCoCo agent is active for coverage collection
-        def arguments = jacocoAgentJvmArg
-            ? ['jar', '--stacktrace', '--no-configuration-cache']
-            : ['jar', '--stacktrace', '--configuration-cache']
+        def arguments = ['jar', '--stacktrace', '--configuration-cache']
 
         def runner = GradleRunner.create()
             .withProjectDir(projectDir.toFile())

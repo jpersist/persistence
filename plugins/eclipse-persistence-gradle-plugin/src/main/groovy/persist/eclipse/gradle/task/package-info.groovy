@@ -9,9 +9,12 @@
  *         Executes the EclipseLink {@code StaticWeave} command-line processor
  *         in an isolated JVM process, transforming compiled entity classes to
  *         support lazy loading, fetch graph optimizations, and inline dirty
- *         tracking at the bytecode level.</li>
+ *         tracking at the bytecode level.
+ *         <em>Deprecated since 1.9.2: Replaced by
+ *         {@link persist.eclipse.gradle.action.EclipseWeaveAction}.</em></li>
  * </ul>
  *
  * @since 1.0.0
+ * @see persist.eclipse.gradle.action.EclipseWeaveAction
  */
 package persist.eclipse.gradle.task

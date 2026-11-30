@@ -3,6 +3,8 @@ package persist.openjpa.gradle.task
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.*
 import org.gradle.process.ExecOperations
@@ -17,7 +19,9 @@ import javax.inject.Inject
  * </p>
  *
  * @since 1.8.0
+ * @deprecated Replaced by {@link persist.openjpa.gradle.action.OpenJPAEnhanceAction} which performs in-place bytecode enhancement directly as a {@code doLast} action on compilation tasks.
  */
+@Deprecated
 @DisableCachingByDefault(because = "OpenJPA enhancement modifies class files in place")
 abstract class OpenJPAEnhanceTask extends DefaultTask {
 
@@ -90,18 +94,30 @@ abstract class OpenJPAEnhanceTask extends DefaultTask {
     @CompileClasspath
     abstract ConfigurableFileCollection getCompileClasspath()
 
-    /** The injected Gradle execution operations service for forking isolated JVM processes. */
-    private final ExecOperations execOperations
-
     /**
-     * Constructs a new {@code OpenJPAEnhanceTask} instance.
+     * Injected Gradle file system operations service used for clearing target output directories
+     * and copying unenhanced classes.
      *
-     * @param execOperations The injected execution operations service for forking JVM processes.
+     * @return The injected file system operations service.
      */
     @Inject
-    OpenJPAEnhanceTask(ExecOperations execOperations) {
-        this.execOperations = execOperations
-    }
+    abstract FileSystemOperations getFileSystemOperations()
+
+    /**
+     * Injected Gradle object factory for creating file collections.
+     *
+     * @return The injected object factory.
+     */
+    @Inject
+    abstract ObjectFactory getObjectFactory()
+
+    /**
+     * Injected Gradle execution operations service used to fork the OpenJPA {@code PCEnhancer} process.
+     *
+     * @return The injected execution operations service.
+     */
+    @Inject
+    abstract ExecOperations getExecOperations()
 
     /**
      * Executes the OpenJPA bytecode enhancement process.
@@ -110,7 +126,10 @@ abstract class OpenJPAEnhanceTask extends DefaultTask {
      * the execution classpath, and forks the OpenJPA {@code PCEnhancer} tool in an
      * isolated JVM process to perform in-place enhancement.
      * </p>
+     *
+     * @deprecated Replaced by {@link persist.openjpa.gradle.action.OpenJPAEnhanceAction#execute(org.gradle.api.Task)}.
      */
+    @Deprecated
     @TaskAction
     void enhance() {
         boolean epr = enforcePropertyRestrictions.getOrElse(false)
@@ -120,16 +139,22 @@ abstract class OpenJPAEnhanceTask extends DefaultTask {
         File resourcesFolder = resourcesDir.get().asFile
         File outputDir = targetClassesDir.get().asFile
 
+        // Clean stale enhanced classes before copying fresh compiled classes
+        fileSystemOperations.delete { spec ->
+            spec.delete(outputDir)
+        }
+        outputDir.mkdirs()
+
         // Before running the enhancer, copy the clean unenhanced compiled classes
         // into our isolated target output folder so OpenJPA can modify them in-place safely.
-        project.copy { spec ->
+        fileSystemOperations.copy { spec ->
             spec.from(inputClassesFolder)
             spec.into(outputDir)
         }
 
         // Clean Execution Runtime View: Combine OpenJPA binaries, external compilation libraries,
         // and the meta-resource persistence.xml directory context into a single isolated file tree loop.
-        def executionClasspath = project.files(
+        def executionClasspath = objectFactory.fileCollection().from(
             enhancerClasspath,
             compileClasspath,
             inputClassesFolder,

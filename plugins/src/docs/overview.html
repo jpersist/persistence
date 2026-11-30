@@ -89,6 +89,57 @@
     </tr>
 </table>
 
+<h2>What's New in v1.9.2</h2>
+<p>
+    Version 1.9.2 introduces <strong>in-place compilation bytecode enhancement and static weaving</strong>,
+    <strong>source-based JPA entity discovery</strong>, <strong>custom EclipseLink annotation processor options</strong>,
+    and <strong>enhanced Gradle Configuration Cache compliance</strong>:
+</p>
+<ul>
+    <li><strong>In-Place Bytecode Enhancement &amp; Static Weaving via Compilation Actions</strong> &mdash; Replaces separate
+        post-compile enhancement and weaving tasks with Configuration Cache-compliant <code>Action&lt;Task&gt;</code> implementations
+        (<a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html">HibernateEnhanceAction</a>,
+        <a href="persist/eclipse/gradle/action/EclipseWeaveAction.html">EclipseWeaveAction</a>, and
+        <a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html">OpenJPAEnhanceAction</a>) attached to <code>compileJava.doLast</code>.
+        Bytecode transformations modify compiled classes directly in place inside their destination directories, ensuring test
+        classpaths, JAR archives, application runs, and downstream subprojects automatically consume enhanced classes without
+        separate output directory configurations or class exclusions. Standalone tasks
+        (<a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>,
+        <a href="persist/eclipse/gradle/task/EclipseWeaveTask.html">EclipseWeaveTask</a>, and
+        <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>) are now deprecated.
+    </li>
+    <li><strong>Source-Based JPA Entity Discovery</strong> &mdash;
+        <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html">JakartaPersistencePlugin</a> now discovers JPA entity
+        classes directly from Java source files instead of scanning compiled bytecode. This eliminates task ordering constraints with
+        <code>compileJava</code>, prevents execution-time <code>Project</code> reference captures, and allows template-free descriptor
+        generation to execute prior to compilation.
+    </li>
+    <li><strong>Pre-Compilation Descriptor Generation Lifecycle</strong> &mdash;
+        <code>compileJava</code> is now configured to depend on
+        <a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html">ProcessPersistenceDescriptor</a> and <code>processResources</code>,
+        ensuring generated or merged <code>persistence.xml</code> descriptors are readily available in processed resources prior to
+        compilation and annotation processing (such as EclipseLink's <code>CanonicalModelProcessor</code>).
+    </li>
+    <li><strong>Custom Processor Options for EclipseLink JPA Modelgen</strong> &mdash; Adds an <code>options</code> property
+        (<code>MapProperty&lt;String, String&gt;</code>) and an <code>option(String, String)</code> DSL helper to
+        <a href="persist/eclipse/gradle/extension/EclipselinkExtension.JpaModelgenExtension.html">JpaModelgenExtension</a>,
+        enabling custom <code>-A&lt;key&gt;=&lt;value&gt;</code> arguments passed lazily via <code>CommandLineArgumentProvider</code>
+        to EclipseLink's <code>CanonicalModelProcessor</code>.
+    </li>
+    <li><strong>Refined Task Dependencies and Dynamic Skipping</strong> &mdash;
+        <a href="persist/jakarta/gradle/task/ValidatePersistenceSchema.html">ValidatePersistenceSchema</a> and
+        <a href="persist/jakarta/gradle/task/LintNamedQueries.html">LintNamedQueries</a> tasks now depend on
+        <code>sourceSet.classesTaskName</code> so validation and query linting execute against woven/enhanced bytecode. Furthermore,
+        <a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html">GenerateJPAGraalVMMetadata</a> and
+        <a href="persist/jakarta/gradle/task/LintNamedQueries.html">LintNamedQueries</a> automatically skip execution when no JPA entities
+        are discovered in the project.
+    </li>
+    <li><strong>Configuration Cache Compliance Improvements</strong> &mdash; Replaces execution-time <code>Project</code> captures in
+        enhancement and weaving tasks/actions with injected Gradle services (<code>FileSystemOperations</code>, <code>ExecOperations</code>,
+        and <code>ObjectFactory</code>), and replaces eager <code>project.provider</code> blocks with lazy property mappings.
+    </li>
+</ul>
+
 <h2>What's New in v1.9.0</h2>
 <p>
     Version 1.9.0 introduces <strong>Java Platform Module System (JPMS) worker isolation</strong>,
@@ -176,12 +227,16 @@ dependencies {
     <li><a href="persist/jakarta/gradle/task/registry/package-summary.html">persist.jakarta.gradle.task.registry</a> &mdash; Registry for mapping JPA specification versions to descriptor processing strategies.</li>
     <li><a href="persist/eclipse/gradle/plugin/package-summary.html">persist.eclipse.gradle.plugin</a> &mdash; EclipseLink plugin implementations.</li>
     <li><a href="persist/eclipse/gradle/extension/package-summary.html">persist.eclipse.gradle.extension</a> &mdash; EclipseLink DSL extension configuration model.</li>
+    <li><a href="persist/eclipse/gradle/action/package-summary.html">persist.eclipse.gradle.action</a> &mdash; EclipseLink compile-time bytecode weaving actions.</li>
     <li><a href="persist/eclipse/gradle/task/package-summary.html">persist.eclipse.gradle.task</a> &mdash; EclipseLink build-time task implementations.</li>
     <li><a href="persist/hibernate/gradle/plugin/package-summary.html">persist.hibernate.gradle.plugin</a> &mdash; Hibernate plugin implementations.</li>
     <li><a href="persist/hibernate/gradle/extension/package-summary.html">persist.hibernate.gradle.extension</a> &mdash; Hibernate DSL extension configuration model.</li>
+    <li><a href="persist/hibernate/gradle/action/package-summary.html">persist.hibernate.gradle.action</a> &mdash; Hibernate compile-time bytecode enhancement actions.</li>
     <li><a href="persist/hibernate/gradle/task/package-summary.html">persist.hibernate.gradle.task</a> &mdash; Hibernate build-time task implementations.</li>
+    <li><a href="persist/hibernate/gradle/worker/package-summary.html">persist.hibernate.gradle.worker</a> &mdash; Gradle Worker API implementations for isolated Hibernate bytecode enhancement.</li>
     <li><a href="persist/openjpa/gradle/plugin/package-summary.html">persist.openjpa.gradle.plugin</a> &mdash; OpenJPA plugin implementations, including the aggregate persistence, metamodel generation, and bytecode enhancement plugins.</li>
     <li><a href="persist/openjpa/gradle/extension/package-summary.html">persist.openjpa.gradle.extension</a> &mdash; OpenJPA DSL extension configuration model with MetaModel and Enhancement nested blocks.</li>
+    <li><a href="persist/openjpa/gradle/action/package-summary.html">persist.openjpa.gradle.action</a> &mdash; OpenJPA compile-time bytecode enhancement actions.</li>
     <li><a href="persist/openjpa/gradle/task/package-summary.html">persist.openjpa.gradle.task</a> &mdash; OpenJPA build-time task implementations, including PCEnhancer bytecode enhancement.</li>
 </ul>
 

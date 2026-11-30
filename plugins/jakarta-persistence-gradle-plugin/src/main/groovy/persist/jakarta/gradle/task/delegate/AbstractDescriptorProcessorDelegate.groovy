@@ -85,6 +85,7 @@ abstract class AbstractDescriptorProcessorDelegate implements DescriptorProcesso
          * @param resolvedJars    The list of resolved JAR file names.
          * @param configuredUnits The persistence-unit extension configurations.
          * @param settings        The XML transformer output property overrides.
+         * @param registry        The JPA version strategy registry holding schema and namespace metadata.
          */
         private static void mergeDescriptor(File source, File target, List<String> managedClasses, List<String> resolvedJars,
                                             List<PersistenceUnitExtension> configuredUnits, Map<String, String> settings,
@@ -245,6 +246,7 @@ abstract class AbstractDescriptorProcessorDelegate implements DescriptorProcesso
          * @param resolvedJars    The list of resolved JAR file names.
          * @param configuredUnits The persistence-unit extension configurations.
          * @param settings        The XML transformer output property overrides.
+         * @param registry        The JPA version strategy registry holding schema and namespace metadata.
          */
         private static void generateDescriptor(File target, List<String> managedClasses, List<String> resolvedJars,
                                                List<PersistenceUnitExtension> configuredUnits, Map<String, String> settings,
@@ -367,6 +369,8 @@ abstract class AbstractDescriptorProcessorDelegate implements DescriptorProcesso
                     transformer.setOutputProperty(key, value)
                 }
             }
+
+            targetFile.parentFile.mkdirs()
 
             targetFile.withWriter("UTF-8") { Writer writer ->
                 transformer.transform(

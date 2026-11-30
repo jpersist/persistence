@@ -16,12 +16,13 @@
  *     <li>{@link persist.hibernate.gradle.worker.EnhancementWorker.Parameters} &mdash;
  *         Parameter interface carrying the JPA version, input/output directories,
  *         the project's compilation classpath, and the four bytecode enhancement
- *         toggle flags from the
- *         {@link persist.hibernate.gradle.task.HibernateEnhancementTask} into the
+ *         toggle flags from {@link persist.hibernate.gradle.action.HibernateEnhanceAction}
+ *         (or legacy {@link persist.hibernate.gradle.task.HibernateEnhancementTask}) into the
  *         isolated worker process.</li>
  * </ul>
  *
  * @since 1.8.0
+ * @see persist.hibernate.gradle.action.HibernateEnhanceAction
  * @see persist.hibernate.gradle.task.HibernateEnhancementTask
  */
 package persist.hibernate.gradle.worker
