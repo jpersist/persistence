@@ -539,8 +539,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * {@code hibernate-persistence-tools}, while 3.0 and later resolve
      * {@code hibernate-orm-persistence-tools}, alongside the H2 database driver.
      * The tools version itself is read from the {@code persistence-tools.version} property
-     * baked into the plugin JAR at build time; if the property file is absent or empty a safe
-     * fallback version ({@code 4.1.0}) is used.
+     * baked into the plugin JAR at build time.
      * </p>
      *
      * @param project    The Gradle project used to create the detached configuration.
@@ -552,31 +551,35 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * @since 1.8.0
      */
     static ConfigurableFileCollection resolvePersistenceToolsFiles(Project project, String jpaVersion) {
-        boolean isLegacy = isLegacyJpaVersion(jpaVersion)
-        String providerArtifact = isLegacy ? "hibernate-persistence-tools" : "hibernate-orm-persistence-tools"
+        def isLegacy = isLegacyJpaVersion(jpaVersion)
+        def providerArtifact = isLegacy ? "hibernate-persistence-tools" : "hibernate-orm-persistence-tools"
 
-        // 🌟 STEP 1: Read the embedded tools version from the plugin's own resources context
-        String toolsVersion = "4.1.0" // Safe fallback standard
+        // Resolution priority:
+        // 1. Gradle property (-Pjpersist.tools.version=... or gradle.properties)
+        // 2. JVM system property (-Djpersist.tools.version=...)
+        // 3. Embedded persistence-plugin-info.properties baked into the plugin JAR
+        def toolsVersion = project.providers.gradleProperty("jpersist.persistence.tools.version")
+            .orElse(project.providers.systemProperty("jpersist.persistence.tools.version"))
+            .orElse(project.providers.provider {
+                def props = new Properties()
+                def resourceStream = JakartaPersistencePlugin.class.classLoader.getResourceAsStream("persistence-plugin-info.properties")
+                if (resourceStream == null) {
+                    throw new IllegalStateException("Embedded resource 'persistence-plugin-info.properties' could not be found in plugin classpath.")
+                }
+                resourceStream.withCloseable { props.load(it) }
+                def resolvedVersion = props.getProperty("persistence-tools.version")
+                if (resolvedVersion == null || resolvedVersion.trim().isEmpty()) {
+                    throw new IllegalStateException("Property 'persistence-tools.version' is missing or empty in 'persistence-plugin-info.properties'.")
+                }
+                return resolvedVersion.trim()
+            })
 
-        def props = new Properties()
-        def resourceStream = JakartaPersistencePlugin.class.classLoader.getResourceAsStream("persistence-plugin-info.properties")
-        if (resourceStream != null) {
-            resourceStream.withCloseable { props.load(it) }
-            def resolvedVersion = props.getProperty("persistence-tools.version")
-            if (resolvedVersion && !resolvedVersion.trim().isEmpty()) {
-                toolsVersion = resolvedVersion.trim()
-            }
-        }
-
-        // 🌟 STEP 2: Resolve the full coordinates cleanly from Maven Central/Local via a detached container
-        // This prevents classloader contamination and works flawlessly on Gradle 7.6.6+
         def detachedConfig = project.configurations.detachedConfiguration(
-            project.dependencies.platform("io.github.jpersist.tools:persistence-tools-bom:${toolsVersion}"),
+            project.dependencies.platform("io.github.jpersist.tools:persistence-tools-bom:${toolsVersion.get()}"),
             project.dependencies.create("io.github.jpersist.tools:${providerArtifact}"),
             project.dependencies.create("com.h2database:h2:2.2.224")
         )
 
-        // Return the deterministic fully resolved files collection
         return project.files(detachedConfig)
     }
 
