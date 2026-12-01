@@ -31,12 +31,12 @@ jobs:
         with:
           # Fetch entire history and authentication scopes to allow the runner to push Git hooks
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.JPERSIST_BOT_TOKEN }}
 
       - name: Configure Git Author Profile
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "JPersist Bot"
+          git config --global user.email "support@jpersist.org"
 
       - name: Resolve Release and Next Versions
         id: versions
@@ -142,7 +142,7 @@ jobs:
           prerelease: false
           generate_release_notes: false
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.JPERSIST_BOT_TOKEN }}
 
   publish-plugins:
     name: Publish Plugins to Portal

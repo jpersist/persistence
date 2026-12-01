@@ -144,8 +144,10 @@ jobs:
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          github_token: ${{ secrets.JPERSIST_BOT_TOKEN }}
           publish_dir: ./site
           destination_dir: .
           keep_files: true
           cname: jpersist.org
+          user_name: JPersist Bot
+          user_email: support@jpersist.org
