@@ -182,9 +182,9 @@ The plugin automatically detects your entity classes and generates the appropria
 
 ## 📚 Further Information
 
-- 📖 **Libraries API Reference (Javadoc):** [jpersist.github.io/persistence/tools/specifications/api/latest](https://jpersist.github.io/persistence/tools/specifications/api/latest/)
-- 📖 **Plugins API Reference (Groovydoc):** [jpersist.github.io/persistence/plugins/api/latest](https://jpersist.github.io/persistence/plugins/api/latest/)
-- 📘 **User Guide:** [jpersist.github.io/persistence/plugins/guide/latest](https://jpersist.github.io/persistence/plugins/guide/latest/)
+- 📖 **Libraries API Reference (Javadoc):** [jpersist.org/tools/specifications/api/latest](https://jpersist.org/tools/specifications/api/latest/)
+- 📖 **Plugins API Reference (Groovydoc):** [jpersist.org/plugins/api/latest](https://jpersist.org/plugins/api/latest/)
+- 📘 **User Guide:** [jpersist.org/plugins/guide/latest](https://jpersist.org/plugins/guide/latest/)
 - 🚀 **Examples:** Complete runnable project templates in the [`examples/`](examples/) directory.
 
 ---

@@ -136,7 +136,7 @@ try (NamedObjectParser parser = factory.newNamedObjectParser(entityClassNames, s
 }
 ```
 
-> **Note:** `NamedObjectParser` implements `AutoCloseable`. Always use try-with-resources to ensure underlying provider resources and registries are properly released. See the [Hibernate ORM 6 API Docs](https://jpersist.github.io/persistence/tools/hibernate-orm/api/latest/) or [Hibernate 5 API Docs](https://jpersist.github.io/persistence/tools/hibernate/api/latest/) for full details on default, overridable, and enforced settings.
+> **Note:** `NamedObjectParser` implements `AutoCloseable`. Always use try-with-resources to ensure underlying provider resources and registries are properly released. See the [Hibernate ORM 6 API Docs](https://jpersist.org/tools/hibernate-orm/api/latest/) or [Hibernate 5 API Docs](https://jpersist.org/tools/hibernate/api/latest/) for full details on default, overridable, and enforced settings.
 
 ### 5. Validate persistence schema against a live database
 
@@ -188,7 +188,7 @@ exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/create-sche
 exporter.export(SchemaExporter.Action.DROP, new File("build/schema/drop-schema.sql"));
 ```
 
-> **Tip:** Refer to the [Hibernate ORM 6 API Docs](https://jpersist.github.io/persistence/tools/hibernate-orm/api/latest/) and [Hibernate 5 API Docs](https://jpersist.github.io/persistence/tools/hibernate/api/latest/) for the complete configuration reference and precedence rules.
+> **Tip:** Refer to the [Hibernate ORM 6 API Docs](https://jpersist.org/tools/hibernate-orm/api/latest/) and [Hibernate 5 API Docs](https://jpersist.org/tools/hibernate/api/latest/) for the complete configuration reference and precedence rules.
 
 All factory methods accept JPA version strings (`"2.0"` – `"2.2"` for legacy `javax`, `"3.0"` – `"3.2"` for `jakarta`) and resolve the matching registered provider via Java's `ServiceLoader` API. Overloaded factory methods accepting explicit `ClassLoader` and `ModuleLayer` parameters are available for advanced and custom modular runtime environments.
 
@@ -322,9 +322,9 @@ persistence-tools-bom  (Bill of Materials)
 
 Browse the full API documentation online:
 
-- **[Core API Reference (Vendor-Agnostic)](https://jpersist.github.io/persistence/tools/specifications/api/latest/)** — Native JPMS modular documentation for `persistence-tools-api` (`io.github.jpersist.tools.api`).
-- **[Hibernate ORM 6 Suite (Jakarta Persistence)](https://jpersist.github.io/persistence/tools/hibernate-orm/api/latest/)** — Native JPMS modular documentation for `hibernate-orm-persistence-tools` (`io.github.jpersist.tools.hibernate.orm`).
-- **[Hibernate 5 Suite (Legacy Persistence)](https://jpersist.github.io/persistence/tools/hibernate/api/latest/)** — Native JPMS modular documentation for `hibernate-persistence-tools` (`io.github.jpersist.tools.hibernate`).
+- **[Core API Reference (Vendor-Agnostic)](https://jpersist.org/tools/specifications/api/latest/)** — Native JPMS modular documentation for `persistence-tools-api` (`io.github.jpersist.tools.api`).
+- **[Hibernate ORM 6 Suite (Jakarta Persistence)](https://jpersist.org/tools/hibernate-orm/api/latest/)** — Native JPMS modular documentation for `hibernate-orm-persistence-tools` (`io.github.jpersist.tools.hibernate.orm`).
+- **[Hibernate 5 Suite (Legacy Persistence)](https://jpersist.org/tools/hibernate/api/latest/)** — Native JPMS modular documentation for `hibernate-persistence-tools` (`io.github.jpersist.tools.hibernate`).
 
 To generate the documentation locally, execute the Gradle tasks from the project root or the `libraries` directory:
 

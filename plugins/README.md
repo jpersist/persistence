@@ -143,7 +143,7 @@ Persistence service provider interfaces (such as `SchemaValidatorFactory` and `N
 
 ## 📖 User Guide
 
-Browse the full user guide at [jpersist.github.io/persistence/plugins/guide/latest](https://jpersist.github.io/persistence/plugins/guide/latest/)
+Browse the full user guide at [jpersist.org/plugins/guide/latest](https://jpersist.org/plugins/guide/latest/)
 
 To generate the documentation locally:
 
@@ -158,7 +158,7 @@ The output is written to `build/docs/asciidoc/`.
 
 ## 📖 API Reference
 
-Browse the full Groovydoc at [jpersist.github.io/persistence/plugins/api/latest](https://jpersist.github.io/persistence/plugins/api/latest/)
+Browse the full Groovydoc at [jpersist.org/plugins/api/latest](https://jpersist.org/plugins/api/latest/)
 
 To generate the documentation locally:
 

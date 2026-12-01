@@ -72,5 +72,5 @@ See xref:hibernate-plugin.adoc#hibernate-plugin[Hibernate Plugin], xref:eclipse-
 [#faq-api-docs]
 == Where can I find the API documentation?
 
-The full Groovydoc API reference is published at https://jpersist.github.io/persistence/plugins/api/latest/[jpersist.github.io/persistence/plugins/api/latest].
-The User Guide is available at https://jpersist.github.io/persistence/plugins/guide/latest/[jpersist.github.io/persistence/plugins/guide/latest].
+The full Groovydoc API reference is published at https://jpersist.org/plugins/api/latest/[jpersist.org/plugins/api/latest].
+The User Guide is available at https://jpersist.org/plugins/guide/latest/[jpersist.org/plugins/guide/latest].

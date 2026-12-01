@@ -1,0 +1,191 @@
+<!--
+  ~ Copyright 2024-2026 JPersist
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JPersist — Build-Time Governance & Automation for Jakarta Persistence (JPA)</title>
+    <meta name="description" content="Zero-config Gradle plugins and vendor-agnostic SPI libraries for Jakarta Persistence (JPA), Hibernate, EclipseLink, OpenJPA, JPMS, and GraalVM." />
+    <meta name="theme-color" content="#2E3E54" />
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+    <style>
+        :root {
+            --bg: #2E3E54;
+            --surface: #233042;
+            --surface-hover: #29384D;
+            --border: #3E526E;
+            --text: #F8FAFC;
+            --muted: #B8C7D9;
+            --emerald: #2BC47D;
+            --emerald-hover: #39D98A;
+            --teal: #1CC4B8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+            background: radial-gradient(circle at top center, #364963 0%, var(--bg) 65%);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 2.5rem 1.25rem;
+            min-height: 100vh;
+        }
+        .container { max-width: 980px; margin: 0 auto; }
+        header { text-align: center; padding: 2rem 0 2.5rem; }
+        .logo {
+            width: 112px;
+            height: 112px;
+            border-radius: 22px;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+        }
+        h1 {
+            font-size: 2.85rem;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(135deg, var(--emerald-hover), var(--teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            font-size: 1.15rem;
+            color: var(--muted);
+            max-width: 680px;
+            margin: 0 auto 2rem;
+        }
+        .cta-group { display: flex; flex-wrap: wrap; gap: 0.85rem; justify-content: center; }
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.4rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--emerald), var(--teal));
+            color: #162230;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--emerald-hover), var(--teal));
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover {
+            border-color: var(--teal);
+            background: var(--surface-hover);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.35rem;
+            margin: 2.5rem 0;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.6rem;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+        .card:hover {
+            border-color: var(--teal);
+            transform: translateY(-2px);
+        }
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 0.6rem;
+            color: var(--emerald-hover);
+        }
+        .card p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.15rem;
+        }
+        .card a {
+            display: inline-block;
+            color: var(--teal);
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.92rem;
+            margin-top: 0.25rem;
+        }
+        .card a:hover { color: var(--emerald-hover); }
+        footer {
+            text-align: center;
+            margin-top: 3.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        footer a { color: var(--teal); text-decoration: none; }
+        footer a:hover { color: var(--emerald-hover); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <img class="logo" src="assets/logo.jpg" alt="JPersist Logo" />
+        <h1>JPersist</h1>
+        <p class="subtitle">
+            Zero-config Gradle plugins and vendor-agnostic SPI libraries for Jakarta Persistence (JPA) —
+            automating descriptor generation, schema validation, query linting, bytecode enhancement, JPMS isolation, and GraalVM metadata.
+        </p>
+        <div class="cta-group">
+            <a class="btn btn-primary" href="plugins/guide/latest/">Plugins User Guide</a>
+            <a class="btn btn-secondary" href="https://github.com/jpersist/persistence">GitHub Repository</a>
+            <a class="btn btn-secondary" href="https://github.com/sponsors/jpersist">Sponsor JPersist</a>
+        </div>
+    </header>
+
+    <section class="grid">
+        <div class="card">
+            <h2>Gradle Plugin Suite</h2>
+            <p>Configuration Cache-compliant plugins for descriptor merging, schema validation, query linting, and in-place bytecode enhancement.</p>
+            <a href="plugins/guide/latest/">Read User Guide &rarr;</a><br/>
+            <a href="plugins/api/latest/">Browse Groovydoc API &rarr;</a>
+        </div>
+
+        <div class="card">
+            <h2>Persistence Tools SPI</h2>
+            <p>Vendor-agnostic Java SPI bridging legacy <code>javax.persistence</code> and modern <code>jakarta.persistence</code> across ClassLoader and JPMS layers.</p>
+            <a href="tools/specifications/api/latest/">API Javadoc &rarr;</a><br/>
+            <a href="tools/hibernate-orm/api/latest/">Hibernate ORM 6 Provider &rarr;</a>
+        </div>
+
+        <div class="card">
+            <h2>Enterprise &amp; Support</h2>
+            <p>Built for regulated enterprise workloads. Back the project or access priority triage, architectural Q&amp;A, and migration support.</p>
+            <a href="https://github.com/sponsors/jpersist">GitHub Sponsors &rarr;</a><br/>
+            <a href="mailto:support@jpersist.org">support@jpersist.org &rarr;</a>
+        </div>
+    </section>
+
+    <footer>
+        Released under the Apache License 2.0 &middot;
+        <a href="https://github.com/jpersist/persistence">GitHub</a> &middot;
+        <a href="https://plugins.gradle.org/u/jpersist">Gradle Plugin Portal</a> &middot;
+        <a href="mailto:support@jpersist.org">Contact</a>
+    </footer>
+</div>
+</body>
+</html>
