@@ -20,10 +20,11 @@
  *         Additionally registers a {@code validatePersistenceSchema} task for
  *         schema validation using an isolated worker process, a
  *         {@code generateJPAGraalVMMetadata} task for generating GraalVM
- *         native image reflection configuration, and a
+ *         native image reflection and resource configurations, a
  *         {@code lintNamedQueries} task for static compile-time verification
  *         of {@code @NamedQuery} and {@code @NamedStoredProcedureQuery}
- *         definitions.</li>
+ *         definitions, and a {@code generatePersistenceDDL} task for offline
+ *         SQL DDL script generation.</li>
  * </ul>
  * <p>
  * The plugin is designed as a replacement for the deprecated

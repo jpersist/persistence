@@ -241,6 +241,7 @@ abstract class ValidatePersistenceSchema extends DefaultTask {
         def workQueue = JPMSWorkerSupport.createWorkQueue(
             workerExecutor,
             SchemaValidationWorker,
+            version,
             classesFolder,
             classpathFiles,
             resourcesFolder

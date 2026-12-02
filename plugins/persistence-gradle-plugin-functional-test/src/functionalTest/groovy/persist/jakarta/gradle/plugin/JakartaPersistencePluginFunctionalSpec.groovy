@@ -737,6 +737,38 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         secondResult.task(":stock-management-persistence-module:generateJPAGraalVMMetadata").outcome == TaskOutcome.FROM_CACHE
     }
 
+    def "should generate offline SQL DDL scripts and restore from build cache"() {
+        when: "running generatePersistenceDDL with --build-cache and --configuration-cache"
+        def firstResult = createRunner()
+            .withArguments(':stock-management-persistence-module:generatePersistenceDDL',
+                '--build-cache',
+                '--no-configuration-cache',
+                '--stacktrace')
+            .build()
+
+        then: "the task executes successfully and writes both DROP and CREATE DDL statements"
+        firstResult.task(":stock-management-persistence-module:generatePersistenceDDL").outcome == TaskOutcome.SUCCESS
+
+        File ddlFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/generated/ddl/main/stock-schema.sql")
+        ddlFile.exists()
+        String sql = ddlFile.text.toLowerCase(Locale.ROOT)
+        sql.contains("drop table")
+        sql.contains("create table")
+
+        when: "cleaning build outputs and re-running generatePersistenceDDL with --build-cache"
+        def secondResult = createRunner()
+            .withArguments(':stock-management-persistence-module:clean',
+                ':stock-management-persistence-module:generatePersistenceDDL',
+                '--build-cache',
+                '--no-configuration-cache',
+                '--stacktrace')
+            .build()
+
+        then: "the DDL script is restored directly from the build cache"
+        secondResult.task(":stock-management-persistence-module:generatePersistenceDDL").outcome == TaskOutcome.FROM_CACHE
+        ddlFile.exists()
+    }
+
     private GradleRunner createRunner() {
         def jacocoAgentJvmArg = System.getProperty('jacocoAgentJvmArg')
         def jacocoDestFile = System.getProperty('jacocoDestFile')

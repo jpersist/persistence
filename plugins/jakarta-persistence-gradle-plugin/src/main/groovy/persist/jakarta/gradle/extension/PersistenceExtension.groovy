@@ -116,6 +116,15 @@ abstract class PersistenceExtension {
     final LinterExtension linter
 
     /**
+     * Nested configuration for offline build-time SQL DDL script generation.
+     *
+     * @since 1.10.0
+     * @see DDLExtension
+     */
+    @Nested
+    final DDLExtension ddl
+
+    /**
      * Creates a new extension instance.
      *
      * @param name    The source set name used as the container key.
@@ -142,6 +151,8 @@ abstract class PersistenceExtension {
         this.linter.enabled.convention(true)
         this.linter.failOnError.convention(true)
         this.linter.ignoreWarnings.convention(false)
+
+        this.ddl = objects.newInstance(DDLExtension)
     }
 
     /**
@@ -265,6 +276,16 @@ abstract class PersistenceExtension {
      */
     void linter(Action<? super LinterExtension> action) {
         action.execute(linter)
+    }
+
+    /**
+     * Configures offline SQL DDL script generation options.
+     *
+     * @param action The configuration action to apply to the DDL extension.
+     * @since 1.10.0
+     */
+    void ddl(Action<? super DDLExtension> action) {
+        action.execute(ddl)
     }
 
 }

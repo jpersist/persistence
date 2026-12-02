@@ -32,6 +32,10 @@
  *         Configuration options for the static compile-time
  *         {@code @NamedQuery} analysis linter, including toggles for enabling
  *         the linter, failing the build on errors, and suppressing warnings.</li>
+ *     <li>{@link persist.jakarta.gradle.extension.DDLExtension} &mdash;
+ *         Configuration options for offline SQL DDL script generation,
+ *         including export action ({@code CREATE}, {@code DROP}, or {@code BOTH}),
+ *         output file name, destination directory, and vendor-specific settings.</li>
  * </ul>
  *
  * @since 1.1.0

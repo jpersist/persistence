@@ -191,6 +191,7 @@ abstract class LintNamedQueries extends DefaultTask {
         def workQueue = JPMSWorkerSupport.createWorkQueue(
             workerExecutor,
             LintNamedQueriesWorker,
+            version,
             classesFolder,
             runtimeClasspathFiles
         )

@@ -24,6 +24,7 @@ import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.language.jvm.tasks.ProcessResources
 import persist.jakarta.gradle.extension.PersistenceExtension
 import persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata
+import persist.jakarta.gradle.task.GeneratePersistenceDDL
 import persist.jakarta.gradle.task.LintNamedQueries
 import persist.jakarta.gradle.task.ProcessPersistenceDescriptor
 import persist.jakarta.gradle.task.ValidatePersistenceSchema
@@ -88,6 +89,14 @@ import persist.jakarta.gradle.task.ValidatePersistenceSchema
  *                 {@link GenerateJPAGraalVMMetadata} task that produces GraalVM
  *                 {@code reflect-config.json} and {@code resource-config.json} metadata
  *                 for all discovered JPA entity classes and mapping files.</li>
+ *             <li>Registers a {@code lintNamedQueries} (or
+ *                 {@code lint<SourceSet>NamedQueries})
+ *                 {@link LintNamedQueries} task that performs static AST verification
+ *                 of named query definitions.</li>
+ *             <li>Registers a {@code generatePersistenceDDL} (or
+ *                 {@code generate<SourceSet>PersistenceDDL})
+ *                 {@link GeneratePersistenceDDL} task that exports offline SQL DDL
+ *                 scripts from compiled JPA entities.</li>
  *         </ul>
  *     </li>
  * </ol>
@@ -145,7 +154,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * Registers the {@code jpa} and {@code modelgenProcessor} configurations, the
      * {@code persistence} extension container, and per-source-set task registrations
      * for descriptor processing, GraalVM metadata generation, schema validation,
-     * and named query linting.
+     * named query linting, and offline DDL script generation.
      * </p>
      *
      * @param project The target Gradle project.
@@ -232,13 +241,20 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                 // Shared lazy source files collection pipeline filtered from buildDir paths
                 def activeSourceFilesProvider = project.provider { activeSourceFiles }
 
+                // Lazy persistence tools configuration resolution from the persistence extension JPA version
+                def persistenceToolsFilesProvider = extension.version.map { jpaVersion ->
+                    resolvePersistenceToolsFiles(project, jpaVersion)
+                }
+
                 configureProcessPersistenceDescriptorTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider, jarFileConfigProvider)
 
                 configureGenerateJPAGraalVMMetadataTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider)
 
-                configureValidatePersistenceSchemaTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider)
+                configureValidatePersistenceSchemaTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider, persistenceToolsFilesProvider)
 
-                configureLintNamedQueriesTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider)
+                configureLintNamedQueriesTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider, persistenceToolsFilesProvider)
+
+                configureGeneratePersistenceDDLTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
             }
         }
     }
@@ -418,16 +434,13 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                                                                SourceSet sourceSet,
                                                                PersistenceExtension extension,
                                                                Provider<FileTree> activeSourceFilesProvider,
-                                                               Provider<List<String>> discoveredClassesProvider) {
+                                                               Provider<List<String>> discoveredClassesProvider,
+                                                               Provider<Configuration> persistenceToolsFilesProvider) {
         def processTaskName = sourceSet.name == 'main' ? "processPersistenceDescriptor" : "process${sourceSet.name.capitalize()}PersistenceDescriptor"
         def processTask = project.tasks.named(processTaskName, ProcessPersistenceDescriptor)
 
         // Register a single base validation driver task per SourceSet
         def validationTaskName = sourceSet.name == 'main' ? "validatePersistenceSchema" : "validate${sourceSet.name.capitalize()}PersistenceSchema"
-
-        def persistenceToolsFilesProvider = extension.version.map { jpaVersion ->
-            resolvePersistenceToolsFiles(project, jpaVersion)
-        }
 
         project.tasks.register(validationTaskName, ValidatePersistenceSchema) { task ->
             task.group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -505,13 +518,10 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                                                       SourceSet sourceSet,
                                                       PersistenceExtension extension,
                                                       Provider<FileTree> activeSourceFilesProvider,
-                                                      Provider<List<String>> discoveredClassesProvider) {
+                                                      Provider<List<String>> discoveredClassesProvider,
+                                                      Provider<Configuration> persistenceToolsFilesProvider) {
         // Enforce a strict named convention pattern (e.g., lintNamedQueries or lintTestNamedQueries)
         String linterTaskName = sourceSet.name == 'main' ? "lintNamedQueries" : "lint${sourceSet.name.capitalize()}NamedQueries"
-
-        def persistenceToolsFilesProvider = extension.version.map { jpaVersion ->
-            resolvePersistenceToolsFiles(project, jpaVersion)
-        }
 
         project.tasks.register(linterTaskName, LintNamedQueries) { task ->
             task.group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -559,6 +569,57 @@ class JakartaPersistencePlugin implements Plugin<Project> {
     }
 
     /**
+     * Registers and configures a {@link GeneratePersistenceDDL} task for the
+     * given source set, generating offline SQL DDL scripts from discovered entities.
+     *
+     * @param project                       The Gradle project.
+     * @param sourceSet                     The source set to configure.
+     * @param extension                     The persistence extension for the source set.
+     * @param discoveredClassesProvider     Provider for the list of discovered entity class names.
+     * @param persistenceToolsFilesProvider Provider for the resolved persistence tools configuration.
+     *
+     * @since 1.10.0
+     */
+    private static void configureGeneratePersistenceDDLTask(
+        Project project,
+        SourceSet sourceSet,
+        PersistenceExtension extension,
+        Provider<List<String>> discoveredClassesProvider,
+        Provider<Configuration> persistenceToolsFilesProvider) {
+        def taskName = sourceSet.getTaskName('generate', 'PersistenceDDL')
+
+        def defaultOutputDir = project.layout.buildDirectory.dir("generated/ddl/${sourceSet.name}")
+        extension.ddl.outputDir.convention(defaultOutputDir)
+
+        def ddlEnabled = extension.ddl.enabled
+        def ddlOutputFile = extension.ddl.outputDir.file(extension.ddl.fileName)
+
+        project.tasks.register(taskName, GeneratePersistenceDDL) { task ->
+            task.group = 'jakarta persistence'
+            task.description = "Generates offline SQL DDL scripts for the '${sourceSet.name}' JPA entities."
+
+            task.onlyIf {
+                ddlEnabled.getOrElse(false) && !discoveredClassesProvider.getOrElse([]).isEmpty()
+            }
+
+            // Depend on classes so compiled/enhanced/woven entities are ready before SchemaExporter loads them
+            task.dependsOn(sourceSet.classesTaskName)
+
+            task.jpaVersion.set(extension.version)
+            task.action.set(extension.ddl.action)
+            task.discoveredEntityClasses.set(discoveredClassesProvider)
+            task.settings.set(extension.ddl.settings)
+            task.classesDir.set(sourceSet.java.destinationDirectory)
+            task.outputFile.set(ddlOutputFile)
+
+            task.classpath.from(sourceSet.output.classesDirs)
+            task.classpath.from(project.configurations.named(sourceSet.compileClasspathConfigurationName))
+            task.classpath.from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
+            task.classpath.from(persistenceToolsFilesProvider)
+        }
+    }
+
+    /**
      * Resolves the required persistence tools implementation JARs for the given JPA
      * specification version by reading the tools version from the embedded
      * {@code persistence-plugin-info.properties} resource and constructing a
@@ -574,12 +635,12 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * @param project    The Gradle project used to create the detached configuration.
      * @param jpaVersion The active JPA specification version string
      *                   (e.g.&nbsp;{@code "2.2"} or {@code "3.1"}).
-     * @return A {@link ConfigurableFileCollection} containing the resolved persistence
+     * @return A {@link Configuration} containing the resolved persistence
      *         tools provider JAR and its transitive dependencies.
      *
      * @since 1.8.0
      */
-    static ConfigurableFileCollection resolvePersistenceToolsFiles(Project project, String jpaVersion) {
+    static Configuration resolvePersistenceToolsFiles(Project project, String jpaVersion) {
         def isLegacy = isLegacyJpaVersion(jpaVersion)
         def providerArtifact = isLegacy ? "hibernate-persistence-tools" : "hibernate-orm-persistence-tools"
 
@@ -603,13 +664,11 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                 return resolvedVersion.trim()
             })
 
-        def detachedConfig = project.configurations.detachedConfiguration(
+        return project.configurations.detachedConfiguration(
             project.dependencies.platform("io.github.jpersist.tools:persistence-tools-bom:${toolsVersion.get()}"),
             project.dependencies.create("io.github.jpersist.tools:${providerArtifact}"),
             project.dependencies.create("com.h2database:h2:2.2.224")
         )
-
-        return project.files(detachedConfig)
     }
 
     /**
@@ -844,7 +903,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      *
      * @since 1.5.3
      */
-    private static boolean isLegacyJpaVersion(String version) {
+    static boolean isLegacyJpaVersion(String version) {
         return LEGACY_JPA_VERSIONS.contains(version)
     }
 
