@@ -1,6 +1,7 @@
 package persist.jakarta.gradle.plugin
 
 import groovy.xml.XmlParser
+import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.NamedDomainObjectProvider
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.artifacts.component.ModuleComponentSelector
@@ -22,12 +23,14 @@ import org.gradle.api.plugins.JavaPlugin
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.language.jvm.tasks.ProcessResources
+import persist.jakarta.gradle.extension.DDLActionSpec
 import persist.jakarta.gradle.extension.PersistenceExtension
 import persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata
 import persist.jakarta.gradle.task.GeneratePersistenceDDL
 import persist.jakarta.gradle.task.LintNamedQueries
 import persist.jakarta.gradle.task.ProcessPersistenceDescriptor
 import persist.jakarta.gradle.task.ValidatePersistenceSchema
+import persistence.tools.SchemaExporter
 
 /**
  * Gradle plugin that manages Jakarta Persistence (JPA) descriptor generation.
@@ -569,15 +572,21 @@ class JakartaPersistencePlugin implements Plugin<Project> {
     }
 
     /**
-     * Registers and configures a {@link GeneratePersistenceDDL} task for the
-     * given source set, generating offline SQL DDL scripts from discovered entities.
+     * Registers and configures the offline SQL DDL generation task hierarchy for the
+     * given source set.
+     * <p>
+     * Registers a lifecycle aggregator task ({@code generatePersistenceDDL} for {@code main},
+     * or {@code generate<SourceSet>PersistenceDDL} for secondary source sets) upfront, and
+     * dynamically creates one cacheable {@link GeneratePersistenceDDL} subtask per configured
+     * dialect and registered action ({@code generate<Dialect><Action>PersistenceDDL}) once the
+     * {@code persistence.<sourceSet>.ddl} block has been evaluated.
+     * </p>
      *
-     * @param project                       The Gradle project.
-     * @param sourceSet                     The source set to configure.
-     * @param extension                     The persistence extension for the source set.
-     * @param discoveredClassesProvider     Provider for the list of discovered entity class names.
-     * @param persistenceToolsFilesProvider Provider for the resolved persistence tools configuration.
-     *
+     * @param project                       The target Gradle project.
+     * @param sourceSet                     The Java source set being configured.
+     * @param extension                     The persistence extension holding the {@code ddl} configuration.
+     * @param discoveredClassesProvider     Lazy provider emitting discovered JPA entity class names.
+     * @param persistenceToolsFilesProvider Lazy provider emitting the resolved Persistence Tools classpath.
      * @since 1.10.0
      */
     private static void configureGeneratePersistenceDDLTask(
@@ -585,37 +594,129 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         SourceSet sourceSet,
         PersistenceExtension extension,
         Provider<List<String>> discoveredClassesProvider,
-        Provider<Configuration> persistenceToolsFilesProvider) {
-        def taskName = sourceSet.getTaskName('generate', 'PersistenceDDL')
+        Provider<Configuration> persistenceToolsFilesProvider
+    ) {
+        String aggregatorTaskName = sourceSet.getTaskName('generate', 'PersistenceDDL')
 
+        // Establish default root output folder: build/generated/ddl/<sourceSet>
         def defaultOutputDir = project.layout.buildDirectory.dir("generated/ddl/${sourceSet.name}")
         extension.ddl.outputDir.convention(defaultOutputDir)
 
-        def ddlEnabled = extension.ddl.enabled
-        def ddlOutputFile = extension.ddl.outputDir.file(extension.ddl.fileName)
+        def dialectsProp = extension.ddl.dialects
+        def registeredSpecs = extension.ddl.actions.registeredSpecs
 
-        project.tasks.register(taskName, GeneratePersistenceDDL) { task ->
+        // 1. Register the top-level lifecycle aggregator task upfront so it is always visible
+        //    in './gradlew tasks' and can be wired into custom build pipelines before afterEvaluate.
+        def aggregatorProvider = project.tasks.register(aggregatorTaskName) { task ->
             task.group = 'jakarta persistence'
-            task.description = "Generates offline SQL DDL scripts for the '${sourceSet.name}' JPA entities."
+            task.description = "Generates offline SQL DDL scripts across all configured dialects and actions for '${sourceSet.name}'."
 
+            // Skip aggregator execution cleanly when no dialects, actions, or entities exist
             task.onlyIf {
-                ddlEnabled.getOrElse(false) && !discoveredClassesProvider.getOrElse([]).isEmpty()
+                !dialectsProp.getOrElse([] as Set).isEmpty() &&
+                !registeredSpecs.isEmpty() &&
+                !discoveredClassesProvider.getOrElse([]).isEmpty()
+            }
+        }
+
+        // 2. Defer per-dialect / per-action subtask creation until afterEvaluate so all user
+        //    DSL declarations inside persistence.<sourceSet>.ddl { dialects = ...; actions { ... } } are populated.
+        project.afterEvaluate {
+            Set<String> configuredDialects = dialectsProp.getOrElse([] as Set<String>)
+            Map<String, DDLActionSpec> actionSpecs = extension.ddl.actions.registeredSpecs
+
+            // Short-circuit task registration if the user did not configure both dialects and actions
+            if (configuredDialects.isEmpty() || actionSpecs.isEmpty()) {
+                return
             }
 
-            // Depend on classes so compiled/enhanced/woven entities are ready before SchemaExporter loads them
-            task.dependsOn(sourceSet.classesTaskName)
+            configuredDialects.each { String dialectToken ->
+                // Derive clean PascalCase task segment (e.g., 'postgres' -> 'Postgres') and
+                // lowercase folder name (e.g., 'postgres' or 'PostgreSQLDialect' -> 'postgresqldialect').
+                String dialectTaskSegment = toTaskSegment(dialectToken)
+                String dialectFolder = dialectToken.contains('.')
+                    ? dialectToken.substring(dialectToken.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT)
+                    : dialectToken.toLowerCase(Locale.ROOT)
 
-            task.jpaVersion.set(extension.version)
-            task.action.set(extension.ddl.action)
-            task.discoveredEntityClasses.set(discoveredClassesProvider)
-            task.settings.set(extension.ddl.settings)
-            task.classesDir.set(sourceSet.java.destinationDirectory)
-            task.outputFile.set(ddlOutputFile)
+                actionSpecs.each { String actionKey, DDLActionSpec actionSpec ->
+                    // Map action enum to task name segment: CREATE -> 'Create', DROP -> 'Drop', BOTH -> 'DropAndCreate'
+                    String actionTaskSegment = toActionTaskSegment(actionSpec.exportAction)
+                    String subTaskName = sourceSet.getTaskName('generate', "${dialectTaskSegment}${actionTaskSegment}PersistenceDDL")
 
-            task.classpath.from(sourceSet.output.classesDirs)
-            task.classpath.from(project.configurations.named(sourceSet.compileClasspathConfigurationName))
-            task.classpath.from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
-            task.classpath.from(persistenceToolsFilesProvider)
+                    // Build the Configuration Cache-safe output file path:
+                    // <outputDir>/<dialectFolder>/[<baseDir>/]<fileName>
+                    // Note: Mapping directly off fileNameProp avoids capturing Project in a closure.
+                    def baseDirProp = extension.ddl.baseDir
+                    def fileNameProp = actionSpec.fileName
+                    def relativeFilePathProvider = fileNameProp.map { String fileName ->
+                        def subDir = baseDirProp.orNull?.trim()
+                        def relativeFilePath = subDir ? "${dialectFolder}/${subDir}/${fileName}" : "${dialectFolder}/${fileName}"
+                        return relativeFilePath
+                    }
+                    def outputFileProvider = extension.ddl.outputDir.file(relativeFilePathProvider)
+
+                    // Merge provider settings in strict precedence order:
+                    // 1. Inferred 'hibernate.dialect' from the target dialect token
+                    // 2. Global settings from persistence.<sourceSet>.ddl.settings
+                    // 3. Per-action overrides from persistence.<sourceSet>.ddl.actions.<action>.settings
+                    def versionProp = extension.version
+                    def globalSettingsProp = extension.ddl.settings
+                    def actionSettingsProp = actionSpec.settings
+                    def mergedSettingsProvider = versionProp.zip(globalSettingsProp) { activeVersion, globalMap ->
+                        Map<String, Object> base = new LinkedHashMap<>()
+
+                        // 1. Disable live JDBC metadata probing by default for offline DDL export
+                        String jdbcMetadataKey = isLegacyJpaVersion(activeVersion)
+                            ? 'hibernate.temp.use_jdbc_metadata_defaults'
+                            : 'hibernate.boot.allow_jdbc_metadata_access'
+                        base.put(jdbcMetadataKey, 'false')
+
+                        // 2. Resolve shorthand vendor aliases (e.g., 'postgres' -> 'org.hibernate.dialect.PostgreSQLDialect')
+                        //    while preserving explicit custom dialect FQCNs verbatim.
+                        String resolvedDialect = resolveHibernateDialectClass(dialectToken, activeVersion)
+                        base.put('hibernate.dialect', resolvedDialect)
+
+                        // 3. Apply global DDL settings (can override defaults above)
+                        base.putAll(globalMap)
+                        return base
+                    }.zip(actionSettingsProp) { combined, actionMap ->
+                        // 4. Apply per-action overrides
+                        combined.putAll(actionMap)
+                        return combined
+                    }
+
+                    // 3. Register the dedicated cacheable subtask for this (dialect, action) pair
+                    def subTaskProvider = project.tasks.register(subTaskName, GeneratePersistenceDDL) { task ->
+                        task.group = 'jakarta persistence'
+                        task.description = "Generates ${actionKey} SQL DDL script for dialect '${dialectToken}' (${sourceSet.name})."
+
+                        task.onlyIf {
+                            !discoveredClassesProvider.getOrElse([]).isEmpty()
+                        }
+
+                        // Ensure compiled (and enhanced/woven) entity classes exist before SchemaExporter loads them
+                        task.dependsOn(sourceSet.classesTaskName)
+
+                        task.jpaVersion.set(extension.version)
+                        task.action.set(actionSpec.exportAction)
+                        task.discoveredEntityClasses.set(discoveredClassesProvider)
+                        task.settings.set(mergedSettingsProvider)
+                        task.classesDir.set(sourceSet.java.destinationDirectory)
+                        task.outputFile.set(outputFileProvider)
+
+                        // Provide compiled entity classes, compileOnly/runtime dependencies, and Persistence Tools SPI
+                        task.classpath.from(sourceSet.output.classesDirs)
+                        task.classpath.from(project.configurations.named(sourceSet.compileClasspathConfigurationName))
+                        task.classpath.from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
+                        task.classpath.from(persistenceToolsFilesProvider)
+                    }
+
+                    // 4. Wire the subtask into the lifecycle aggregator task
+                    aggregatorProvider.configure { agg ->
+                        agg.dependsOn(subTaskProvider)
+                    }
+                }
+            }
         }
     }
 
@@ -905,6 +1006,85 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      */
     static boolean isLegacyJpaVersion(String version) {
         return LEGACY_JPA_VERSIONS.contains(version)
+    }
+
+    /**
+     * Map of shorthand dialect alias names to fully-qualified Hibernate 6 dialect class names.
+     */
+    private static final Map<String, String> HIBERNATE_6_DIALECT_ALIASES = [
+        postgres  : 'org.hibernate.dialect.PostgreSQLDialect',
+        postgresql: 'org.hibernate.dialect.PostgreSQLDialect',
+        oracle    : 'org.hibernate.dialect.OracleDialect',
+        h2        : 'org.hibernate.dialect.H2Dialect',
+        mysql     : 'org.hibernate.dialect.MySQLDialect',
+        mariadb   : 'org.hibernate.dialect.MariaDBDialect',
+        sqlserver : 'org.hibernate.dialect.SQLServerDialect',
+        db2       : 'org.hibernate.dialect.DB2Dialect',
+        hsqldb    : 'org.hibernate.dialect.HSQLDialect',
+        derby     : 'org.hibernate.dialect.DerbyDialect'
+    ]
+
+    /**
+     * Map of shorthand dialect alias names to fully-qualified Hibernate 5 legacy dialect class names.
+     */
+    private static final Map<String, String> HIBERNATE_5_DIALECT_ALIASES = [
+        postgres  : 'org.hibernate.dialect.PostgreSQL10Dialect',
+        postgresql: 'org.hibernate.dialect.PostgreSQL10Dialect',
+        oracle    : 'org.hibernate.dialect.Oracle12cDialect',
+        h2        : 'org.hibernate.dialect.H2Dialect',
+        mysql     : 'org.hibernate.dialect.MySQL8Dialect',
+        mariadb   : 'org.hibernate.dialect.MariaDB103Dialect',
+        sqlserver : 'org.hibernate.dialect.SQLServer2012Dialect',
+        db2       : 'org.hibernate.dialect.DB2Dialect',
+        hsqldb    : 'org.hibernate.dialect.HSQLDialect',
+        derby     : 'org.hibernate.dialect.DerbyTenSevenDialect'
+    ]
+
+    /**
+     * Resolves a shorthand dialect token or custom dialect class name against the active JPA version's
+     * dialect alias mapping table.
+     *
+     * @param dialectToken The user-supplied dialect token or alias.
+     * @param jpaVersion   The active JPA specification version string.
+     * @return The resolved fully-qualified Hibernate dialect class name.
+     */
+    private static String resolveHibernateDialectClass(String dialectToken, String jpaVersion) {
+        String trimmed = dialectToken.trim()
+        if (trimmed.contains('.')) {
+            return trimmed
+        }
+        def aliases = isLegacyJpaVersion(jpaVersion) ? HIBERNATE_5_DIALECT_ALIASES : HIBERNATE_6_DIALECT_ALIASES
+        return aliases.get(trimmed.toLowerCase(Locale.ROOT), trimmed)
+    }
+
+    /**
+     * Converts a dialect name token or class name into a sanitized PascalCase segment suitable
+     * for inclusion in a Gradle task name.
+     *
+     * @param token The dialect string token.
+     * @return The formatted PascalCase task name segment.
+     */
+    private static String toTaskSegment(String token) {
+        String simple = token.contains('.') ? token.substring(token.lastIndexOf('.') + 1) : token
+        return simple.split(/[^A-Za-z0-9]+/)
+            .findAll { !it.isEmpty() }
+            .collect { it.capitalize() }
+            .join('')
+    }
+
+    /**
+     * Converts a schema export action enum value into a PascalCase task name segment.
+     *
+     * @param action The schema export action enum value.
+     * @return The formatted action task name segment (e.g., {@code "Create"}, {@code "Drop"}, or {@code "DropAndCreate"}).
+     */
+    private static String toActionTaskSegment(SchemaExporter.Action action) {
+        switch (action) {
+            case SchemaExporter.Action.CREATE: return 'Create'
+            case SchemaExporter.Action.DROP:   return 'Drop'
+            case SchemaExporter.Action.BOTH:   return 'DropAndCreate'
+        }
+        return action.name().capitalize()
     }
 
 }

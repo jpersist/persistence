@@ -34,8 +34,12 @@
  *         the linter, failing the build on errors, and suppressing warnings.</li>
  *     <li>{@link persist.jakarta.gradle.extension.DDLExtension} &mdash;
  *         Configuration options for offline SQL DDL script generation,
- *         including export action ({@code CREATE}, {@code DROP}, or {@code BOTH}),
- *         output file name, destination directory, and vendor-specific settings.</li>
+ *         including target database dialects, root destination directory,
+ *         per-action script output settings, and global vendor-specific settings.</li>
+ *     <li>{@link persist.jakarta.gradle.extension.DDLActionSpec} &mdash;
+ *         Configuration specification for individual DDL export actions
+ *         ({@code create}, {@code drop}, or {@code both}), including customized
+ *         output file names and action-specific setting overrides.</li>
  * </ul>
  *
  * @since 1.1.0

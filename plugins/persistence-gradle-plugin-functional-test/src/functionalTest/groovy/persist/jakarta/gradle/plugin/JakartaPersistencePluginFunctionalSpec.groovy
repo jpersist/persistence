@@ -737,36 +737,75 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         secondResult.task(":stock-management-persistence-module:generateJPAGraalVMMetadata").outcome == TaskOutcome.FROM_CACHE
     }
 
-    def "should generate offline SQL DDL scripts and restore from build cache"() {
-        when: "running generatePersistenceDDL with --build-cache and --configuration-cache"
+    def "should generate multi-dialect offline SQL DDL scripts per action and restore from build cache"() {
+        given: "an isolated local build cache and multi-dialect DDL configuration"
+        File localBuildCacheDir = new File(testProjectDir.toFile(), "local-build-cache-ddl")
+        new File(testProjectDir.toFile(), "settings.gradle") << """
+            buildCache {
+                local {
+                    directory = file('${localBuildCacheDir.absolutePath.replace('\\', '/')}')
+                }
+            }
+        """
+
+        when: "running the generatePersistenceDDL aggregator task with --build-cache and --configuration-cache"
         def firstResult = createRunner()
             .withArguments(':stock-management-persistence-module:generatePersistenceDDL',
                 '--build-cache',
-                '--no-configuration-cache',
+                '--configuration-cache',
                 '--stacktrace')
             .build()
 
-        then: "the task executes successfully and writes both DROP and CREATE DDL statements"
+        then: "all dynamic per-dialect, per-action subtasks and the aggregator execute successfully"
+        firstResult.task(":stock-management-persistence-module:generatePostgresCreatePersistenceDDL").outcome == TaskOutcome.SUCCESS
+        firstResult.task(":stock-management-persistence-module:generatePostgresDropAndCreatePersistenceDDL").outcome == TaskOutcome.SUCCESS
+        firstResult.task(":stock-management-persistence-module:generateOracleCreatePersistenceDDL").outcome == TaskOutcome.SUCCESS
+        firstResult.task(":stock-management-persistence-module:generateOracleDropAndCreatePersistenceDDL").outcome == TaskOutcome.SUCCESS
         firstResult.task(":stock-management-persistence-module:generatePersistenceDDL").outcome == TaskOutcome.SUCCESS
 
-        File ddlFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/generated/ddl/main/stock-schema.sql")
-        ddlFile.exists()
-        String sql = ddlFile.text.toLowerCase(Locale.ROOT)
-        sql.contains("drop table")
-        sql.contains("create table")
+        and: "unregistered actions (drop) are not scheduled"
+        firstResult.task(":stock-management-persistence-module:generatePostgresDropPersistenceDDL") == null
+        firstResult.task(":stock-management-persistence-module:generateOracleDropPersistenceDDL") == null
+
+        and: "generated SQL files exist under build/generated/ddl/main/<dialect>/schema/ with expected DDL statements"
+        File pgCreateFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/generated/ddl/main/postgres/schema/create.sql")
+        File pgBothFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/generated/ddl/main/postgres/schema/drop-and-create.sql")
+        File oraCreateFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/generated/ddl/main/oracle/schema/create.sql")
+        File oraBothFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/generated/ddl/main/oracle/schema/drop-and-create.sql")
+
+        pgCreateFile.exists()
+        pgBothFile.exists()
+        oraCreateFile.exists()
+        oraBothFile.exists()
+
+        String pgCreateSql = pgCreateFile.text.toLowerCase(Locale.ROOT)
+        pgCreateSql.contains("create table")
+        !pgCreateSql.contains("drop table")
+
+        String pgBothSql = pgBothFile.text.toLowerCase(Locale.ROOT)
+        pgBothSql.contains("drop table")
+        pgBothSql.contains("create table")
+
+        String oraBothSql = oraBothFile.text.toLowerCase(Locale.ROOT)
+        oraBothSql.contains("drop table")
+        oraBothSql.contains("create table")
 
         when: "cleaning build outputs and re-running generatePersistenceDDL with --build-cache"
         def secondResult = createRunner()
             .withArguments(':stock-management-persistence-module:clean',
                 ':stock-management-persistence-module:generatePersistenceDDL',
                 '--build-cache',
-                '--no-configuration-cache',
+                '--configuration-cache',
                 '--stacktrace')
             .build()
 
-        then: "the DDL script is restored directly from the build cache"
-        secondResult.task(":stock-management-persistence-module:generatePersistenceDDL").outcome == TaskOutcome.FROM_CACHE
-        ddlFile.exists()
+        then: "all four cacheable DDL subtasks are restored directly from the build cache"
+        secondResult.task(":stock-management-persistence-module:generatePostgresCreatePersistenceDDL").outcome == TaskOutcome.FROM_CACHE
+        secondResult.task(":stock-management-persistence-module:generatePostgresDropAndCreatePersistenceDDL").outcome == TaskOutcome.FROM_CACHE
+        secondResult.task(":stock-management-persistence-module:generateOracleCreatePersistenceDDL").outcome == TaskOutcome.FROM_CACHE
+        secondResult.task(":stock-management-persistence-module:generateOracleDropAndCreatePersistenceDDL").outcome == TaskOutcome.FROM_CACHE
+        pgCreateFile.exists()
+        oraBothFile.exists()
     }
 
     private GradleRunner createRunner() {

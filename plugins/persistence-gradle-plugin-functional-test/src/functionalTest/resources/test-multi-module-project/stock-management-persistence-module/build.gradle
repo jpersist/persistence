@@ -24,12 +24,17 @@ persistence {
             }
         }
         ddl {
-            enabled = true
-            action 'BOTH'
-            fileName = 'stock-schema.sql'
-            setting 'hibernate.dialect', 'org.hibernate.dialect.PostgreSQLDialect'
-            setting 'hibernate.temp.use_jdbc_metadata_defaults', 'false'
-            setting 'hibernate.format_sql', 'true'
+            dialects = ['postgres', 'oracle']
+            baseDir = 'schema'
+            actions {
+                create {
+                    fileName = 'create.sql'
+                    setting 'hibernate.format_sql', 'true'
+                }
+                both {
+                    fileName = 'drop-and-create.sql'
+                }
+            }
         }
     }
 }
