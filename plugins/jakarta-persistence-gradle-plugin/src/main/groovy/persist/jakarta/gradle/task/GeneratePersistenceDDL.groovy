@@ -121,14 +121,9 @@ abstract class GeneratePersistenceDDL extends DefaultTask {
      */
     @TaskAction
     void generateDDL() {
-        List<String> entities = getDiscoveredEntityClasses().getOrElse([])
-        if (entities.isEmpty()) {
-            logger.lifecycle("⏭️ Skipping DDL generation: no JPA entities discovered.")
-            return
-        }
-
         def version = getJpaVersion().get()
         def actionName = getAction().get().name()
+        def entities = getDiscoveredEntityClasses().getOrElse([])
         def settingsMap = getSettings().getOrElse([:])
         def file = getOutputFile().get().asFile
 

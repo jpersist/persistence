@@ -10,16 +10,12 @@ import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
-import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Nested
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
-import org.gradle.work.ChangeType
 import org.gradle.work.DisableCachingByDefault
-import org.gradle.work.Incremental
-import org.gradle.work.InputChanges
 import org.gradle.workers.WorkerExecutor
 import persist.jakarta.gradle.extension.ValidationExtension
 import persist.jakarta.gradle.util.JPMSWorkerSupport
@@ -99,17 +95,6 @@ abstract class ValidatePersistenceSchema extends DefaultTask {
     abstract ListProperty<String> getDiscoveredEntityClasses()
 
     /**
-     * The input source files collection used to calculate incremental deltas
-     * immune to compiler erasures.
-     *
-     * @return The configurable file collection of tracked source files.
-     */
-    @Incremental
-    @InputFiles
-    @PathSensitive(PathSensitivity.RELATIVE)
-    abstract ConfigurableFileCollection getSourceFiles()
-
-    /**
      * The input source directory holding the compiled Java class files to be scanned via ASM.
      *
      * @return The lazy directory property tracking the compiled classes directory.
@@ -176,48 +161,15 @@ abstract class ValidatePersistenceSchema extends DefaultTask {
      * persistence unit is validated via the SPI-loaded
      * {@link persistence.tools.SchemaValidator}.
      * </p>
-     *
-     * @param inputChanges The Gradle incremental input changes descriptor.
      */
     @TaskAction
-    void validate(InputChanges inputChanges) {
+    void validate() {
         def version = jpaVersion.get()
         def unitNames = persistenceUnitNames.get()
         def classpathFiles = classpath.files
         def classesFolder = classesDir.get().asFile
         def resourcesFolder = resourcesDir.get().asFile
-        def fullEntityClasses = discoveredEntityClasses.get()
-        def isIncrementalPass = inputChanges.incremental
-
-        List<String> affectedEntities = []
-        List<String> removedEntities = []
-
-        if (isIncrementalPass) {
-            // Track source adjustments lazily from the immutable source directories stream
-            inputChanges.getFileChanges(getSourceFiles()).each { change ->
-                if (change.file.name.endsWith('.java')) {
-                    String relativePath = change.normalizedPath
-                    // Translate source file path (com/example/model/User.java) to binary class name
-                    String className = relativePath.substring(0, relativePath.lastIndexOf('.java')).replace('/', '.')
-
-                    if (change.changeType == ChangeType.REMOVED) {
-                        removedEntities.add(className)
-                    } else if (fullEntityClasses.contains(className)) {
-                        affectedEntities.add(className)
-                    }
-                }
-            }
-
-            // If an incremental step registers no active entity modifications,
-            // the task can gracefully skip heavy database bootstrapping entirely.
-            if (affectedEntities.isEmpty() && removedEntities.isEmpty()) {
-                logger.lifecycle("✅ JPersist Schema Validation up-to-date. No tracked entity file modifications detected.")
-                return
-            }
-        } else {
-            // Full pass execution flow: process every discovered entity class mapping natively
-            affectedEntities.addAll(fullEntityClasses)
-        }
+        def entityClasses = discoveredEntityClasses.get()
 
         // Extract credentials lazily, fallback safely to standard H2 constants if absent
         def extension = validation.get()
@@ -235,7 +187,7 @@ abstract class ValidatePersistenceSchema extends DefaultTask {
         }
 
         logger.lifecycle("⏳ Starting JPersist Multi-Tenant Schema Validation pipeline pass...")
-        logger.lifecycle("🔍 Auditing ${affectedEntities.size()} active entities across ${profiles.size()} tenant profiles (Incremental: ${isIncrementalPass}).")
+        logger.lifecycle("🔍 Auditing ${entityClasses.size()} active entities across ${profiles.size()} tenant profiles.")
 
         // Submit the action via JPMS process isolation or standard ClassLoader isolation
         def workQueue = JPMSWorkerSupport.createWorkQueue(
@@ -251,33 +203,28 @@ abstract class ValidatePersistenceSchema extends DefaultTask {
             params.jpaVersion.set(version)
             params.persistenceUnitNames.set(unitNames)
             params.tenantProfiles.set(profiles)
-            params.discoveredEntityClasses.set(affectedEntities)
+            params.discoveredEntityClasses.set(entityClasses)
             params.settings.set(providerSettings)
         }
 
         // 🌟 Write execution analytics details to the target report file
-        writeValidationMetricsReport(isIncrementalPass, affectedEntities.size(), fullEntityClasses.size() - affectedEntities.size())
+        writeValidationMetricsReport(entityClasses.size())
     }
 
     /**
      * Writes a JSON execution metrics report summarizing the validation pass.
      *
-     * @param incremental    Whether the pass was incremental.
      * @param processedCount The number of entity classes that were validated.
-     * @param skippedCount   The number of entity classes that were skipped.
      */
-    private void writeValidationMetricsReport(boolean incremental, int processedCount, int skippedCount) {
+    private void writeValidationMetricsReport(int processedCount) {
         Map<String, ?> reportMetadata = [
             taskName          : name,
-            timestamp         : System.currentTimeMillis(),
-            incremental       : incremental,
             processedEntities : processedCount,
-            skippedEntities   : skippedCount,
             status            : "SUCCESS"
         ]
         File reportFile = validationReportFile.get().asFile
         reportFile.parentFile.mkdirs()
-        reportFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(reportMetadata))
+        reportFile.setText(JsonOutput.prettyPrint(JsonOutput.toJson(reportMetadata)), 'UTF-8')
     }
 
 }

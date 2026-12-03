@@ -256,7 +256,6 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         def jsonReport = new JsonSlurper().parse(reportFile)
         assert jsonReport.taskName == "validatePersistenceSchema"
         assert jsonReport.status == "SUCCESS" // The task lifecycle block successfully finished emitting its results artifact
-        assert jsonReport.incremental == false
         assert jsonReport.processedEntities > 0
     }
 
@@ -282,8 +281,9 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         def jsonReport = new JsonSlurper().parse(reportFile)
         assert jsonReport.taskName == "lintNamedQueries"
-        assert jsonReport.totalFilesDetected > 0
-        assert jsonReport.processedFiles == jsonReport.totalFilesDetected
+        assert jsonReport.inspectedClasses > 0
+        assert jsonReport.inspectedQueries > 0
+        assert jsonReport.errorCount == 0
     }
 
     def "should successfully execute lintNamedQueries task and fail the build when an invalid property typo is detected inside a @NamedQuery definition"() {

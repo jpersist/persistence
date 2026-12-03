@@ -156,18 +156,13 @@ abstract class LintEntityModel extends DefaultTask {
      */
     @TaskAction
     void lintModel() {
-        List<String> entities = getDiscoveredEntityClasses().getOrElse([])
-        if (entities.isEmpty()) {
-            logger.lifecycle("⏭️ Skipping entity model linting: no JPA entities discovered.")
-            return
-        }
-
         String version = getJpaVersion().get()
         String currentTaskName = getName()
         boolean shouldFail = getFailOnError().get()
         boolean suppressWarnings = getIgnoreWarnings().get()
         Set<String> activeRules = getIncludedRules().getOrElse([] as Set<String>)
         Set<String> suppressedRules = getExcludedRules().getOrElse([] as Set<String>)
+        List<String> entities = getDiscoveredEntityClasses().getOrElse([])
         Map<String, Object> providerSettings = getSettings().getOrElse([:])
         File reportOutput = getLintReportFile().get().asFile
 

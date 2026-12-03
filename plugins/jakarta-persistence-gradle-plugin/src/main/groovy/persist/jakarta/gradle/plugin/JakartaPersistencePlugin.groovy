@@ -1,7 +1,6 @@
 package persist.jakarta.gradle.plugin
 
 import groovy.xml.XmlParser
-import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.NamedDomainObjectProvider
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.artifacts.component.ModuleComponentSelector
@@ -9,13 +8,11 @@ import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.artifacts.component.ProjectComponentSelector
 import org.gradle.api.artifacts.result.DependencyResult
 import org.gradle.api.attributes.Attribute
-import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.CopySpec
 import org.gradle.api.file.FileTree
 import org.gradle.api.file.FileTreeElement
 import org.gradle.api.plugins.JavaLibraryPlugin
 import org.gradle.api.provider.Provider
-import org.gradle.api.tasks.PathSensitivity
 import org.gradle.language.base.plugins.LifecycleBasePlugin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -246,25 +243,22 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                     discoverJpaClassesFromSources(activeSourceFiles, namespacePrefix)
                 }
 
-                // Shared lazy source files collection pipeline filtered from buildDir paths
-                def activeSourceFilesProvider = project.provider { activeSourceFiles }
-
                 // Lazy persistence tools configuration resolution from the persistence extension JPA version
                 def persistenceToolsFilesProvider = extension.version.map { jpaVersion ->
                     resolvePersistenceToolsFiles(project, jpaVersion)
                 }
 
-                configureProcessPersistenceDescriptorTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider, jarFileConfigProvider)
+                configureProcessPersistenceDescriptorTask(project, sourceSet, extension, discoveredClassesProvider, jarFileConfigProvider)
 
-                configureGenerateJPAGraalVMMetadataTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider)
+                configureGenerateJPAGraalVMMetadataTask(project, sourceSet, extension, discoveredClassesProvider)
 
                 configureLintEntityModelTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
 
-                configureLintNamedQueriesTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider, persistenceToolsFilesProvider)
+                configureLintNamedQueriesTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
 
                 configureGeneratePersistenceDDLTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
 
-                configureValidatePersistenceSchemaTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider, persistenceToolsFilesProvider)
+                configureValidatePersistenceSchemaTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
             }
         }
     }
@@ -277,13 +271,12 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * @param project                   The Gradle project.
      * @param sourceSet                 The source set to configure.
      * @param extension                 The persistence extension providing DSL configuration.
-     * @param activeSourceFilesProvider Lazy provider for the filtered source file tree used for incremental input tracking.
      * @param discoveredClassesProvider Lazy provider for discovered JPA entity class names.
      * @param jarFileConfigProvider     Lazy provider for the jar-file dependency configuration.
      */
-    private static void configureProcessPersistenceDescriptorTask(Project project, SourceSet sourceSet,
+    private static void configureProcessPersistenceDescriptorTask(Project project,
+                                                                  SourceSet sourceSet,
                                                                   PersistenceExtension extension,
-                                                                  Provider<FileTree> activeSourceFilesProvider,
                                                                   Provider<List<String>> discoveredClassesProvider,
                                                                   NamedDomainObjectProvider<Configuration> jarFileConfigProvider) {
         // Register standard descriptors processor task
@@ -313,9 +306,6 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.jarFileNames.set(jarFileConfigProvider.map { config ->
                 resolveFirstLevelJarFileNames(config, task)
             })
-
-            // Natively bind active source files as inputs to trigger accurate incremental build caching
-            task.inputs.files(activeSourceFilesProvider).withPathSensitivity(PathSensitivity.RELATIVE)
 
             // Safe input lookup tracking direct source files — only set when the file exists
             // so that @Optional @InputFile allows the task to run in generate-from-scratch mode
@@ -362,13 +352,11 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * @param project                   The Gradle project.
      * @param sourceSet                 The source set to configure.
      * @param extension                 The persistence extension providing DSL configuration.
-     * @param activeSourceFilesProvider Lazy provider for the filtered source file tree used for incremental input tracking.
      * @param discoveredClassesProvider Lazy provider for discovered JPA entity class names.
      */
     private static void configureGenerateJPAGraalVMMetadataTask(Project project,
                                                                 SourceSet sourceSet,
                                                                 PersistenceExtension extension,
-                                                                Provider<FileTree> activeSourceFilesProvider,
                                                                 Provider<List<String>> discoveredClassesProvider) {
         // Register GraalVM Native Image Metadata Generation Task
         def graalVMTaskName = sourceSet.name == 'main' ? "generateJPAGraalVMMetadata" : "generate${sourceSet.name.capitalize()}JPAGraalVMMetadata"
@@ -380,8 +368,6 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         def graalVMTaskProvider = project.tasks.register(graalVMTaskName, GenerateJPAGraalVMMetadata) { task ->
             task.group = LifecycleBasePlugin.BUILD_GROUP
             task.description = "Generates GraalVM reflect-config.json and resource-config.json metadata for source set ${sourceSet.name}"
-
-            task.sourceFiles.from(activeSourceFilesProvider)
 
             // Natively hook into your existing high-speed lazy ASM bytecode scanner!
             task.includedClasses.set(discoveredClassesProvider)
@@ -434,27 +420,37 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * given source set, wiring multi-tenant connection profiles, discovered entity
      * classes, and an isolated classpath carrying the JPA provider and H2 driver.
      *
-     * @param project                   The Gradle project.
-     * @param sourceSet                 The source set to configure.
-     * @param extension                 The persistence extension providing DSL configuration.
-     * @param activeSourceFilesProvider Lazy provider for the filtered source file tree used for incremental input tracking.
-     * @param discoveredClassesProvider Lazy provider for discovered JPA entity class names.
+     * @param project                       The Gradle project.
+     * @param sourceSet                     The source set to configure.
+     * @param extension                     The persistence extension providing DSL configuration.
+     * @param discoveredClassesProvider     Lazy provider for discovered JPA entity class names.
+     * @param persistenceToolsFilesProvider Lazy provider emitting the resolved Persistence Tools classpath.
      */
     private static void configureValidatePersistenceSchemaTask(Project project,
                                                                SourceSet sourceSet,
                                                                PersistenceExtension extension,
-                                                               Provider<FileTree> activeSourceFilesProvider,
                                                                Provider<List<String>> discoveredClassesProvider,
                                                                Provider<Configuration> persistenceToolsFilesProvider) {
-        def processTaskName = sourceSet.name == 'main' ? "processPersistenceDescriptor" : "process${sourceSet.name.capitalize()}PersistenceDescriptor"
+        def processTaskName = sourceSet.getTaskName('process', 'PersistenceDescriptor')
         def processTask = project.tasks.named(processTaskName, ProcessPersistenceDescriptor)
 
         // Register a single base validation driver task per SourceSet
-        def validationTaskName = sourceSet.name == 'main' ? "validatePersistenceSchema" : "validate${sourceSet.name.capitalize()}PersistenceSchema"
+        def validationTaskName = sourceSet.getTaskName('validate', 'PersistenceSchema')
+
+        def objects = project.objects
 
         project.tasks.register(validationTaskName, ValidatePersistenceSchema) { task ->
             task.group = LifecycleBasePlugin.VERIFICATION_GROUP
             task.description = "Validates the JPA schema alignment for all active units in the ${sourceSet.name} source set against an in-memory database snapshot."
+
+            // Natively skip task execution when the unit names string payload evaluates to empty
+            // This prevents the task from running if no active units are declared or enabled!
+            task.onlyIf {
+                String units = task.persistenceUnitNames.getOrElse("")
+                return !units.trim().isEmpty()
+            }
+
+            task.dependsOn(sourceSet.classesTaskName)
 
             // Pass the active spec version string from the top-level extension configuration block
             task.jpaVersion.set(extension.version)
@@ -470,23 +466,11 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             // Wire the lazy ASM class discovery provider straight to the task!
             task.discoveredEntityClasses.set(discoveredClassesProvider)
 
-            task.sourceFiles.from(activeSourceFilesProvider)
-
             // Lazily put validation extension to the validation task
             task.validation.set(extension.validation)
 
-            // Natively skip task execution when the unit names string payload evaluates to empty
-            // This prevents the task from running if no active units are declared or enabled!
-            task.onlyIf {
-                String units = task.persistenceUnitNames.getOrElse("")
-                return !units.trim().isEmpty()
-            }
-
-            def objects = project.objects
-
             // Target the sourceSet's standard compiled classes output directory (post-weaving/enhancement)
             task.getClassesDir().set(sourceSet.java.destinationDirectory)
-            task.dependsOn(sourceSet.classesTaskName)
 
             // FIX: Enforce an explicit dependency rule on the processResources task instance.
             // This guarantees the directory is physically present before validation triggers!
@@ -518,20 +502,19 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * set, wiring incremental source file tracking, discovered entity classes,
      * the linter classpath, and the JSON execution report output.
      *
-     * @param project                   The Gradle project.
-     * @param sourceSet                 The source set to configure.
-     * @param extension                 The persistence extension providing linter DSL configuration.
-     * @param activeSourceFilesProvider Lazy provider for the filtered source file tree used for incremental input tracking.
-     * @param discoveredClassesProvider Lazy provider for discovered JPA entity class names.
+     * @param project                       The Gradle project.
+     * @param sourceSet                     The source set to configure.
+     * @param extension                     The persistence extension providing linter DSL configuration.
+     * @param discoveredClassesProvider     Lazy provider for discovered JPA entity class names.
+     * @param persistenceToolsFilesProvider Lazy provider emitting the resolved Persistence Tools classpath.
      */
     private static void configureLintNamedQueriesTask(Project project,
                                                       SourceSet sourceSet,
                                                       PersistenceExtension extension,
-                                                      Provider<FileTree> activeSourceFilesProvider,
                                                       Provider<List<String>> discoveredClassesProvider,
                                                       Provider<Configuration> persistenceToolsFilesProvider) {
         // Enforce a strict named convention pattern (e.g., lintNamedQueries or lintTestNamedQueries)
-        String linterTaskName = sourceSet.name == 'main' ? "lintNamedQueries" : "lint${sourceSet.name.capitalize()}NamedQueries"
+        String linterTaskName = sourceSet.getTaskName('lint', 'NamedQueries')
 
         project.tasks.register(linterTaskName, LintNamedQueries) { task ->
             task.group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -543,6 +526,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                 return extension.linter.enabled.getOrElse(true) && !discoveredClassesProvider.get().isEmpty()
             }
 
+            task.dependsOn(sourceSet.classesTaskName)
+
             // Pass the active spec version string from the top-level extension configuration block
             task.jpaVersion.set(extension.version)
 
@@ -551,14 +536,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.ignoreWarnings.set(extension.linter.ignoreWarnings)
             task.settings.set(extension.linter.settings)
 
-            // Feed the live sourceDirectories tree container.
-            // This is safe, entirely lazy, and supports multi-source directory layouts out of the box.
-            // Collects all source files but dynamically filter out any path matching the project's build directory execution tree
-            task.sourceFiles.from(activeSourceFilesProvider)
-
             // Target the sourceSet's standard compiled classes output directory (post-weaving/enhancement)
             task.compiledClassesDir.set(sourceSet.java.destinationDirectory)
-            task.dependsOn(sourceSet.classesTaskName)
 
             // Feed compilation runtime configurations safely using execution views
             task.classpath.from(sourceSet.output.classesDirs)
@@ -735,10 +714,10 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * diagnostic report, and attaches the task to Gradle's {@code check} lifecycle.
      * </p>
      *
-     * @param project                      The Gradle project being configured.
-     * @param sourceSet                    The source set whose entities are being linted.
-     * @param extension                    The persistence extension associated with the source set.
-     * @param discoveredClassesProvider    Lazy provider emitting discovered JPA entity class names.
+     * @param project                       The Gradle project being configured.
+     * @param sourceSet                     The source set whose entities are being linted.
+     * @param extension                     The persistence extension associated with the source set.
+     * @param discoveredClassesProvider     Lazy provider emitting discovered JPA entity class names.
      * @param persistenceToolsFilesProvider Lazy provider emitting the resolved Persistence Tools classpath.
      * @since 1.10.0
      */
