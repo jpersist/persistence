@@ -151,6 +151,9 @@ abstract class PersistenceExtension {
         this.linter.enabled.convention(true)
         this.linter.failOnError.convention(true)
         this.linter.ignoreWarnings.convention(false)
+        this.linter.includedRules.convention([])
+        this.linter.excludedRules.convention([])
+        this.linter.settings.convention([:])
 
         this.ddl = objects.newInstance(DDLExtension)
     }

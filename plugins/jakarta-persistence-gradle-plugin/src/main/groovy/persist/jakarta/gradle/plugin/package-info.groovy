@@ -21,6 +21,8 @@
  *         schema validation using an isolated worker process, a
  *         {@code generateJPAGraalVMMetadata} task for generating GraalVM
  *         native image reflection and resource configurations, a
+ *         {@code lintEntityModel} task for auditing compiled JPA entities for
+ *         structural and mapping anti-patterns, a
  *         {@code lintNamedQueries} task for static compile-time verification
  *         of {@code @NamedQuery} and {@code @NamedStoredProcedureQuery}
  *         definitions, and a {@code generatePersistenceDDL} task for offline

@@ -27,6 +27,7 @@ import persist.jakarta.gradle.extension.DDLActionSpec
 import persist.jakarta.gradle.extension.PersistenceExtension
 import persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata
 import persist.jakarta.gradle.task.GeneratePersistenceDDL
+import persist.jakarta.gradle.task.LintEntityModel
 import persist.jakarta.gradle.task.LintNamedQueries
 import persist.jakarta.gradle.task.ProcessPersistenceDescriptor
 import persist.jakarta.gradle.task.ValidatePersistenceSchema
@@ -92,6 +93,10 @@ import persistence.tools.SchemaExporter
  *                 {@link GenerateJPAGraalVMMetadata} task that produces GraalVM
  *                 {@code reflect-config.json} and {@code resource-config.json} metadata
  *                 for all discovered JPA entity classes and mapping files.</li>
+ *             <li>Registers a {@code lintEntityModel} (or
+ *                 {@code lint<SourceSet>EntityModel})
+ *                 {@link LintEntityModel} task that audits compiled JPA entities
+ *                 for structural, mapping, and performance anti-patterns.</li>
  *             <li>Registers a {@code lintNamedQueries} (or
  *                 {@code lint<SourceSet>NamedQueries})
  *                 {@link LintNamedQueries} task that performs static AST verification
@@ -157,7 +162,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * Registers the {@code jpa} and {@code modelgenProcessor} configurations, the
      * {@code persistence} extension container, and per-source-set task registrations
      * for descriptor processing, GraalVM metadata generation, schema validation,
-     * named query linting, and offline DDL script generation.
+     * entity model linting, named query linting, and offline DDL script generation.
      * </p>
      *
      * @param project The target Gradle project.
@@ -253,11 +258,13 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
                 configureGenerateJPAGraalVMMetadataTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider)
 
-                configureValidatePersistenceSchemaTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider, persistenceToolsFilesProvider)
+                configureLintEntityModelTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
 
                 configureLintNamedQueriesTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider, persistenceToolsFilesProvider)
 
                 configureGeneratePersistenceDDLTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
+
+                configureValidatePersistenceSchemaTask(project, sourceSet, extension, activeSourceFilesProvider, discoveredClassesProvider, persistenceToolsFilesProvider)
             }
         }
     }
@@ -717,6 +724,64 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Registers and configures the {@link LintEntityModel} task for a specific source set.
+     * <p>
+     * Audits compiled entity classes for mapping and performance anti-patterns using
+     * worker-isolated {@link persistence.tools.EntityModelLinter} execution, outputs a JSON
+     * diagnostic report, and attaches the task to Gradle's {@code check} lifecycle.
+     * </p>
+     *
+     * @param project                      The Gradle project being configured.
+     * @param sourceSet                    The source set whose entities are being linted.
+     * @param extension                    The persistence extension associated with the source set.
+     * @param discoveredClassesProvider    Lazy provider emitting discovered JPA entity class names.
+     * @param persistenceToolsFilesProvider Lazy provider emitting the resolved Persistence Tools classpath.
+     * @since 1.10.0
+     */
+    private static void configureLintEntityModelTask(
+        Project project,
+        SourceSet sourceSet,
+        PersistenceExtension extension,
+        Provider<List<String>> discoveredClassesProvider,
+        Provider<Configuration> persistenceToolsFilesProvider
+    ) {
+        String taskName = sourceSet.getTaskName('lint', 'EntityModel')
+
+        def linterEnabled = extension.linter.enabled
+
+        project.tasks.register(taskName, LintEntityModel) { task ->
+            task.group = LifecycleBasePlugin.VERIFICATION_GROUP
+            task.description = "Audits compiled JPA entities for structural and mapping anti-patterns in '${sourceSet.name}'."
+
+            task.onlyIf {
+                linterEnabled.getOrElse(true) && !discoveredClassesProvider.getOrElse([]).isEmpty()
+            }
+
+            task.dependsOn(sourceSet.classesTaskName)
+
+            task.jpaVersion.set(extension.version)
+            task.failOnError.set(extension.linter.failOnError)
+            task.ignoreWarnings.set(extension.linter.ignoreWarnings)
+            task.includedRules.set(extension.linter.includedRules)
+            task.excludedRules.set(extension.linter.excludedRules)
+            task.discoveredEntityClasses.set(discoveredClassesProvider)
+            task.settings.set(extension.linter.settings)
+            task.classesDir.set(sourceSet.java.destinationDirectory)
+            task.lintReportFile.set(project.layout.buildDirectory.file("reports/persistence/${taskName}-report.json"))
+
+            task.classpath.from(sourceSet.output.classesDirs)
+            task.classpath.from(project.configurations.named(sourceSet.compileClasspathConfigurationName))
+            task.classpath.from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
+            task.classpath.from(persistenceToolsFilesProvider)
+        }
+
+        // Hook into Gradle's standard check lifecycle alongside lintNamedQueries
+        project.tasks.named(LifecycleBasePlugin.CHECK_TASK_NAME) { checkTask ->
+            checkTask.dependsOn(taskName)
         }
     }
 

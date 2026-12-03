@@ -808,6 +808,116 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         oraBothFile.exists()
     }
 
+    def "should pass lintEntityModel for well-formed entities and restore from build cache"() {
+        given: "an isolated local build cache directory"
+        File localBuildCacheDir = new File(testProjectDir.toFile(), "local-build-cache-entity-lint")
+        new File(testProjectDir.toFile(), "settings.gradle") << """
+            buildCache {
+                local {
+                    directory = file('${localBuildCacheDir.absolutePath.replace('\\', '/')}')
+                }
+            }
+        """
+
+        when: "running lintEntityModel on the modular stock-management module with --build-cache and --configuration-cache"
+        def firstResult = createRunner()
+            .withArguments(':stock-management-persistence-module:lintEntityModel',
+                '--build-cache',
+                '--configuration-cache',
+                '--stacktrace')
+            .build()
+
+        then: "the task executes successfully and writes a clean JSON diagnostic report"
+        firstResult.task(":stock-management-persistence-module:lintEntityModel").outcome == TaskOutcome.SUCCESS
+
+        File reportFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/reports/persistence/lintEntityModel-report.json")
+        reportFile.exists()
+
+        def jsonReport = new JsonSlurper().parse(reportFile)
+        jsonReport.taskName == "lintEntityModel"
+        jsonReport.inspectedClasses > 0
+        jsonReport.errorCount == 0
+
+        when: "cleaning build outputs and re-running lintEntityModel with --build-cache"
+        def secondResult = createRunner()
+            .withArguments(':stock-management-persistence-module:clean',
+                ':stock-management-persistence-module:lintEntityModel',
+                '--build-cache',
+                '--configuration-cache',
+                '--stacktrace')
+            .build()
+
+        then: "the lintEntityModel output is restored directly from the build cache"
+        secondResult.task(":stock-management-persistence-module:lintEntityModel").outcome == TaskOutcome.FROM_CACHE
+        reportFile.exists()
+    }
+
+    def "should fail build when lintEntityModel detects JPA entity anti-patterns and allow suppression via ignoredRules"() {
+        given: "an entity class declared as final without a no-arg constructor"
+        File moduleDir = new File(testProjectDir.toFile(), "test-lint-valid-persistence-module")
+        File javaSourceDir = new File(moduleDir, "src/main/java/com/example/model")
+        javaSourceDir.mkdirs()
+
+        File badEntityFile = new File(javaSourceDir, "BrokenFinalEntity.java")
+        badEntityFile.text = """
+            package com.example.model;
+
+            import jakarta.persistence.Entity;
+            import jakarta.persistence.Id;
+
+            @Entity
+            public final class BrokenFinalEntity {
+                @Id
+                private Long id;
+
+                public BrokenFinalEntity(Long id) {
+                    this.id = id;
+                }
+
+                public Long getId() { return id; }
+            }
+        """.stripIndent()
+
+        when: "running lintEntityModel with default failOnError = true"
+        def failResult = createRunner()
+            .withArguments(':test-lint-valid-persistence-module:lintEntityModel', '--stacktrace')
+            .buildAndFail()
+
+        then: "the task fails and emits diagnostic details in the JSON report"
+        failResult.task(":test-lint-valid-persistence-module:lintEntityModel").outcome == TaskOutcome.FAILED
+
+        File reportFile = new File(moduleDir, "build/reports/persistence/lintEntityModel-report.json")
+        reportFile.exists()
+
+        def jsonReport = new JsonSlurper().parse(reportFile)
+        jsonReport.errorCount > 0
+        List<String> detectedRuleIds = jsonReport.diagnostics.collect { it.ruleId as String }.unique()
+        !detectedRuleIds.isEmpty()
+
+        when: "suppressing all detected rule IDs via persistence.main.linter.ignoredRules"
+        String formattedRules = detectedRuleIds.collect { "'${it}'" }.join(', ')
+        new File(moduleDir, "build.gradle") << """
+
+            persistence {
+                main {
+                    linter {
+                        excludedRules = [${formattedRules}]
+                    }
+                }
+            }
+        """.stripIndent()
+
+        def passResult = createRunner()
+            .withArguments(':test-lint-valid-persistence-module:lintEntityModel', '--stacktrace')
+            .build()
+
+        then: "the suppressed rules are skipped and lintEntityModel passes cleanly"
+        passResult.task(":test-lint-valid-persistence-module:lintEntityModel").outcome == TaskOutcome.SUCCESS
+
+        def cleanReport = new JsonSlurper().parse(reportFile)
+        cleanReport.errorCount == 0
+    }
+
     private GradleRunner createRunner() {
         def jacocoAgentJvmArg = System.getProperty('jacocoAgentJvmArg')
         def jacocoDestFile = System.getProperty('jacocoDestFile')

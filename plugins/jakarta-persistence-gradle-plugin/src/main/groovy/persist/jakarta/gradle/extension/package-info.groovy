@@ -29,9 +29,10 @@
  *         connection properties inside the {@code validation.tenants}
  *         container.</li>
  *     <li>{@link persist.jakarta.gradle.extension.LinterExtension} &mdash;
- *         Configuration options for the static compile-time
- *         {@code @NamedQuery} analysis linter, including toggles for enabling
- *         the linter, failing the build on errors, and suppressing warnings.</li>
+ *         Configuration options for static compile-time {@code @NamedQuery} and
+ *         entity model anti-pattern linters, including toggles for enabling
+ *         the linter, failing the build on errors, suppressing warnings, and
+ *         rule allow-list and suppression filters.</li>
  *     <li>{@link persist.jakarta.gradle.extension.DDLExtension} &mdash;
  *         Configuration options for offline SQL DDL script generation,
  *         including target database dialects, root destination directory,
