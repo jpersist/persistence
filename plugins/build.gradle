@@ -47,9 +47,13 @@ tasks.named('check') {
 // Include GradleRunner JaCoCo exec files in the aggregated functional test
 // coverage report so plugin code exercised inside TestKit builds is reflected
 // in the final coverage numbers
-tasks.named('functionalTestCodeCoverageReport', JacocoReport) {
+tasks.named('functionalTestCodeCoverageReport', JacocoReport) { report ->
     subprojects.each { sub ->
-        executionData.from(sub.layout.buildDirectory.file('jacoco/functionalTestRunner.exec'))
+        executionData.from(
+            sub.fileTree(sub.layout.buildDirectory.dir('jacoco')) {
+                include 'functionalTestRunner.exec', 'functionalTestWorker-*.exec'
+            }
+        )
     }
 
     // Remove included 'libraries' build classes from the report so only

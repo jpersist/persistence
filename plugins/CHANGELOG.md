@@ -2,6 +2,28 @@
 
 All notable changes to the **JPersist Gradle Suite Plugins** are documented in this file.
 
+## v1.10.0 - 2026-12-04
+
+### 📦 Released Plugin Version
+* **JPersist Gradle Suite Plugins:** `1.10.0` (aligned with `persistence-tools-bom:4.2.0`)
+
+### 🚀 New Features
+* **Multi-Dialect Offline SQL DDL Generation (`generatePersistenceDDL`):** Added `DDLExtension` and `DDLActionSpec` (`persistence.<sourceSet>.ddl`) supporting multi-dialect target sets (`dialects`), custom root output directories (`outputDir`), optional relative subdirectories (`baseDir`), per-action configurations (`actions { create { ... }; drop { ... }; both { ... } }`), and hierarchical vendor settings merging. Registered the lifecycle aggregator task `generatePersistenceDDL` alongside dynamic cacheable subtasks (`generate<Dialect><Action>PersistenceDDL`) backed by `SchemaExportWorker` and the `SchemaExporter` SPI, with automatic shorthand dialect alias resolution (`postgres`, `postgresql`, `oracle`, `h2`, `mysql`, `mariadb`, `sqlserver`, `db2`, `hsqldb`, `derby`) for both Hibernate 5 and Hibernate ORM 6 ([#174](https://github.com/jpersist/persistence/issues/174)).
+* **Compile-Time JPA Entity Model Linter (`lintEntityModel`):** Added cacheable `LintEntityModel` task and isolated `EntityModelLintWorker` delegating to the `EntityModelLinter` SPI across ClassLoader and JPMS module layers, wired into Gradle's `check` lifecycle. Extended `LinterExtension` with `includedRules` and `excludedRules` properties to selectively enforce or suppress entity model lint rule IDs (`JPA001`–`JPA007`) and emit structured JSON diagnostic reports (`build/reports/persistence/lintEntityModel-report.json`) ([#175](https://github.com/jpersist/persistence/issues/175)).
+* **GraalVM `resource-config.json` Metadata Generation:** Extended `GenerateJPAGraalVMMetadata` to generate `resource-config.json` registering `META-INF/persistence.xml`, auto-detected `META-INF/orm.xml` descriptors, explicit `<mapping-file>` resources, and discovered managed entity `.class` resources alongside `reflect-config.json` ([#176](https://github.com/jpersist/persistence/issues/176)).
+* **Runtime Persistence Tools Version Override:** Added support for overriding the Persistence Tools BOM version via Gradle property (`-Pjpersist.persistence.tools.version`) or JVM system property (`-Djpersist.persistence.tools.version`), defaulting to the `4.2.0` baseline embedded in `persistence-plugin-info.properties` ([#173](https://github.com/jpersist/persistence/issues/173)).
+
+### 🐛 Bug Fixes
+* **Property Convention Cycle Fix:** Resolved a bi-directional property convention cycle in `GenerateJPAGraalVMMetadata` between `reflectConfigFile` and the deprecated `outputFile` ([#176](https://github.com/jpersist/persistence/issues/176)).
+
+### 🔄 Refactoring & Improvements
+* **Build Cache Enablement (`@CacheableTask`):** Enabled local and remote Gradle Build Cache support across `LintNamedQueries`, `LintEntityModel`, `GenerateJPAGraalVMMetadata`, and `GeneratePersistenceDDL` ([#174](https://github.com/jpersist/persistence/issues/174), [#175](https://github.com/jpersist/persistence/issues/175), [#176](https://github.com/jpersist/persistence/issues/176)).
+* **Full-Model Deterministic Passes & Unified Lint Reports:** Removed redundant `InputChanges` delta tracking from `GenerateJPAGraalVMMetadata`, `LintNamedQueries`, and `ValidatePersistenceSchema` in favor of deterministic full-model passes backed by Gradle's `UP-TO-DATE` and Build Cache checks, and unified `LintNamedQueriesWorker`'s JSON diagnostic report output with `EntityModelLintWorker`.
+* **Targeted JPMS `--add-opens` Directives:** Refined `JPMSWorkerSupport` to target the active Hibernate provider module (`io.github.jpersist.tools.hibernate` vs `io.github.jpersist.tools.hibernate.orm`) based on the configured JPA specification version.
+
+### 🛠️ Build, Tests & Documentation
+* **Functional Test Suites & Documentation Updates:** Added Spock functional tests verifying multi-dialect offline DDL generation, entity model anti-pattern linting with rule filtering, GraalVM `resource-config.json` output, and `FROM-CACHE` build cache restoration, alongside updated AsciiDoc user guides and Groovydoc overviews ([#174](https://github.com/jpersist/persistence/issues/174), [#175](https://github.com/jpersist/persistence/issues/175), [#176](https://github.com/jpersist/persistence/issues/176), [#177](https://github.com/jpersist/persistence/issues/177)).
+
 ## v1.9.2 - 2026-11-30
 
 ### 📦 Released Plugin Version

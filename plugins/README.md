@@ -5,7 +5,7 @@
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=jpersist_persistence_plugins&metric=coverage)](https://sonarcloud.io/summary/new_code?id=jpersist_persistence_plugins)
 ![GitHub License](https://img.shields.io/github/license/jpersist/persistence)
 
-**JPersist** is a suite of modern, high-performance, and Gradle Configuration Cache-compliant plugins that automate the configuration of enterprise Jakarta Persistence API (JPA) environments. It provides zero-configuration support for the Java Platform Module System (JPMS), Hibernate, EclipseLink, and OpenJPA multi-module builds — including descriptor generation/merging, schema validation, metamodel generation, bytecode enhancement/weaving, JPQL query linting, GraalVM native-image metadata generation, and consolidated build reporting.
+**JPersist** is a suite of modern, high-performance, and Gradle Configuration Cache-compliant plugins that automate the configuration of enterprise Jakarta Persistence API (JPA) environments. It provides zero-configuration support for the Java Platform Module System (JPMS), Hibernate, EclipseLink, and OpenJPA multi-module builds — including descriptor generation/merging, schema validation, offline SQL DDL script generation, metamodel generation, bytecode enhancement/weaving, JPQL query linting, entity model anti-pattern linting, GraalVM native-image metadata generation, and consolidated build reporting.
 
 ---
 
@@ -13,7 +13,7 @@
 
 | Plugin ID                                      | Display Name                              | Description                                                                                                                                                                                                                               |
 |:-----------------------------------------------|:------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **`io.github.jpersist.jpa`**                   | Jakarta Persistence Plugin                | Generates or merges `persistence.xml` descriptors, validates persistence schema, generates JPA GraalVM native-image metadata (`reflect-config.json`), and lints `@NamedQuery` / `@NamedStoredProcedureQuery` definitions at compile time. |
+| **`io.github.jpersist.jpa`**                   | Jakarta Persistence Plugin                | Generates or merges `persistence.xml` descriptors, validates persistence schema, exports offline SQL DDL scripts, generates JPA GraalVM native-image metadata (`reflect-config.json` and `resource-config.json`), lints entity models for anti-patterns, and lints `@NamedQuery` / `@NamedStoredProcedureQuery` definitions at compile time. |
 | **`io.github.jpersist.hibernate-persistence`** | Hibernate Persistence Aggregate Plugin    | Aggregate plugin providing corporate-standard Hibernate configuration, binding jpamodelgen and bytecode enhancement out-of-the-box.                                                                                                       |
 | **`io.github.jpersist.hibernate-jpamodelgen`** | Hibernate JPA Modelgen Processor Plugin   | Modern, cache-compliant plugin to automatically configure the Hibernate static annotation generator.                                                                                                                                      |
 | **`io.github.jpersist.hibernate-enhancement`** | Hibernate Bytecode Enhancement Plugin     | High-performance, cache-compliant plugin that executes programmatic compile-time bytecode enhancement for Hibernate entities.                                                                                                             |
@@ -36,7 +36,7 @@
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.hibernate-persistence' version '1.9.2'
+    id 'io.github.jpersist.hibernate-persistence' version '1.10.0'
 }
 ```
 
@@ -44,7 +44,7 @@ plugins {
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.eclipse-persistence' version '1.9.2'
+    id 'io.github.jpersist.eclipse-persistence' version '1.10.0'
 }
 ```
 
@@ -52,7 +52,7 @@ plugins {
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.openjpa-persistence' version '1.9.2'
+    id 'io.github.jpersist.openjpa-persistence' version '1.10.0'
 }
 ```
 
@@ -102,8 +102,10 @@ jakarta-persistence-gradle-plugin  (Core)
  └── JakartaPersistencePlugin
       ├── persistence.xml generation & merging
       ├── Schema validation (single & multi-tenant)
+      ├── Offline SQL DDL script generation (create, drop, both)
+      ├── Compile-time JPA entity model linting
       ├── JPQL @NamedQuery / @NamedStoredProcedureQuery lint
-      └── GraalVM reflect-config.json generation
+      └── GraalVM native-image metadata generation (reflect-config.json & resource-config.json)
 
 hibernate-persistence-gradle-plugin  (Hibernate Provider)
  ├── HibernatePersistencePlugin      — aggregate: applies jpa + jpamodelgen + enhancement
@@ -130,12 +132,12 @@ persistence-gradle-plugin-functional-test  (Functional Tests)
 
 JPersist provides zero-configuration support for modular Java applications using the Java Platform Module System (JPMS / `module-info.java`).
 
-When running build-time bytecode enhancement and analysis operations (such as `HibernateEnhanceAction`, `validatePersistenceSchema`, and `lintNamedQueries`), JPersist automatically inspects the compiled classes directory of the target source set:
+When running build-time bytecode enhancement, schema export, and analysis operations (such as `HibernateEnhanceAction`, `validatePersistenceSchema`, `generatePersistenceDDL`, `lintEntityModel`, and `lintNamedQueries`), JPersist automatically inspects the compiled classes directory of the target source set:
 
-- **Modular Projects (`module-info.class` present):** Tasks execute inside an isolated forked JVM process (`processIsolation`) configured with `--module-path`, `--add-modules`, dynamic `--add-opens` flags granting Hibernate persistence tools reflective access to all module packages, and bootstrap worker bridge files.
+- **Modular Projects (`module-info.class` present):** Tasks execute inside an isolated forked JVM process (`processIsolation`) configured with `--module-path`, `--add-modules`, dynamic `--add-opens` flags granting active Hibernate persistence tools reflective access to all module packages, and bootstrap worker bridge files.
 - **Non-Modular Projects (traditional classpath):** Tasks execute in-process using fast `classLoaderIsolation`, avoiding process forking overhead.
 
-Persistence service provider interfaces (such as `SchemaValidatorFactory` and `NamedObjectParserFactory`) are automatically resolved via `PersistenceServiceResolver` across both the modular JPMS boot layer (`ModuleLayer.boot()`) and the thread context classloader.
+Persistence service provider interfaces (such as `SchemaValidatorFactory`, `SchemaExporterFactory`, `EntityModelLinterFactory`, and `NamedObjectParserFactory`) are automatically resolved via `PersistenceServiceResolver` across both the modular JPMS boot layer (`ModuleLayer.boot()`) and the thread context classloader.
 
 > **Tip:** If a modularized persistence module applies a model generator plugin, it must either add `requires static java.compiler;` in the `module-info.java` or disable adding `@Generated` annotation on generated static metamodel classes using provider Java compiler options.
 

@@ -128,6 +128,7 @@ abstract class HibernateEnhanceAction implements Action<Task> {
         def workQueue = JPMSWorkerSupport.createWorkQueue(
             workerExecutor,
             EnhancementWorker,
+            version,
             classesFolder,
             allModularFiles
         )

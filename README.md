@@ -17,7 +17,7 @@
 
 **JPersist** is the ultimate developer productivity suite for enterprise **Jakarta Persistence API (JPA)** on Gradle. Built from the ground up for modern enterprise engineering teams, JPersist delivers a frictionless, **zero-boilerplate build automation platform** that eliminates manual configuration, accelerates developer onboarding, and guarantees robust, high-performance builds.
 
-From automated descriptor generation and bytecode enhancement to instant schema validation, query linting, and GraalVM native image readiness, JPersist allows developers to focus on delivering business value rather than maintaining fragile build scripts.
+From automated descriptor generation and bytecode enhancement to offline SQL DDL generation, entity model linting, instant schema validation, query linting, and GraalVM native image readiness, JPersist allows developers to focus on delivering business value rather than maintaining fragile build scripts.
 
 ---
 
@@ -28,7 +28,8 @@ Modern enterprise applications require robust persistence architectures, but sta
 | Traditional Build Setup               | The JPersist Advantage                                                             | Business Impact                                      |
 |:--------------------------------------|:-----------------------------------------------------------------------------------|:-----------------------------------------------------|
 | ❌ Manual `<class>` entity tagging     | **✅ Instant entity discovery** via automated source scanning                     | ⚡ **Faster Onboarding** — Zero boilerplate to write |
-| ❌ Runtime query & mapping errors     | **✅ Compile-time query linting & schema validation**                              | 🛡️ **Zero Runtime Surprises** — Catch bugs in CI     |
+| ❌ Runtime query & mapping errors     | **✅ Compile-time query & entity model linting, plus schema validation**           | 🛡️ **Zero Runtime Surprises** — Catch bugs in CI     |
+| ❌ Manual SQL DDL migration scripts   | **✅ Multi-dialect offline DDL script export** (`create`, `drop`, `both`)          | 📜 **Automated Migrations** — Review-ready SQL in CI  |
 | ❌ Complex performance tuning setup   | **✅ Automatic bytecode enhancement & weaving** (Hibernate, EclipseLink, OpenJPA)  | 🚀 **Peak Performance** — Optimized dirty tracking   |
 | ❌ Fragile Native & Modular setups    | **✅ Out-of-the-box GraalVM metadata & JPMS modular support**                      | ☁️ **Cloud Native Ready** — Fast boot & low memory   |
 | ❌ Broken IDE workspace sync          | **✅ Seamless IDE integration** for IntelliJ IDEA and Eclipse Buildship            | 💻 **Frictionless DX** — Developers stay in the flow |
@@ -37,10 +38,11 @@ Modern enterprise applications require robust persistence architectures, but sta
 
 - **Zero-Config Descriptor Generation** — Automatic entity discovery and `persistence.xml` generation across all source sets.
 - **Automated Performance Enhancement** — Build-time bytecode enhancement for Hibernate, EclipseLink static weaving, and OpenJPA PCEnhancer.
-- **Compile-Time Query Safety** — Static AST validation of `@NamedQuery` and stored procedure definitions to catch syntax errors during build.
+- **Compile-Time Safety & Anti-Pattern Linting** — Static AST validation of `@NamedQuery` / stored procedures and proactive detection of JPA entity model anti-patterns.
+- **Multi-Dialect Offline DDL Generation** — Automated SQL DDL script generation (`create`, `drop`, or combined) for database migrations (Flyway, Liquibase) and DBA reviews without requiring a live database.
 - **Enterprise Schema Validation** — Automated database schema verification against live databases or multi-tenant database profiles directly in CI/CD.
-- **Cloud-Native & Modular Ready** — Native AOT reflection configuration generation for GraalVM and zero-configuration Java Platform Module System (JPMS) support.
-- **Lightning-Fast Builds** — Fully compatible with Gradle Configuration Cache and incremental builds for maximum throughput.
+- **Cloud-Native & Modular Ready** — Native AOT reflection and resource configuration generation (`reflect-config.json` & `resource-config.json`) for GraalVM and zero-configuration Java Platform Module System (JPMS) support.
+- **Lightning-Fast Builds** — Fully compatible with Gradle Configuration Cache, Build Cache, and incremental compilation for maximum throughput.
 
 ---
 
@@ -56,7 +58,7 @@ Apply the plugin matching your JPA provider. The `jpa` dependency configuration 
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.hibernate-persistence' version '1.9.2'
+    id 'io.github.jpersist.hibernate-persistence' version '1.10.0'
 }
 
 dependencies {
@@ -73,7 +75,7 @@ dependencies {
 
 ```kotlin
 plugins {
-    id("io.github.jpersist.hibernate-persistence") version "1.9.2"
+    id("io.github.jpersist.hibernate-persistence") version "1.10.0"
 }
 
 dependencies {
@@ -92,7 +94,7 @@ dependencies {
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.eclipse-persistence' version '1.9.2'
+    id 'io.github.jpersist.eclipse-persistence' version '1.10.0'
 }
 
 dependencies {
@@ -110,7 +112,7 @@ dependencies {
 
 ```kotlin
 plugins {
-    id("io.github.jpersist.eclipse-persistence") version "1.9.2"
+    id("io.github.jpersist.eclipse-persistence") version "1.10.0"
 }
 
 dependencies {
@@ -130,7 +132,7 @@ dependencies {
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.openjpa-persistence' version '1.9.2'
+    id 'io.github.jpersist.openjpa-persistence' version '1.10.0'
 }
 
 dependencies {
@@ -147,7 +149,7 @@ dependencies {
 
 ```kotlin
 plugins {
-    id("io.github.jpersist.openjpa-persistence") version "1.9.2"
+    id("io.github.jpersist.openjpa-persistence") version "1.10.0"
 }
 
 dependencies {
@@ -165,18 +167,18 @@ The plugin automatically detects your entity classes and generates the appropria
 
 ## 🏗️ Repository Structure
 
-| Directory                                     | Description                                                                                                               |
-|:----------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------|
-| `plugins/jakarta-persistence-gradle-plugin`   | Core plugin — generates/merges `persistence.xml`, validates schemas, generates GraalVM metadata, and lints named queries. |
-| `plugins/hibernate-persistence-gradle-plugin` | Hibernate aggregate plugin — metamodel generation and compile-time bytecode enhancement.                                  |
-| `plugins/eclipse-persistence-gradle-plugin`   | EclipseLink aggregate plugin — metamodel generation and compile-time static weaving.                                      |
-| `plugins/openjpa-persistence-gradle-plugin`   | OpenJPA aggregate plugin — metamodel generation and compile-time PCEnhancer bytecode enhancement.                         |
-| `libraries/persistence-tools-api`             | Defines the vendor-agnostic public contracts and Service Provider Interfaces (SPIs).                                      |
-| `libraries/hibernate-base-persistence-tools`  | Shared base module for Hibernate implementations.                                                                         |
-| `libraries/hibernate-orm-persistence-tools`   | Jakarta Persistence (3.x) tools implementation.                                                                           |
-| `libraries/hibernate-persistence-tools`       | Legacy JPA (2.x) tools implementation.                                                                                    |
-| `libraries/persistence-tools-bom`             | Bill of Materials (BOM) for convenient, aligned dependency management across all Persistence Tools modules                |
-| `examples/`                                   | Runnable example projects for Hibernate, EclipseLink, and standalone Jakarta Persistence.                                 |
+| Directory                                     | Description                                                                                                                                                                |
+|:----------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `plugins/jakarta-persistence-gradle-plugin`   | Core plugin — generates/merges `persistence.xml`, validates schemas, exports offline SQL DDL, generates GraalVM metadata, lints entity models, and lints named queries.  |
+| `plugins/hibernate-persistence-gradle-plugin` | Hibernate aggregate plugin — metamodel generation and compile-time bytecode enhancement.                                                                                   |
+| `plugins/eclipse-persistence-gradle-plugin`   | EclipseLink aggregate plugin — metamodel generation and compile-time static weaving.                                                                                       |
+| `plugins/openjpa-persistence-gradle-plugin`   | OpenJPA aggregate plugin — metamodel generation and compile-time PCEnhancer bytecode enhancement.                                                                          |
+| `libraries/persistence-tools-api`             | Defines the vendor-agnostic public contracts and Service Provider Interfaces (SPIs).                                                                                       |
+| `libraries/hibernate-base-persistence-tools`  | Shared base module for Hibernate implementations.                                                                                                                          |
+| `libraries/hibernate-orm-persistence-tools`   | Jakarta Persistence (3.x) tools implementation.                                                                                                                            |
+| `libraries/hibernate-persistence-tools`       | Legacy JPA (2.x) tools implementation.                                                                                                                                     |
+| `libraries/persistence-tools-bom`             | Bill of Materials (BOM) for convenient, aligned dependency management across all Persistence Tools modules                                                                 |
+| `examples/`                                   | Real-world reference sample projects for Spring Boot 3 and Quarkus 3 (JVM & GraalVM Native Image) with Hibernate and EclipseLink.                                          |
 
 ---
 

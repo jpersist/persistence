@@ -23,10 +23,27 @@
  *         {@code @NamedStoredProcedureQuery} annotations, then validates their
  *         JPQL/HQL syntax and parameter naming conventions using an ANTLR4-based
  *         parser loaded via SPI.</li>
+ *     <li>{@link persist.jakarta.gradle.worker.EntityModelLintParameters} &mdash;
+ *         Parameter interface carrying the active JPA version, linter options,
+ *         rule filters, discovered entity classes, and JSON report destination
+ *         into the isolated worker process.</li>
+ *     <li>{@link persist.jakarta.gradle.worker.EntityModelLintWorker} &mdash;
+ *         {@link org.gradle.workers.WorkAction} that audits compiled entity classes
+ *         for structural, mapping, and performance anti-patterns using an SPI-loaded
+ *         {@link persistence.tools.EntityModelLinter} and generates a JSON diagnostic report.</li>
+ *     <li>{@link persist.jakarta.gradle.worker.SchemaExportParameters} &mdash;
+ *         Parameter interface carrying the JPA version, export action,
+ *         discovered entity class names, vendor settings, and output file
+ *         location into the isolated worker process.</li>
+ *     <li>{@link persist.jakarta.gradle.worker.SchemaExportWorker} &mdash;
+ *         {@link org.gradle.workers.WorkAction} that exports offline SQL DDL
+ *         scripts using an SPI-loaded {@link persistence.tools.SchemaExporter}.</li>
  * </ul>
  *
  * @since 1.5.0
  * @see persist.jakarta.gradle.task.ValidatePersistenceSchema
+ * @see persist.jakarta.gradle.task.LintEntityModel
  * @see persist.jakarta.gradle.task.LintNamedQueries
+ * @see persist.jakarta.gradle.task.GeneratePersistenceDDL
  */
 package persist.jakarta.gradle.worker

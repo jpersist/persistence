@@ -23,5 +23,18 @@ persistence {
                 }
             }
         }
+        ddl {
+            dialects = ['postgres', 'oracle']
+            baseDir = 'schema'
+            actions {
+                create {
+                    fileName = 'create.sql'
+                    setting 'hibernate.format_sql', 'true'
+                }
+                both {
+                    fileName = 'drop-and-create.sql'
+                }
+            }
+        }
     }
 }

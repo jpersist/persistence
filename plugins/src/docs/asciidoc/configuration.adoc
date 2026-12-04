@@ -176,7 +176,7 @@ _Since 1.9.0_
 
 JPersist provides first-class, zero-configuration support for modular Java applications using the Java Platform Module System (JPMS / `module-info.java`).
 
-When running build-time analysis and bytecode transformation actions/tasks (such as Hibernate bytecode enhancement, `validatePersistenceSchema`, and `lintNamedQueries`), JPersist automatically inspects the compiled classes directory of the target source set.
+When running build-time analysis, schema export, and bytecode transformation actions/tasks (such as Hibernate bytecode enhancement, `validatePersistenceSchema`, `generatePersistenceDDL`, `lintEntityModel`, and `lintNamedQueries`), JPersist automatically inspects the compiled classes directory of the target source set.
 If a `module-info.class` descriptor is detected, the plugin configures hybrid execution isolation via the Gradle Worker API:
 
 * **Modular Projects (`module-info.class` present):**
@@ -184,15 +184,40 @@ The tasks execute inside a forked JVM process using `processIsolation`.
 The worker process is dynamically configured with:
 ** `--module-path` containing the source set output and toolset dependencies.
 ** `--add-modules` referencing all resolved modules.
-** Dynamic `--add-opens <moduleName>/<pkg>=io.github.jpersist.tools.hibernate.orm,io.github.jpersist.tools.hibernate` arguments for every package declared in the user module descriptor, granting necessary reflective access to Hibernate persistence tools.
+** Dynamic `--add-opens <moduleName>/<pkg>=<toolsModule>` arguments for every package declared in the user module descriptor, targeting the active Hibernate tools module (`io.github.jpersist.tools.hibernate.orm` for JPA 3.x or `io.github.jpersist.tools.hibernate` for legacy JPA 2.x) to grant necessary reflective access.
 ** Worker bridge JARs attached to the bootstrap classpath.
 
 * **Non-Modular Projects (traditional classpath):**
 The tasks execute in-process using `classLoaderIsolation`, avoiding process forking overhead for maximum build performance.
 
-In addition, persistence service provider interfaces (such as `SchemaValidatorFactory` and `NamedObjectParserFactory`) are resolved via `PersistenceServiceResolver`, which seamlessly discovers providers from either the JPMS boot layer (`ModuleLayer.boot()`) in modular environments or the current thread context classloader.
+In addition, persistence service provider interfaces (such as `SchemaValidatorFactory`, `SchemaExporterFactory`, `EntityModelLinterFactory`, and `NamedObjectParserFactory`) are resolved via `PersistenceServiceResolver`, which seamlessly discovers providers from either the JPMS boot layer (`ModuleLayer.boot()`) in modular environments or the current thread context classloader.
 
 TIP: If a modularized persistence module applies a model generator plugin, it must either add `requires static java.compiler;` in the `module-info.java` or disable adding `@Generated` annotation on generated static metamodel classes using provider Java compiler options.
+
+[#persistence-tools-version-overrides]
+== Persistence Tools Platform & Version Overrides
+
+_Since 1.10.0_
+
+JPersist aligns by default with the `io.github.jpersist.tools:persistence-tools-bom` platform version `4.2.0`, which provides modular Hibernate tooling, schema exporters, and AST linters.
+
+In enterprise or testing environments where a custom or patched Persistence Tools version is needed, you can dynamically override the tooling BOM version without modifying build scripts:
+
+* Via a Gradle project property (command line or `gradle.properties`):
++
+[source,shell]
+----
+./gradlew check -Pjpersist.persistence.tools.version=4.2.0
+----
+
+* Via a JVM system property:
++
+[source,shell]
+----
+./gradlew check -Djpersist.persistence.tools.version=4.2.0
+----
+
+When specified, the custom version takes precedence over the version baked into the plugin JAR.
 
 [#gradle-configuration-cache]
 == Gradle Configuration Cache

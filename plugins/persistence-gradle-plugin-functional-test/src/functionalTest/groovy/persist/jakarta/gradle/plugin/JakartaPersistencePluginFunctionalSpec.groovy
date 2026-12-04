@@ -31,6 +31,15 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
                 Files.copy(sourcePath, targetPath)
             }
         }
+
+        // Forward JaCoCo agent configuration to any forked JPMS worker processes
+        def jacocoAgentJvmArg = System.getProperty('jacocoAgentJvmArg')
+        def jacocoDestFile = System.getProperty('jacocoDestFile')
+        if (jacocoAgentJvmArg && jacocoDestFile) {
+            def agentJar = (jacocoAgentJvmArg =~ /-javaagent:(.+?)=/)[0][1]
+            def agentArg = "-javaagent:${agentJar}=destfile=${jacocoDestFile},append=true,jmx=false"
+            new File(testProjectDir.toFile(), "gradle.properties") << "\nsystemProp.jacoco.worker.agent=${agentArg}\n"
+        }
     }
 
     def "should generate a valid persistence.xml from scratch using Extension DSL"() {
@@ -256,7 +265,6 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         def jsonReport = new JsonSlurper().parse(reportFile)
         assert jsonReport.taskName == "validatePersistenceSchema"
         assert jsonReport.status == "SUCCESS" // The task lifecycle block successfully finished emitting its results artifact
-        assert jsonReport.incremental == false
         assert jsonReport.processedEntities > 0
     }
 
@@ -282,8 +290,9 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         def jsonReport = new JsonSlurper().parse(reportFile)
         assert jsonReport.taskName == "lintNamedQueries"
-        assert jsonReport.totalFilesDetected > 0
-        assert jsonReport.processedFiles == jsonReport.totalFilesDetected
+        assert jsonReport.inspectedClasses > 0
+        assert jsonReport.inspectedQueries > 0
+        assert jsonReport.errorCount == 0
     }
 
     def "should successfully execute lintNamedQueries task and fail the build when an invalid property typo is detected inside a @NamedQuery definition"() {
@@ -698,6 +707,224 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         result.task(":test-validate-persistence-module:validatePersistenceSchema").outcome == TaskOutcome.FAILED
         assert result.output.contains("❌ SCHEMA MISMATCH FAILURE inside Tenant [default]")
         assert result.output.contains("missing table")
+    }
+
+    def "should restore LintNamedQueries and GenerateJPAGraalVMMetadata outputs from build cache after clean"() {
+        given: "an isolated local build cache directory"
+        File localBuildCacheDir = new File(testProjectDir.toFile(), "local-build-cache")
+        new File(testProjectDir.toFile(), "settings.gradle") << """
+            buildCache {
+                local {
+                    directory = file('${localBuildCacheDir.absolutePath.replace('\\', '/')}')
+                }
+            }
+        """
+
+        when: "running the tasks for the first time with --build-cache"
+        def firstResult = createRunner()
+            .withArguments(':stock-management-persistence-module:lintNamedQueries',
+                ':stock-management-persistence-module:generateJPAGraalVMMetadata',
+                '--build-cache',
+                '--stacktrace')
+            .build()
+
+        then: "both tasks execute and populate the build cache"
+        firstResult.task(":stock-management-persistence-module:lintNamedQueries").outcome == TaskOutcome.SUCCESS
+        firstResult.task(":stock-management-persistence-module:generateJPAGraalVMMetadata").outcome == TaskOutcome.SUCCESS
+
+        when: "cleaning build outputs and re-running with --build-cache"
+        def secondResult = createRunner()
+            .withArguments(':stock-management-persistence-module:clean',
+                ':stock-management-persistence-module:lintNamedQueries',
+                ':stock-management-persistence-module:generateJPAGraalVMMetadata',
+                '--build-cache',
+                '--stacktrace')
+            .build()
+
+        then: "both cacheable tasks are restored directly from the build cache"
+        secondResult.task(":stock-management-persistence-module:lintNamedQueries").outcome == TaskOutcome.FROM_CACHE
+        secondResult.task(":stock-management-persistence-module:generateJPAGraalVMMetadata").outcome == TaskOutcome.FROM_CACHE
+    }
+
+    def "should generate multi-dialect offline SQL DDL scripts per action and restore from build cache"() {
+        given: "an isolated local build cache and multi-dialect DDL configuration"
+        File localBuildCacheDir = new File(testProjectDir.toFile(), "local-build-cache-ddl")
+        new File(testProjectDir.toFile(), "settings.gradle") << """
+            buildCache {
+                local {
+                    directory = file('${localBuildCacheDir.absolutePath.replace('\\', '/')}')
+                }
+            }
+        """
+
+        when: "running the generatePersistenceDDL aggregator task with --build-cache and --configuration-cache"
+        def firstResult = createRunner()
+            .withArguments(':stock-management-persistence-module:generatePersistenceDDL',
+                '--build-cache',
+                '--configuration-cache',
+                '--stacktrace')
+            .build()
+
+        then: "all dynamic per-dialect, per-action subtasks and the aggregator execute successfully"
+        firstResult.task(":stock-management-persistence-module:generatePostgresCreatePersistenceDDL").outcome == TaskOutcome.SUCCESS
+        firstResult.task(":stock-management-persistence-module:generatePostgresDropAndCreatePersistenceDDL").outcome == TaskOutcome.SUCCESS
+        firstResult.task(":stock-management-persistence-module:generateOracleCreatePersistenceDDL").outcome == TaskOutcome.SUCCESS
+        firstResult.task(":stock-management-persistence-module:generateOracleDropAndCreatePersistenceDDL").outcome == TaskOutcome.SUCCESS
+        firstResult.task(":stock-management-persistence-module:generatePersistenceDDL").outcome == TaskOutcome.SUCCESS
+
+        and: "unregistered actions (drop) are not scheduled"
+        firstResult.task(":stock-management-persistence-module:generatePostgresDropPersistenceDDL") == null
+        firstResult.task(":stock-management-persistence-module:generateOracleDropPersistenceDDL") == null
+
+        and: "generated SQL files exist under build/generated/ddl/main/<dialect>/schema/ with expected DDL statements"
+        File pgCreateFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/generated/ddl/main/postgres/schema/create.sql")
+        File pgBothFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/generated/ddl/main/postgres/schema/drop-and-create.sql")
+        File oraCreateFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/generated/ddl/main/oracle/schema/create.sql")
+        File oraBothFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/generated/ddl/main/oracle/schema/drop-and-create.sql")
+
+        pgCreateFile.exists()
+        pgBothFile.exists()
+        oraCreateFile.exists()
+        oraBothFile.exists()
+
+        String pgCreateSql = pgCreateFile.text.toLowerCase(Locale.ROOT)
+        pgCreateSql.contains("create table")
+        !pgCreateSql.contains("drop table")
+
+        String pgBothSql = pgBothFile.text.toLowerCase(Locale.ROOT)
+        pgBothSql.contains("drop table")
+        pgBothSql.contains("create table")
+
+        String oraBothSql = oraBothFile.text.toLowerCase(Locale.ROOT)
+        oraBothSql.contains("drop table")
+        oraBothSql.contains("create table")
+
+        when: "cleaning build outputs and re-running generatePersistenceDDL with --build-cache"
+        def secondResult = createRunner()
+            .withArguments(':stock-management-persistence-module:clean',
+                ':stock-management-persistence-module:generatePersistenceDDL',
+                '--build-cache',
+                '--configuration-cache',
+                '--stacktrace')
+            .build()
+
+        then: "all four cacheable DDL subtasks are restored directly from the build cache"
+        secondResult.task(":stock-management-persistence-module:generatePostgresCreatePersistenceDDL").outcome == TaskOutcome.FROM_CACHE
+        secondResult.task(":stock-management-persistence-module:generatePostgresDropAndCreatePersistenceDDL").outcome == TaskOutcome.FROM_CACHE
+        secondResult.task(":stock-management-persistence-module:generateOracleCreatePersistenceDDL").outcome == TaskOutcome.FROM_CACHE
+        secondResult.task(":stock-management-persistence-module:generateOracleDropAndCreatePersistenceDDL").outcome == TaskOutcome.FROM_CACHE
+        pgCreateFile.exists()
+        oraBothFile.exists()
+    }
+
+    def "should pass lintEntityModel for well-formed entities and restore from build cache"() {
+        given: "an isolated local build cache directory"
+        File localBuildCacheDir = new File(testProjectDir.toFile(), "local-build-cache-entity-lint")
+        new File(testProjectDir.toFile(), "settings.gradle") << """
+            buildCache {
+                local {
+                    directory = file('${localBuildCacheDir.absolutePath.replace('\\', '/')}')
+                }
+            }
+        """
+
+        when: "running lintEntityModel on the modular stock-management module with --build-cache and --configuration-cache"
+        def firstResult = createRunner()
+            .withArguments(':stock-management-persistence-module:lintEntityModel',
+                '--build-cache',
+                '--configuration-cache',
+                '--stacktrace')
+            .build()
+
+        then: "the task executes successfully and writes a clean JSON diagnostic report"
+        firstResult.task(":stock-management-persistence-module:lintEntityModel").outcome == TaskOutcome.SUCCESS
+
+        File reportFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/reports/persistence/lintEntityModel-report.json")
+        reportFile.exists()
+
+        def jsonReport = new JsonSlurper().parse(reportFile)
+        jsonReport.taskName == "lintEntityModel"
+        jsonReport.inspectedClasses > 0
+        jsonReport.errorCount == 0
+
+        when: "cleaning build outputs and re-running lintEntityModel with --build-cache"
+        def secondResult = createRunner()
+            .withArguments(':stock-management-persistence-module:clean',
+                ':stock-management-persistence-module:lintEntityModel',
+                '--build-cache',
+                '--configuration-cache',
+                '--stacktrace')
+            .build()
+
+        then: "the lintEntityModel output is restored directly from the build cache"
+        secondResult.task(":stock-management-persistence-module:lintEntityModel").outcome == TaskOutcome.FROM_CACHE
+        reportFile.exists()
+    }
+
+    def "should fail build when lintEntityModel detects JPA entity anti-patterns and allow suppression via ignoredRules"() {
+        given: "an entity class declared as final without a no-arg constructor"
+        File moduleDir = new File(testProjectDir.toFile(), "test-lint-valid-persistence-module")
+        File javaSourceDir = new File(moduleDir, "src/main/java/com/example/model")
+        javaSourceDir.mkdirs()
+
+        File badEntityFile = new File(javaSourceDir, "BrokenFinalEntity.java")
+        badEntityFile.text = """
+            package com.example.model;
+
+            import jakarta.persistence.Entity;
+            import jakarta.persistence.Id;
+
+            @Entity
+            public final class BrokenFinalEntity {
+                @Id
+                private Long id;
+
+                public BrokenFinalEntity(Long id) {
+                    this.id = id;
+                }
+
+                public Long getId() { return id; }
+            }
+        """.stripIndent()
+
+        when: "running lintEntityModel with default failOnError = true"
+        def failResult = createRunner()
+            .withArguments(':test-lint-valid-persistence-module:lintEntityModel', '--stacktrace')
+            .buildAndFail()
+
+        then: "the task fails and emits diagnostic details in the JSON report"
+        failResult.task(":test-lint-valid-persistence-module:lintEntityModel").outcome == TaskOutcome.FAILED
+
+        File reportFile = new File(moduleDir, "build/reports/persistence/lintEntityModel-report.json")
+        reportFile.exists()
+
+        def jsonReport = new JsonSlurper().parse(reportFile)
+        jsonReport.errorCount > 0
+        List<String> detectedRuleIds = jsonReport.diagnostics.collect { it.ruleId as String }.unique()
+        !detectedRuleIds.isEmpty()
+
+        when: "suppressing all detected rule IDs via persistence.main.linter.ignoredRules"
+        String formattedRules = detectedRuleIds.collect { "'${it}'" }.join(', ')
+        new File(moduleDir, "build.gradle") << """
+
+            persistence {
+                main {
+                    linter {
+                        excludedRules = [${formattedRules}]
+                    }
+                }
+            }
+        """.stripIndent()
+
+        def passResult = createRunner()
+            .withArguments(':test-lint-valid-persistence-module:lintEntityModel', '--stacktrace')
+            .build()
+
+        then: "the suppressed rules are skipped and lintEntityModel passes cleanly"
+        passResult.task(":test-lint-valid-persistence-module:lintEntityModel").outcome == TaskOutcome.SUCCESS
+
+        def cleanReport = new JsonSlurper().parse(reportFile)
+        cleanReport.errorCount == 0
     }
 
     private GradleRunner createRunner() {

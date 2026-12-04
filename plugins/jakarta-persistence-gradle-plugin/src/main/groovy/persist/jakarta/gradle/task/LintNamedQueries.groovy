@@ -8,10 +8,6 @@ import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.*
-import org.gradle.work.ChangeType
-import org.gradle.work.DisableCachingByDefault
-import org.gradle.work.Incremental
-import org.gradle.work.InputChanges
 import org.gradle.workers.WorkerExecutor
 import persist.jakarta.gradle.util.JPMSWorkerSupport
 import persist.jakarta.gradle.worker.LintNamedQueriesWorker
@@ -23,7 +19,7 @@ import javax.inject.Inject
  *
  * @since 1.6.0
  */
-@DisableCachingByDefault(because = "Validates active source metadata state at execution time")
+@CacheableTask
 abstract class LintNamedQueries extends DefaultTask {
 
     /**
@@ -68,17 +64,6 @@ abstract class LintNamedQueries extends DefaultTask {
     abstract MapProperty<String, Object> getSettings()
 
     /**
-     * The input source directories tracking active Java source code files (.java).
-     * Sourced from the active compilation source sets.
-     *
-     * @return The file collection managing the incremental source file inputs.
-     */
-    @Incremental
-    @InputFiles
-    @PathSensitive(PathSensitivity.RELATIVE)
-    abstract ConfigurableFileCollection getSourceFiles()
-
-    /**
      * The input source directory holding the compiled Java class files to be scanned via ASM.
      *
      * @return The lazy directory property tracking the compiled classes directory.
@@ -106,33 +91,15 @@ abstract class LintNamedQueries extends DefaultTask {
     abstract RegularFileProperty getLintReportFile()
 
     /** The Gradle worker executor used to submit isolated linter work actions. */
-    private final WorkerExecutor workerExecutor
-
-    /**
-     * Creates a new task instance.
-     *
-     * @param workerExecutor The Gradle {@link WorkerExecutor} used to submit
-     *                       the isolated linter work action.
-     */
     @Inject
-    LintNamedQueries(WorkerExecutor workerExecutor) {
-        this.workerExecutor = workerExecutor
-    }
+    abstract WorkerExecutor getWorkerExecutor()
 
     /**
-     * Executes the named query lint analysis.
-     * <p>
-     * Differentiates between a full sweep and an incremental delta pass based
-     * on the provided {@link InputChanges}. Modified source files are mapped
-     * to their compiled class counterparts and submitted to an isolated
-     * {@link LintNamedQueriesWorker} for AST validation. A JSON execution
-     * metrics report is written to {@link #getLintReportFile()}.
-     * </p>
-     *
-     * @param inputChanges The Gradle incremental input changes descriptor.
+     * Executes the named query lint analysis over all compiled classes in the source set
+     * to ensure complete cross-entity metamodel resolution, then writes a deterministic JSON report.
      */
     @TaskAction
-    void lint(InputChanges inputChanges) {
+    void lint() {
         File classesFolder = compiledClassesDir.get().asFile
         Set<File> runtimeClasspathFiles = classpath.getFiles()
 
@@ -140,87 +107,26 @@ abstract class LintNamedQueries extends DefaultTask {
         boolean failOnValidationError = failOnError.get()
         boolean skipWarnings = ignoreWarnings.get()
         String version = jpaVersion.get()
+        File reportOutput = getLintReportFile().get().asFile
 
-        // 1. Differentiate between a full compilation pass and a localized delta pass
-        List<String> affectedClassFiles = []
-        List<String> removedClassFiles = []
-        boolean isIncrementalPass = inputChanges.incremental
-
-        // Track files matching our target bytecode criteria
-        int totalTargetFiles = 0
-        int totalProcessed = 0
-        int totalSkipped = 0
-
-        // Resolve total classes count directly from the file system directory pass
-        classesFolder.eachFileRecurse { file ->
-            if (file.name.endsWith('.class')) {
-                totalTargetFiles++
-            }
-        }
-
-        if (isIncrementalPass) {
-            // Stream altered file collections from the immutable source repository graph
-            inputChanges.getFileChanges(sourceFiles).each { change ->
-                if (change.file.name.endsWith('.java')) {
-                    String relativePath = change.normalizedPath
-
-                    // Translate the source java file structure path to its expected bytecode counterpart
-                    String classRelativePath = relativePath.substring(0, relativePath.lastIndexOf('.java')) + '.class'
-                    File correspondingClassFile = new File(classesFolder, classRelativePath)
-
-                    if (change.changeType == ChangeType.REMOVED) {
-                        removedClassFiles.add(classRelativePath)
-                    } else if (correspondingClassFile.exists()) {
-                        affectedClassFiles.add(correspondingClassFile.absolutePath)
-                    }
-                }
-            }
-            totalProcessed = affectedClassFiles.size()
-            totalSkipped = Math.max(0, totalTargetFiles - totalProcessed)
-        } else {
-            // Full pass execution fallback: sweep all files present inside the compilation folder
-            classesFolder.eachFileRecurse { file ->
-                if (file.name.endsWith('.class')) {
-                    affectedClassFiles.add(file.absolutePath)
-                }
-            }
-            totalProcessed = totalTargetFiles
-            totalSkipped = 0
-        }
-
-        // 2. Submit execution payload via JPMS process isolation or standard ClassLoader isolation
+        // Submit execution payload via JPMS process isolation or standard ClassLoader isolation
         def workQueue = JPMSWorkerSupport.createWorkQueue(
             workerExecutor,
             LintNamedQueriesWorker,
+            version,
             classesFolder,
             runtimeClasspathFiles
         )
 
         workQueue.submit(LintNamedQueriesWorker) { params ->
+            params.taskName.set(name)
             params.compiledClassesDir.set(classesFolder)
             params.failOnError.set(failOnValidationError)
             params.ignoreWarnings.set(skipWarnings)
             params.settings.set(providerSettings)
             params.jpaVersion.set(version)
-            params.incrementalPass.set(isIncrementalPass)
-            params.affectedClassFiles.set(affectedClassFiles)
-            params.removedClassFiles.set(removedClassFiles)
+            params.lintReportFile.set(reportOutput)
         }
-
-        // 3. Generate and save a structured JSON execution metrics report on the file system
-        Map reportMetadata = [
-            taskName          : name,
-            timestamp         : System.currentTimeMillis(),
-            incremental       : isIncrementalPass,
-            totalFilesDetected: totalTargetFiles,
-            processedFiles    : totalProcessed,
-            skippedFiles      : totalSkipped,
-            removedFiles      : removedClassFiles.size()
-        ]
-
-        File reportFile = lintReportFile.get().asFile
-        reportFile.parentFile.mkdirs()
-        reportFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(reportMetadata))
     }
 
 }

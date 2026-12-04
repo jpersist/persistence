@@ -22,9 +22,17 @@
  *         the actual validation to
  *         {@link persist.jakarta.gradle.worker.SchemaValidationWorker}.</li>
  *     <li>{@link persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata} &mdash;
- *         Generates a GraalVM native image {@code reflect-config.json} file
- *         containing all discovered JPA entity metadata classes to support
- *         ahead-of-time (AOT) reflection registration.</li>
+ *         Generates GraalVM native image metadata configuration files
+ *         ({@code reflect-config.json} and {@code resource-config.json})
+ *         containing all discovered JPA entity metadata classes and mapping
+ *         resources to support ahead-of-time (AOT) compilation and reflection.</li>
+ *     <li>{@link persist.jakarta.gradle.task.LintEntityModel} &mdash;
+ *         Inspects compiled JPA entity classes using {@link persistence.tools.EntityModelLinter}
+ *         to detect mapping, structural, and performance anti-patterns at build time.
+ *         Uses worker isolation (modular JPMS process isolation or classloader
+ *         isolation) via Gradle's {@link org.gradle.workers.WorkerExecutor} and
+ *         delegates the actual analysis to
+ *         {@link persist.jakarta.gradle.worker.EntityModelLintWorker}.</li>
  *     <li>{@link persist.jakarta.gradle.task.LintNamedQueries} &mdash;
  *         Executes a static, compile-time AST verification loop over all
  *         {@code @NamedQuery} and {@code @NamedStoredProcedureQuery}
@@ -33,6 +41,11 @@
  *         isolation) via Gradle's {@link org.gradle.workers.WorkerExecutor} and
  *         delegates the actual analysis to
  *         {@link persist.jakarta.gradle.worker.LintNamedQueriesWorker}.</li>
+ *     <li>{@link persist.jakarta.gradle.task.GeneratePersistenceDDL} &mdash;
+ *         Exports offline SQL DDL scripts ({@code CREATE}, {@code DROP}, or
+ *         {@code BOTH}) from compiled JPA entities without requiring a live
+ *         database connection. Uses worker isolation and delegates script
+ *         generation to {@link persist.jakarta.gradle.worker.SchemaExportWorker}.</li>
  * </ul>
  *
  * @since 1.1.0

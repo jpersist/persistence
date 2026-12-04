@@ -193,6 +193,7 @@ abstract class HibernateEnhancementTask extends DefaultTask {
         def workQueue = JPMSWorkerSupport.createWorkQueue(
             workerExecutor,
             EnhancementWorker,
+            version,
             src,
             allModularFiles
         )

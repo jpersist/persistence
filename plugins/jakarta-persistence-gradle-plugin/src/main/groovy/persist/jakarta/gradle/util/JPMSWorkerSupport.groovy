@@ -19,6 +19,7 @@ package persist.jakarta.gradle.util
 import org.gradle.workers.ProcessWorkerSpec
 import org.gradle.workers.WorkQueue
 import org.gradle.workers.WorkerExecutor
+import persist.jakarta.gradle.plugin.JakartaPersistencePlugin
 
 import java.lang.module.ModuleDescriptor
 import java.nio.ByteBuffer
@@ -37,8 +38,11 @@ import java.nio.file.Files
  */
 final class JPMSWorkerSupport {
 
-    /** Comma-separated list of Hibernate persistence tools JPMS module identifiers requiring reflective access. */
-    private static final String HIBERNATE_MODULES = "io.github.jpersist.tools.hibernate.orm,io.github.jpersist.tools.hibernate"
+    /** Legacy Hibernate 5 (JPA 2.x / javax) persistence tools JPMS module identifier. */
+    private static final String HIBERNATE_LEGACY_MODULE = "io.github.jpersist.tools.hibernate"
+
+    /** Modern Hibernate ORM 6 (JPA 3.x / jakarta) persistence tools JPMS module identifier. */
+    private static final String HIBERNATE_ORM_MODULE = "io.github.jpersist.tools.hibernate.orm"
 
     /**
      * Private constructor to prevent instantiation of utility class.
@@ -61,6 +65,7 @@ final class JPMSWorkerSupport {
      *
      * @param workerExecutor    The Gradle worker executor service.
      * @param workerClass       The {@link org.gradle.workers.WorkAction} implementation class
+     * @param jpaVersion        The configured JPA specification version (e.g., {@code "2.2"} or {@code "3.1"}).
      * @param classesDir        The compiled classes directory of the target source set.
      * @param modularFiles      All JARs and directories belonging to the execution module-path/classpath.
      * @param extraClasspath    Additional non-modular directories (e.g. processed resources) to append.
@@ -68,10 +73,15 @@ final class JPMSWorkerSupport {
      */
     static WorkQueue createWorkQueue(WorkerExecutor workerExecutor,
                                      Class<?> workerClass,
+                                     String jpaVersion,
                                      File classesDir,
                                      Set<File> modularFiles,
                                      File... extraClasspath) {
         if (isModularProject(classesDir)) {
+            String targetHibernateModule = JakartaPersistencePlugin.isLegacyJpaVersion(jpaVersion)
+                ? HIBERNATE_LEGACY_MODULE
+                : HIBERNATE_ORM_MODULE
+
             return workerExecutor.processIsolation { ProcessWorkerSpec spec ->
                 // Locate the plugin JAR containing worker class so the forked JVM can load it
                 Set<File> workerBridgeFiles = resolveWorkerBridgeFiles(workerClass)
@@ -92,13 +102,23 @@ final class JPMSWorkerSupport {
                 List<String> jvmArgs = [
                     '--module-path', modulePath,
                     '--add-modules', 'ALL-MODULE-PATH',
-                    '--add-opens', "java.base/java.lang=${HIBERNATE_MODULES}".toString(),
-                    '--add-opens', "java.base/java.util=${HIBERNATE_MODULES}".toString(),
-                    '--add-opens', "java.base/java.time=${HIBERNATE_MODULES}".toString()
+                    '--add-opens', "java.base/java.lang=${targetHibernateModule}".toString(),
+                    '--add-opens', "java.base/java.util=${targetHibernateModule}".toString(),
+                    '--add-opens', "java.base/java.time=${targetHibernateModule}".toString()
                 ]
 
                 // Automatically open all packages of the user's named module to Hibernate providers
-                appendDynamicUserModuleOpens(new File(classesDir, "module-info.class"), jvmArgs)
+                appendDynamicUserModuleOpens(new File(classesDir, "module-info.class"), targetHibernateModule, jvmArgs)
+
+                // Forward JaCoCo agent to the forked JPMS worker JVM during functional test coverage runs
+                String jacocoWorkerAgent = System.getProperty("jacoco.worker.agent")
+                if (jacocoWorkerAgent != null && !jacocoWorkerAgent.isEmpty()) {
+                    String uniqueAgent = jacocoWorkerAgent.replace(
+                        "functionalTestRunner.exec",
+                        "functionalTestWorker-${UUID.randomUUID()}.exec"
+                    )
+                    jvmArgs.add(uniqueAgent)
+                }
 
                 spec.forkOptions { fork ->
                     fork.jvmArgs(jvmArgs)
@@ -117,12 +137,13 @@ final class JPMSWorkerSupport {
 
     /**
      * Parses {@code module-info.class} using standard {@link ModuleDescriptor} APIs and appends
-     * {@code --add-opens <moduleName>/<pkg>=<hibernateModules>} for every package in the module.
+     * {@code --add-opens <moduleName>/<pkg>=<hibernateModule>} for every package in the module.
      *
-     * @param moduleInfoFile The {@code module-info.class} file descriptor to parse.
-     * @param jvmArgs        The mutable list of JVM arguments to append {@code --add-opens} flags to.
+     * @param moduleInfoFile        The {@code module-info.class} file descriptor to parse.
+     * @param targetHibernateModule The target Hibernate persistence tools JPMS module identifier.
+     * @param jvmArgs               The mutable list of JVM arguments to append {@code --add-opens} flags to.
      */
-    private static void appendDynamicUserModuleOpens(File moduleInfoFile, List<String> jvmArgs) {
+    private static void appendDynamicUserModuleOpens(File moduleInfoFile, String targetHibernateModule, List<String> jvmArgs) {
         try {
             byte[] bytes = Files.readAllBytes(moduleInfoFile.toPath())
             ModuleDescriptor descriptor = ModuleDescriptor.read(ByteBuffer.wrap(bytes))
@@ -130,7 +151,7 @@ final class JPMSWorkerSupport {
 
             descriptor.packages().each { String pkg ->
                 jvmArgs.add('--add-opens')
-                jvmArgs.add("${moduleName}/${pkg}=${HIBERNATE_MODULES}".toString())
+                jvmArgs.add("${moduleName}/${pkg}=${targetHibernateModule}".toString())
             }
         } catch (Exception ignored) {
             // Safe fallback if module-info.class cannot be parsed
