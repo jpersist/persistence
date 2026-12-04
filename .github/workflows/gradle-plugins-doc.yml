@@ -7,7 +7,15 @@ on:
         description: 'The version tag to checkout and publish (e.g., v1.0.0)'
         required: false
         type: string
+    secrets:
+      JPERSIST_BOT_TOKEN:
+        required: true
   workflow_dispatch:  # Allow manual triggering from the Actions tab
+    inputs:
+      tag:
+        description: 'The version tag to checkout and publish (e.g., v1.10.0)'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -31,8 +39,11 @@ jobs:
       - name: Resolve Documentation Version
         id: version
         run: |
-          # Extract version from the Git tag (e.g., v1.4.0 -> 1.4.0)
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+          if [ -n "${{ inputs.tag }}" ]; then
+            VERSION="${{ inputs.tag }}"
+            VERSION="${VERSION#v}"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            # Extract version from the Git tag (e.g., v1.4.0 -> 1.4.0)
             VERSION="${GITHUB_REF#refs/tags/v}"
           else
             # Fall back to plugins/gradle.properties for workflow_call triggers
@@ -78,7 +89,7 @@ jobs:
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
-          github_token: ${{ secrets.JPERSIST_BOT_TOKEN }}
+          personal_token: ${{ secrets.JPERSIST_BOT_TOKEN }}
           publish_dir: ./site
           destination_dir: .
           keep_files: true

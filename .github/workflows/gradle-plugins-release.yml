@@ -160,5 +160,6 @@ jobs:
     uses: ./.github/workflows/gradle-plugins-doc.yml
     with:
       tag: v${{ needs.release.outputs.release_version }}
+    secrets: inherit
     permissions:
       contents: write
