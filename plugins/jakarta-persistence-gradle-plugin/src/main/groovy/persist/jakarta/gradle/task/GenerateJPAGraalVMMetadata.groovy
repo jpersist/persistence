@@ -104,8 +104,8 @@ abstract class GenerateJPAGraalVMMetadata extends DefaultTask {
         // Register active entity classes in reflect-config.json
         registerEntityClasses(activeClasses, reflectFile)
 
-        // Register 'persistence.xml' and mapping files (e.g. 'orm.xml') in resource-config.json
-        registerMappingFiles(mappingFilePaths, resourceFile)
+        // Register 'persistence.xml', mapping files (e.g. 'orm.xml'), and managed entity .class resources
+        registerResources(activeClasses, mappingFilePaths, resourceFile)
     }
 
     /**
@@ -124,13 +124,14 @@ abstract class GenerateJPAGraalVMMetadata extends DefaultTask {
     }
 
     /**
-     * Registers persistence descriptor and XML mapping resource patterns in the GraalVM
-     * resource configuration output file.
+     * Registers persistence descriptor, XML mapping resource patterns, and managed
+     * entity {@code .class} resource patterns in the GraalVM resource configuration file.
      *
-     * @param mappingFiles The set of configured mapping file resource paths.
-     * @param outputFile   The target resource configuration JSON file.
+     * @param activeClasses The list of discovered JPA managed class names.
+     * @param mappingFiles  The set of configured mapping file resource paths.
+     * @param outputFile    The target resource configuration JSON file.
      */
-    private static void registerMappingFiles(Set<String> mappingFiles, File outputFile) {
+    private static void registerResources(List<String> activeClasses, Set<String> mappingFiles, File outputFile) {
         Set<String> resourcePaths = new LinkedHashSet<>()
         resourcePaths.add("META-INF/persistence.xml")
 
@@ -138,6 +139,12 @@ abstract class GenerateJPAGraalVMMetadata extends DefaultTask {
         mappingFiles.each { String path ->
             if (path != null && !path.trim().isEmpty()) {
                 resourcePaths.add(path.trim())
+            }
+        }
+
+        activeClasses.each { String className ->
+            if (className != null && !className.trim().isEmpty()) {
+                resourcePaths.add("${className.trim().replace('.', '/')}.class")
             }
         }
 

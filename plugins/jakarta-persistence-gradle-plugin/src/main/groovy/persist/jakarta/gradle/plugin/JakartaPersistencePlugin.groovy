@@ -280,7 +280,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                                                                   Provider<List<String>> discoveredClassesProvider,
                                                                   NamedDomainObjectProvider<Configuration> jarFileConfigProvider) {
         // Register standard descriptors processor task
-        def processTaskName = sourceSet.name == 'main' ? "processPersistenceDescriptor" : "process${sourceSet.name.capitalize()}PersistenceDescriptor"
+        def processTaskName = sourceSet.getTaskName('process', 'PersistenceDescriptor')
         def processTaskProvider = project.tasks.register(processTaskName, ProcessPersistenceDescriptor) { task ->
             task.group = LifecycleBasePlugin.BUILD_GROUP
             task.description = "Merges or generates from scratch the persistence.xml for the ${sourceSet.name} source set."
@@ -359,7 +359,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                                                                 PersistenceExtension extension,
                                                                 Provider<List<String>> discoveredClassesProvider) {
         // Register GraalVM Native Image Metadata Generation Task
-        def graalVMTaskName = sourceSet.name == 'main' ? "generateJPAGraalVMMetadata" : "generate${sourceSet.name.capitalize()}JPAGraalVMMetadata"
+        def graalVMTaskName = sourceSet.getTaskName('generate', 'JPAGraalVMMetadata')
 
         // Capture sourceSet resource directories at configuration time (no Project/SourceSet reference inside closure)
         Set<File> resourceSrcDirs = new LinkedHashSet<>(sourceSet.resources.srcDirs)
