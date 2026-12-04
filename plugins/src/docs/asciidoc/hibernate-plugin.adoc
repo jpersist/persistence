@@ -50,7 +50,7 @@ The aggregate `io.github.jpersist.hibernate-persistence` plugin is a convenience
 | Plugin ID | Description
 
 | `io.github.jpersist.jpa`
-| The core Jakarta Persistence plugin — registers the `persistence` DSL extension, generates or merges `persistence.xml` descriptors, validates persistence schema, and generates GraalVM native image metadata. See xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin].
+| The core Jakarta Persistence plugin — registers the `persistence` DSL extension, generates or merges `persistence.xml` descriptors, validates persistence schema, exports offline SQL DDL scripts, generates GraalVM native image metadata, and performs static query and entity model linting. See xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin].
 
 | `io.github.jpersist.hibernate-jpamodelgen`
 | Configures Hibernate's JPA static metamodel generator (`hibernate-jpamodelgen`) as an annotation processor for every source set, enabling type-safe Criteria API queries.

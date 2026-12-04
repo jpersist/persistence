@@ -2,105 +2,204 @@
 = Examples
 :examplesdir: {docdir}/../../../../examples
 
-Complete runnable examples are available in the link:https://github.com/jpersist/persistence/tree/main/examples[`examples/`] directory of the repository.
-Each example demonstrates a minimal JPA project using one of the supported plugins.
+Complete runnable sample applications are available in the link:https://github.com/jpersist/persistence/tree/main/examples[`examples/`] directory of the repository.
+These real-world projects demonstrate how the JPersist Gradle Suite integrates seamlessly with enterprise frameworks including **Spring Boot 3** and **Quarkus 3** (targeting both standard JVM and GraalVM Native Image runtimes) under **Gradle Configuration Cache** and **Gradle Build Cache**.
 
-[#hibernate-example]
-== Hibernate Example
+[#showcase-matrix]
+== Showcase Matrix
 
-This example applies the `io.github.jpersist.hibernate-persistence` aggregator plugin to generate `persistence.xml` descriptors and perform compile-time bytecode enhancement via Hibernate.
+[cols="1,2,2,3",options="header"]
+|===
+| Example Project | Framework & Runtime | JPersist Plugin | Key Capabilities Demonstrated
 
-[source,groovy,indent=0,role="primary"]
-.Groovy
+| <<spring-boot-hibernate-example,spring-boot-hibernate>>
+| Spring Boot 3.4 + Hibernate 6 (JVM)
+| `io.github.jpersist.hibernate-persistence`
+a|
+* Automated `persistence.xml` generation (`orders-pu`) via `persistence` DSL extension.
+* In-place compile-time bytecode enhancement (`HibernateEnhanceAction`) for dirty tracking and lazy loading on `@Basic(fetch = FetchType.LAZY)` / `@Lob`.
+* Compile-time SQM `@NamedQuery` linting (`lintNamedQueries`) and entity model anti-pattern linting (`lintEntityModel`).
+
+| <<quarkus-hibernate-native-example,quarkus-hibernate-native>>
+| Quarkus 3.27 + `quarkus-hibernate-orm` (JVM & Native Container)
+| `io.github.jpersist.jpa`
+a|
+* Pairing JPersist's compile-time static analysis and descriptor generation with Quarkus's native Hibernate extension.
+* Build-time offline schema validation (`validatePersistenceSchema`) and multi-dialect offline SQL DDL generation (`generatePersistenceDDL`).
+* Compile-time JPQL/HQL query verification (`lintNamedQueries`) and entity model linting (`lintEntityModel`).
+* GraalVM native image reachability metadata generation (`generateJPAGraalVMMetadata`) producing `reflect-config.json` and `resource-config.json`.
+* Native container integration testing via `@QuarkusIntegrationTest`.
+
+| <<quarkus-eclipselink-native-example,quarkus-eclipselink-native>>
+| Quarkus 3.27 + EclipseLink 4.0 (JVM & Native Container)
+| `io.github.jpersist.eclipse-persistence`
+a|
+* Running EclipseLink 4 in GraalVM Native Image (where Quarkus lacks an official extension).
+* Zero-agent in-place compile-time static weaving (`EclipseWeaveAction`) instrumenting entities without runtime `-javaagent`.
+* Automated `persistence.xml` generation (`inventory-pu`) and automated GraalVM reachability metadata (`reflect-config.json` and `resource-config.json`).
+* Native container integration testing via `@QuarkusIntegrationTest`.
+|===
+
+[#spring-boot-hibernate-example]
+== Spring Boot 3 + Hibernate Example
+
+The `spring-boot-hibernate` example demonstrates combining Spring Boot 3.4 with the `io.github.jpersist.hibernate-persistence` aggregator plugin.
+
+Key highlights:
+* **Automated Descriptor Generation:** The `persistence` extension configures an `orders-pu` persistence unit with resource-local transactions and Hibernate-specific properties (`hibernate.hbm2ddl.auto`, `hibernate.format_sql`, `hibernate.jdbc.batch_size`).
+* **In-Place Bytecode Enhancement:** When `compileJava` executes, `HibernateEnhanceAction` automatically instruments entity classes in place. Basic attributes marked with `@Basic(fetch = FetchType.LAZY)` (such as large `@Lob` payloads) are properly deferred at runtime, and entities implement `PersistentAttributeInterceptable` and `SelfDirtinessTracker`.
+* **Compile-Time Linter:** `lintNamedQueries` validates all `@NamedQuery` definitions against the SQM parser, while `lintEntityModel` analyzes entity classes for anti-patterns during Gradle build execution.
+
+=== Build Script (`build.gradle.kts`)
+
+[source,kotlin,indent=0]
 ----
-include::{examplesdir}/hibernate-example/build.gradle[]
-----
-
-[source,kotlin,indent=0,role="secondary"]
-.Kotlin
-----
-include::{examplesdir}/hibernate-example/build.gradle.kts[]
-----
-
-See xref:hibernate-plugin.adoc#hibernate-plugin[Hibernate Plugin] for the full list of extension properties and tasks.
-
-[#eclipselink-example]
-== EclipseLink Example
-
-This example applies the `io.github.jpersist.eclipse-persistence` aggregator plugin to generate `persistence.xml` descriptors and perform compile-time static weaving via EclipseLink.
-
-[source,groovy,indent=0,role="primary"]
-.Groovy
-----
-include::{examplesdir}/eclipselink-example/build.gradle[]
-----
-
-[source,kotlin,indent=0,role="secondary"]
-.Kotlin
-----
-include::{examplesdir}/eclipselink-example/build.gradle.kts[]
-----
-
-See xref:eclipse-plugin.adoc#eclipselink-plugin[EclipseLink Plugin] for the full list of extension properties and tasks.
-
-[#openjpa-example]
-== OpenJPA Example
-
-This example applies the `io.github.jpersist.openjpa-persistence` aggregator plugin to generate `persistence.xml` descriptors and perform compile-time PCEnhancer bytecode enhancement via OpenJPA.
-
-[source,groovy,indent=0,role="primary"]
-.Groovy
-----
-include::{examplesdir}/openjpa-example/build.gradle[]
-----
-
-[source,kotlin,indent=0,role="secondary"]
-.Kotlin
-----
-include::{examplesdir}/openjpa-example/build.gradle.kts[]
+include::{examplesdir}/spring-boot-hibernate/build.gradle.kts[]
 ----
 
-See xref:openjpa-plugin.adoc#openjpa-plugin[OpenJPA Plugin] for the full list of extension properties and tasks.
-
-[#jakarta-persistence-example]
-== Jakarta Persistence Example
-
-This example demonstrates standalone descriptor generation using the core `io.github.jpersist.jpa` plugin without a specific JPA provider aggregator.
-It explicitly configures a persistence unit with a provider class and custom properties via the `persistence` DSL extension.
-
-[source,groovy,indent=0,role="primary"]
-.Groovy
-----
-include::{examplesdir}/jakarta-persistence-example/build.gradle[]
-----
-
-[source,kotlin,indent=0,role="secondary"]
-.Kotlin
-----
-include::{examplesdir}/jakarta-persistence-example/build.gradle.kts[]
-----
-
-See xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin] for the full documentation on the `persistence` DSL extension.
-
-[#entity-class]
-== Entity Class
-
-Each example uses a simple `Person` entity annotated with standard Jakarta Persistence annotations:
+=== Domain Entity (`OrderEntity.java`)
 
 [source,java,indent=0]
 ----
-include::{examplesdir}/hibernate-example/src/main/java/com/example/entity/Person.java[]
+include::{examplesdir}/spring-boot-hibernate/src/main/java/com/example/springboot/domain/OrderEntity.java[]
 ----
 
-[#persistence-descriptor-template]
-== Persistence Descriptor Template
+=== JPA Configuration (`JpaConfig.java`)
 
-Each example includes a `persistence.xml` template in `src/main/resources/META-INF/`.
-The plugin merges auto-detected entity classes with the entries defined in this template.
-
-[source,xml,indent=0]
+[source,java,indent=0]
 ----
-include::{examplesdir}/hibernate-example/src/main/resources/META-INF/persistence.xml[]
+include::{examplesdir}/spring-boot-hibernate/src/main/java/com/example/springboot/config/JpaConfig.java[]
 ----
 
-TIP: Providing a `persistence.xml` template is optional across all plugins. When omitted, the plugin automatically generates a complete descriptor from scratch based on the DSL configuration and discovered entity classes.
+=== Verification Test (`OrderPersistenceTest.java`)
+
+[source,java,indent=0]
+----
+include::{examplesdir}/spring-boot-hibernate/src/test/java/com/example/springboot/OrderPersistenceTest.java[]
+----
+
+[#quarkus-hibernate-native-example]
+== Quarkus + Hibernate Native Example
+
+The `quarkus-hibernate-native` example demonstrates applying the core `io.github.jpersist.jpa` plugin to a Quarkus application using Quarkus's built-in `quarkus-hibernate-orm` extension.
+
+Key highlights:
+* **Offline Schema Validation & DDL Generation:** JPersist's `validatePersistenceSchema` task validates entity mappings against the target database schema, while `generatePersistenceDDL` generates offline DDL SQL scripts across target dialects.
+* **Compile-Time Query & Model Linting:** `lintNamedQueries` validates JPQL/HQL queries at compile time and `lintEntityModel` verifies entity definitions against rules `JPA001`–`JPA007`.
+* **GraalVM Native Reachability Metadata:** `generateJPAGraalVMMetadata` automatically creates `reflect-config.json` and `resource-config.json` registering discovered entity classes, descriptor files, and XML mapping files for native image compilation.
+* **Native Container Integration Testing:** Verified with `@QuarkusIntegrationTest` in a containerized native executable environment.
+
+=== Build Script (`build.gradle.kts`)
+
+[source,kotlin,indent=0]
+----
+include::{examplesdir}/quarkus-hibernate-native/build.gradle.kts[]
+----
+
+=== Domain Entity (`ProductEntity.java`)
+
+[source,java,indent=0]
+----
+include::{examplesdir}/quarkus-hibernate-native/src/main/java/com/example/quarkus/domain/ProductEntity.java[]
+----
+
+=== REST Endpoint (`ProductResource.java`)
+
+[source,java,indent=0]
+----
+include::{examplesdir}/quarkus-hibernate-native/src/main/java/com/example/quarkus/web/ProductResource.java[]
+----
+
+=== Application Configuration (`application.properties`)
+
+[source,properties,indent=0]
+----
+include::{examplesdir}/quarkus-hibernate-native/src/main/resources/application.properties[]
+----
+
+=== Verification Test (`ProductPersistenceTest.java`)
+
+[source,java,indent=0]
+----
+include::{examplesdir}/quarkus-hibernate-native/src/test/java/com/example/quarkus/ProductPersistenceTest.java[]
+----
+
+[#quarkus-eclipselink-native-example]
+== Quarkus + EclipseLink Native Example
+
+The `quarkus-eclipselink-native` example demonstrates how JPersist enables **EclipseLink 4.0** to run inside **GraalVM Native Image** within a Quarkus application, bypassing the lack of an official Quarkus extension for EclipseLink.
+
+Key highlights:
+* **Zero-Agent In-Place Static Weaving:** `EclipseWeaveAction` weaves entity classes directly at build time during `compileJava.doLast`. Entities implement `PersistenceWeaved` without requiring a runtime `-javaagent`.
+* **Automated Persistence Descriptor & GraalVM Metadata:** Generates `META-INF/persistence.xml` (`inventory-pu`) with EclipseLink DDL and logging configuration, plus native reflection configuration (`reflect-config.json` and `resource-config.json`).
+* **CDI EntityManager Producer:** A lightweight `@ApplicationScoped` producer (`JpaProducer.java`) bridges Quarkus's Agroal datasource with the standard JPA `EntityManagerFactory`.
+
+=== Build Script (`build.gradle.kts`)
+
+[source,kotlin,indent=0]
+----
+include::{examplesdir}/quarkus-eclipselink-native/build.gradle.kts[]
+----
+
+=== CDI JPA Producer (`JpaProducer.java`)
+
+[source,java,indent=0]
+----
+include::{examplesdir}/quarkus-eclipselink-native/src/main/java/com/example/quarkus/config/JpaProducer.java[]
+----
+
+=== Domain Entity (`ProductEntity.java`)
+
+[source,java,indent=0]
+----
+include::{examplesdir}/quarkus-eclipselink-native/src/main/java/com/example/quarkus/domain/ProductEntity.java[]
+----
+
+=== Verification Test (`ProductPersistenceTest.java`)
+
+[source,java,indent=0]
+----
+include::{examplesdir}/quarkus-eclipselink-native/src/test/java/com/example/quarkus/ProductPersistenceTest.java[]
+----
+
+[#running-the-examples]
+== Running the Examples
+
+Each example project can be executed independently from its respective subfolder using Gradle:
+
+=== Spring Boot + Hibernate
+[source,bash]
+----
+cd examples/spring-boot-hibernate
+./gradlew check --configuration-cache
+----
+
+=== Quarkus + Hibernate Native
+[source,bash]
+----
+cd examples/quarkus-hibernate-native
+./gradlew check --configuration-cache
+
+# Optional: Native container integration test (requires Docker/Podman)
+./gradlew quarkusIntTest \
+  -Dquarkus.native.enabled=true \
+  -Dquarkus.package.jar.enabled=false \
+  -Dquarkus.native.container-build=true \
+  -Dquarkus.container-image.build=true \
+  -Dquarkus.docker.dockerfile-native-path=src/main/docker/Dockerfile.native-micro
+----
+
+=== Quarkus + EclipseLink Native
+[source,bash]
+----
+cd examples/quarkus-eclipselink-native
+./gradlew check --configuration-cache
+
+# Optional: Native container integration test (requires Docker/Podman)
+./gradlew quarkusIntTest \
+  -Dquarkus.native.enabled=true \
+  -Dquarkus.package.jar.enabled=false \
+  -Dquarkus.native.container-build=true \
+  -Dquarkus.container-image.build=true \
+  -Dquarkus.docker.dockerfile-native-path=src/main/docker/Dockerfile.native-micro
+----

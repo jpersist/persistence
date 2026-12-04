@@ -5,8 +5,9 @@
     <strong>jPersist</strong> is a suite of Gradle plugins that simplify development with
     Jakarta Persistence API (JPA) frameworks. It automates key build-time tasks &mdash;
     <em>descriptor generation &amp; merging</em>, <em>schema validation</em>,
-    <em>static metamodel generation</em>, <em>bytecode enhancement/weaving</em>,
-    <em>GraalVM native image metadata generation</em>, and <em>static compile-time
+    <em>offline SQL DDL generation</em>, <em>static metamodel generation</em>,
+    <em>bytecode enhancement/weaving</em>, <em>GraalVM native image metadata generation</em>,
+    <em>entity model anti-pattern linting</em>, and <em>static compile-time
     named query linting</em> &mdash; for <strong>EclipseLink</strong>,
     <strong>Hibernate</strong>, and <strong>OpenJPA</strong>.
 </p>
@@ -19,11 +20,12 @@
     <tr>
         <td><code>io.github.jpersist.jpa</code></td>
         <td>Manages Jakarta Persistence (JPA) descriptor generation and merging,
-            schema validation, GraalVM native image metadata generation, and
-            static compile-time named query linting. Creates the <code>jpa</code>
-            dependency configuration for platform/BOM version alignment and registers the
+            schema validation, offline SQL DDL generation, GraalVM native image metadata generation,
+            entity model anti-pattern linting, and static compile-time named query linting.
+            Creates the <code>jpa</code> dependency configuration for platform/BOM version alignment and registers the
             <code>persistence</code> extension DSL with <code>processPersistenceDescriptor</code>,
-            <code>validatePersistenceSchema</code>, <code>generateJPAGraalVMMetadata</code>, and
+            <code>validatePersistenceSchema</code>, <code>generatePersistenceDDL</code>,
+            <code>generateJPAGraalVMMetadata</code>, <code>lintEntityModel</code>, and
             <code>lintNamedQueries</code> tasks.
             See <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html">JakartaPersistencePlugin</a>.</td>
     </tr>
@@ -89,97 +91,64 @@
     </tr>
 </table>
 
-<h2>What's New in v1.9.2</h2>
+<h2>What's New in v1.10.0</h2>
 <p>
-    Version 1.9.2 introduces <strong>in-place compilation bytecode enhancement and static weaving</strong>,
-    <strong>source-based JPA entity discovery</strong>, <strong>custom EclipseLink annotation processor options</strong>,
-    and <strong>enhanced Gradle Configuration Cache compliance</strong>:
+    Version 1.10.0 introduces <strong>offline SQL DDL script generation with multi-dialect export</strong>,
+    <strong>static compile-time JPA entity model anti-pattern linting</strong>,
+    <strong>GraalVM native image resource configuration generation</strong>,
+    <strong>deterministic full-model passes with build cache optimization</strong>,
+    and <strong>Persistence Tools 4.2.0 alignment with dynamic version override support</strong>:
 </p>
 <ul>
-    <li><strong>In-Place Bytecode Enhancement &amp; Static Weaving via Compilation Actions</strong> &mdash; Replaces separate
-        post-compile enhancement and weaving tasks with Configuration Cache-compliant <code>Action&lt;Task&gt;</code> implementations
-        (<a href="persist/hibernate/gradle/action/HibernateEnhanceAction.html">HibernateEnhanceAction</a>,
-        <a href="persist/eclipse/gradle/action/EclipseWeaveAction.html">EclipseWeaveAction</a>, and
-        <a href="persist/openjpa/gradle/action/OpenJPAEnhanceAction.html">OpenJPAEnhanceAction</a>) attached to <code>compileJava.doLast</code>.
-        Bytecode transformations modify compiled classes directly in place inside their destination directories, ensuring test
-        classpaths, JAR archives, application runs, and downstream subprojects automatically consume enhanced classes without
-        separate output directory configurations or class exclusions. Standalone tasks
-        (<a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>,
-        <a href="persist/eclipse/gradle/task/EclipseWeaveTask.html">EclipseWeaveTask</a>, and
-        <a href="persist/openjpa/gradle/task/OpenJPAEnhanceTask.html">OpenJPAEnhanceTask</a>) are now deprecated.
+    <li><strong>Offline SQL DDL Generation &amp; Multi-Dialect Export (<code>generatePersistenceDDL</code>)</strong> &mdash;
+        Introduces <a href="persist/jakarta/gradle/extension/DDLExtension.html">DDLExtension</a>
+        (<code>persistence.&lt;sourceSet&gt;.ddl</code>) and
+        <a href="persist/jakarta/gradle/extension/DDLActionSpec.html">DDLActionSpec</a> for automating offline
+        database schema export. Supports single or multi-dialect target sets (<code>dialects</code>), configurable
+        base and output directories, and granular per-action configurations (<code>create</code>, <code>drop</code>, <code>both</code>)
+        with hierarchical settings merging. Automatically resolves shorthand dialect aliases (such as <code>postgres</code>,
+        <code>oracle</code>, <code>h2</code>, <code>mysql</code>, <code>mariadb</code>, <code>sqlserver</code>, <code>db2</code>,
+        <code>hsqldb</code>, and <code>derby</code>) for both Hibernate 5 (JPA 2.x) and Hibernate ORM 6 (JPA 3.x).
+        Executes via worker-isolated <a href="persist/jakarta/gradle/worker/SchemaExportWorker.html">SchemaExportWorker</a>
+        invoking the <code>SchemaExporter</code> SPI across standard ClassLoader and modular JPMS isolation, generating dynamic
+        per-dialect/action tasks and aggregator lifecycle tasks (<a href="persist/jakarta/gradle/task/GeneratePersistenceDDL.html">GeneratePersistenceDDL</a>)
+        with full Gradle build cache support.
     </li>
-    <li><strong>Source-Based JPA Entity Discovery</strong> &mdash;
-        <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html">JakartaPersistencePlugin</a> now discovers JPA entity
-        classes directly from Java source files instead of scanning compiled bytecode. This eliminates task ordering constraints with
-        <code>compileJava</code>, prevents execution-time <code>Project</code> reference captures, and allows template-free descriptor
-        generation to execute prior to compilation.
+    <li><strong>Compile-Time JPA Entity Model Anti-Pattern Linting (<code>lintEntityModel</code>)</strong> &mdash;
+        Adds the <a href="persist/jakarta/gradle/task/LintEntityModel.html">LintEntityModel</a> cacheable task and
+        isolated <a href="persist/jakarta/gradle/worker/EntityModelLintWorker.html">EntityModelLintWorker</a>, delegating to the
+        <code>EntityModelLinter</code> SPI to inspect compiled JPA entity classes for mapping, structural, and performance anti-patterns
+        (such as missing identifiers, inefficient collection mappings, mutable composite keys, and illegal cascade types).
+        Wired directly into Gradle's <code>check</code> lifecycle pass and configurable via
+        <a href="persist/jakarta/gradle/extension/LinterExtension.html">LinterExtension</a> with rule allow-lists (<code>includedRules</code>),
+        rule suppression lists (<code>excludedRules</code>), failure controls (<code>failOnError</code>, <code>ignoreWarnings</code>),
+        and vendor-specific settings. Generates structured JSON diagnostic reports in <code>reports/persistence/linter/</code>.
     </li>
-    <li><strong>Pre-Compilation Descriptor Generation Lifecycle</strong> &mdash;
-        <code>compileJava</code> is now configured to depend on
-        <a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html">ProcessPersistenceDescriptor</a> and <code>processResources</code>,
-        ensuring generated or merged <code>persistence.xml</code> descriptors are readily available in processed resources prior to
-        compilation and annotation processing (such as EclipseLink's <code>CanonicalModelProcessor</code>).
+    <li><strong>GraalVM Native Image Resource Configuration Generation (<code>resource-config.json</code>)</strong> &mdash;
+        <a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html">GenerateJPAGraalVMMetadata</a> now generates
+        <code>resource-config.json</code> alongside <code>reflect-config.json</code>, automatically discovering and registering
+        <code>META-INF/persistence.xml</code> and all active persistence unit XML mapping files (<code>&lt;mapping-file&gt;</code>)
+        for GraalVM ahead-of-time (AOT) native compilation.
     </li>
-    <li><strong>Custom Processor Options for EclipseLink JPA Modelgen</strong> &mdash; Adds an <code>options</code> property
-        (<code>MapProperty&lt;String, String&gt;</code>) and an <code>option(String, String)</code> DSL helper to
-        <a href="persist/eclipse/gradle/extension/EclipselinkExtension.JpaModelgenExtension.html">JpaModelgenExtension</a>,
-        enabling custom <code>-A&lt;key&gt;=&lt;value&gt;</code> arguments passed lazily via <code>CommandLineArgumentProvider</code>
-        to EclipseLink's <code>CanonicalModelProcessor</code>.
+    <li><strong>Deterministic Full-Model Passes &amp; Build Cache Optimization</strong> &mdash;
+        Refactors <a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html">GenerateJPAGraalVMMetadata</a>,
+        <a href="persist/jakarta/gradle/task/LintNamedQueries.html">LintNamedQueries</a>,
+        <a href="persist/jakarta/gradle/task/LintEntityModel.html">LintEntityModel</a>,
+        <a href="persist/jakarta/gradle/task/GeneratePersistenceDDL.html">GeneratePersistenceDDL</a>, and
+        <a href="persist/jakarta/gradle/task/ValidatePersistenceSchema.html">ValidatePersistenceSchema</a> to perform deterministic
+        full-model analysis backed by Gradle's <code>@CacheableTask</code> build cache instead of volatile incremental delta tracking.
+        Unifies structured JSON diagnostic report formatting and logging across query and entity model linters.
     </li>
-    <li><strong>Refined Task Dependencies and Dynamic Skipping</strong> &mdash;
-        <a href="persist/jakarta/gradle/task/ValidatePersistenceSchema.html">ValidatePersistenceSchema</a> and
-        <a href="persist/jakarta/gradle/task/LintNamedQueries.html">LintNamedQueries</a> tasks now depend on
-        <code>sourceSet.classesTaskName</code> so validation and query linting execute against woven/enhanced bytecode. Furthermore,
-        <a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html">GenerateJPAGraalVMMetadata</a> and
-        <a href="persist/jakarta/gradle/task/LintNamedQueries.html">LintNamedQueries</a> automatically skip execution when no JPA entities
-        are discovered in the project.
+    <li><strong>Persistence Tools 4.2.0 Platform Upgrade &amp; Dynamic Version Overrides</strong> &mdash;
+        Aligns default tooling dependencies with the <code>persistence-tools-bom</code> version <code>4.2.0</code>.
+        Introduces dynamic version overrides for the Persistence Tools BOM via the Gradle project property
+        <code>-Pjpersist.persistence.tools.version=&lt;version&gt;</code> or system property
+        <code>-Djpersist.persistence.tools.version=&lt;version&gt;</code>, allowing flexible dependency management and testing.
     </li>
-    <li><strong>Configuration Cache Compliance Improvements</strong> &mdash; Replaces execution-time <code>Project</code> captures in
-        enhancement and weaving tasks/actions with injected Gradle services (<code>FileSystemOperations</code>, <code>ExecOperations</code>,
-        and <code>ObjectFactory</code>), and replaces eager <code>project.provider</code> blocks with lazy property mappings.
-    </li>
-</ul>
-
-<h2>What's New in v1.9.0</h2>
-<p>
-    Version 1.9.0 introduces <strong>Java Platform Module System (JPMS) worker isolation</strong>,
-    <strong>centralized persistence SPI service resolution</strong>, and <strong>persistence-tools 4.1.0 alignment</strong>:
-</p>
-<ul>
-    <li><strong>Java Platform Module System (JPMS) Worker Support</strong> &mdash; Introduces hybrid
-        execution isolation for Gradle worker tasks (
-        <a href="persist/hibernate/gradle/task/HibernateEnhancementTask.html">HibernateEnhancementTask</a>,
-        <a href="persist/jakarta/gradle/task/ValidatePersistenceSchema.html">ValidatePersistenceSchema</a>, and
-        <a href="persist/jakarta/gradle/task/LintNamedQueries.html">LintNamedQueries</a>) via
-        <a href="persist/jakarta/gradle/util/JPMSWorkerSupport.html">JPMSWorkerSupport</a>.
-        When a <code>module-info.class</code> descriptor is detected in the compiled classes directory,
-        workers run in a forked process using <code>processIsolation</code> configured with
-        <code>--module-path</code>, <code>--add-modules</code>, and dynamic <code>--add-opens</code>
-        exports for module packages to Hibernate persistence tools. Non-modular projects continue to
-        leverage fast <code>classLoaderIsolation</code> without JVM fork overhead.
-    </li>
-    <li><strong>Centralized Persistence SPI Service Provider Resolution</strong> &mdash; A new
-        <a href="persist/jakarta/gradle/util/PersistenceServiceResolver.html">PersistenceServiceResolver</a>
-        utility centralizes SPI discovery for <code>PersistenceServiceProvider</code> implementations
-        across worker executions, seamlessly checking both the modular JPMS boot layer and the
-        thread context classloader.
-    </li>
-    <li><strong>Persistence Tools 4.1.0 Platform Alignment</strong> &mdash; Aligns with the
-        <code>persistence-tools-bom</code> platform and updated modular tool artifacts
-        (<code>hibernate-persistence-tools</code> and <code>hibernate-orm-persistence-tools</code>),
-        providing full JPMS modular runtime support across JPA providers.
-    </li>
-    <li><strong>Direct Java Compilation Output Tracking</strong> &mdash; The
-        <a href="persist/jakarta/gradle/task/ValidatePersistenceSchema.html">ValidatePersistenceSchema</a>
-        task now directly consumes <code>compileJava.destinationDirectory</code> and establishes explicit
-        task dependencies on <code>compileJava</code>, ensuring accurate incremental bytecode scanning.
-    </li>
-    <li><strong>Custom Provider Settings for Query Linting & Schema Validation</strong> &mdash; Exposes settings
-        (<code>MapProperty&lt;String, Object&gt;</code>) inside both <code>LinterExtension</code>
-        (<code>persistence.main.linter.settings</code>) and <code>ValidationExtension</code>
-        (<code>persistence.main.validation.settings</code>), forwarding vendor-specific properties
-        (such as target SQL dialects, compliance flags, or default schemas) directly into
-        <code>NamedObjectParserFactory</code> and <code>SchemaValidatorFactory</code>.
+    <li><strong>Targeted JPMS Worker Isolation for Hibernate Providers</strong> &mdash;
+        Refines <a href="persist/jakarta/gradle/util/JPMSWorkerSupport.html">JPMSWorkerSupport</a> to dynamically target the active
+        Hibernate provider JPMS module (<code>io.github.jpersist.tools.hibernate</code> for JPA 2.x vs
+        <code>io.github.jpersist.tools.hibernate.orm</code> for JPA 3.x) when exporting module opens and packages in forked worker processes.
     </li>
 </ul>
 
@@ -218,10 +187,10 @@ dependencies {
 
 <h2>Package Organization</h2>
 <ul>
-    <li><a href="persist/jakarta/gradle/plugin/package-summary.html">persist.jakarta.gradle.plugin</a> &mdash; Jakarta Persistence plugin for JPA descriptor generation and version management.</li>
-    <li><a href="persist/jakarta/gradle/extension/package-summary.html">persist.jakarta.gradle.extension</a> &mdash; Jakarta Persistence DSL extension configuration model, including XML formatting options.</li>
-    <li><a href="persist/jakarta/gradle/task/package-summary.html">persist.jakarta.gradle.task</a> &mdash; Jakarta Persistence build-time task implementations, including schema validation, GraalVM metadata generation, and named query linting.</li>
-    <li><a href="persist/jakarta/gradle/worker/package-summary.html">persist.jakarta.gradle.worker</a> &mdash; Gradle Worker API implementations for isolated JPA schema validation and named query analysis.</li>
+    <li><a href="persist/jakarta/gradle/plugin/package-summary.html">persist.jakarta.gradle.plugin</a> &mdash; Jakarta Persistence plugin for JPA descriptor generation, schema validation, offline DDL export, GraalVM metadata, and static query and entity model linting.</li>
+    <li><a href="persist/jakarta/gradle/extension/package-summary.html">persist.jakarta.gradle.extension</a> &mdash; Jakarta Persistence DSL extension configuration model, including XML formatting, DDL generation, and query/entity model linter options.</li>
+    <li><a href="persist/jakarta/gradle/task/package-summary.html">persist.jakarta.gradle.task</a> &mdash; Jakarta Persistence build-time task implementations, including schema validation, GraalVM metadata generation, offline DDL generation, entity model linting, and named query linting.</li>
+    <li><a href="persist/jakarta/gradle/worker/package-summary.html">persist.jakarta.gradle.worker</a> &mdash; Gradle Worker API implementations for isolated JPA schema validation, offline DDL export, entity model linting, and named query analysis.</li>
     <li><a href="persist/jakarta/gradle/util/package-summary.html">persist.jakarta.gradle.util</a> &mdash; Internal utilities for hybrid JPMS worker isolation and SPI service provider resolution.</li>
     <li><a href="persist/jakarta/gradle/task/delegate/package-summary.html">persist.jakarta.gradle.task.delegate</a> &mdash; Version-specific strategy delegates for JPA persistence descriptor processing.</li>
     <li><a href="persist/jakarta/gradle/task/registry/package-summary.html">persist.jakarta.gradle.task.registry</a> &mdash; Registry for mapping JPA specification versions to descriptor processing strategies.</li>
