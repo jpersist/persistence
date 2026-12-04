@@ -1,0 +1,27 @@
+[
+  {
+    "name": "org.eclipse.persistence.jpa.PersistenceProvider",
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "org.eclipse.persistence.platform.database.H2Platform",
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "org.eclipse.persistence.platform.server.NoServerPlatform",
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "org.eclipse.persistence.logging.DefaultSessionLog",
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "org.eclipse.persistence.internal.jpa.jpql.HermesParser",
+    "allPublicConstructors": true,
+    "allPublicMethods": true
+  }
+]
