@@ -110,6 +110,16 @@ final class JPMSWorkerSupport {
                 // Automatically open all packages of the user's named module to Hibernate providers
                 appendDynamicUserModuleOpens(new File(classesDir, "module-info.class"), targetHibernateModule, jvmArgs)
 
+                // Forward JaCoCo agent to the forked JPMS worker JVM during functional test coverage runs
+                String jacocoWorkerAgent = System.getProperty("jacoco.worker.agent")
+                if (jacocoWorkerAgent != null && !jacocoWorkerAgent.isEmpty()) {
+                    String uniqueAgent = jacocoWorkerAgent.replace(
+                        "functionalTestRunner.exec",
+                        "functionalTestWorker-${UUID.randomUUID()}.exec"
+                    )
+                    jvmArgs.add(uniqueAgent)
+                }
+
                 spec.forkOptions { fork ->
                     fork.jvmArgs(jvmArgs)
                 }

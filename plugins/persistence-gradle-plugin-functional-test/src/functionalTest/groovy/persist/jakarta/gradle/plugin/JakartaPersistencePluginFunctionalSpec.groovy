@@ -31,6 +31,15 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
                 Files.copy(sourcePath, targetPath)
             }
         }
+
+        // Forward JaCoCo agent configuration to any forked JPMS worker processes
+        def jacocoAgentJvmArg = System.getProperty('jacocoAgentJvmArg')
+        def jacocoDestFile = System.getProperty('jacocoDestFile')
+        if (jacocoAgentJvmArg && jacocoDestFile) {
+            def agentJar = (jacocoAgentJvmArg =~ /-javaagent:(.+?)=/)[0][1]
+            def agentArg = "-javaagent:${agentJar}=destfile=${jacocoDestFile},append=true,jmx=false"
+            new File(testProjectDir.toFile(), "gradle.properties") << "\nsystemProp.jacoco.worker.agent=${agentArg}\n"
+        }
     }
 
     def "should generate a valid persistence.xml from scratch using Extension DSL"() {

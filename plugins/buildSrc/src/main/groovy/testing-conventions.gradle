@@ -34,6 +34,10 @@ testing {
 
                         doFirst {
                             if (jacocoEnabled) {
+                                jacocoRunnerDestFile.parentFile.listFiles()?.findAll {
+                                    it.name.startsWith('functionalTestWorker-') && it.name.endsWith('.exec')
+                                }?.each { it.delete() }
+
                                 systemProperty 'jacocoAgentJvmArg', jacocoJvmArg.get()
                                 systemProperty 'jacocoDestFile', jacocoDestFilePath
                             }

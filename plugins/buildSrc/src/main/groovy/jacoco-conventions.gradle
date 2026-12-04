@@ -12,6 +12,8 @@ tasks.withType(JacocoReport).configureEach {
         html.required = true
     }
 
+    executionData.setFrom(fileTree(project.layout.buildDirectory.dir("jacoco")).include("*.exec"))
+
     // Exclude JPA Metamodel classes from the report calculations
     classDirectories.setFrom(files(classDirectories.files.collect {
         fileTree(dir: it, exclude: [
