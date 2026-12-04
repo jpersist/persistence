@@ -80,7 +80,7 @@ function windowTitle()
  Jakarta Persistence plugin.
  </p>
  <ul>
-     <li><a href='../../../../persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html' title='ProcessPersistenceDescriptor'>ProcessPersistenceDescriptor</a> &mdash;
+     <li>persist.jakarta.gradle.task.ProcessPersistenceDescriptor &mdash;
          Generates a new <TT>persistence.xml</TT> from the plugin extension DSL
          or merges an existing user-provided descriptor with extension-defined
          overrides and resolved <TT>jar-file</TT> entries. Disabled persistence
@@ -95,11 +95,19 @@ function windowTitle()
          <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html' title='WorkerExecutor'>WorkerExecutor</a> and delegates
          the actual validation to
          persist.jakarta.gradle.worker.SchemaValidationWorker.</li>
-     <li><a href='../../../../persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html' title='GenerateJPAGraalVMMetadata'>GenerateJPAGraalVMMetadata</a> &mdash;
-         Generates a GraalVM native image <TT>reflect-config.json</TT> file
-         containing all discovered JPA entity metadata classes to support
-         ahead-of-time (AOT) reflection registration.</li>
-     <li><a href='../../../../persist/jakarta/gradle/task/LintNamedQueries.html' title='LintNamedQueries'>LintNamedQueries</a> &mdash;
+     <li>persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata &mdash;
+         Generates GraalVM native image metadata configuration files
+         (<TT>reflect-config.json</TT> and <TT>resource-config.json</TT>)
+         containing all discovered JPA entity metadata classes and mapping
+         resources to support ahead-of-time (AOT) compilation and reflection.</li>
+     <li>persist.jakarta.gradle.task.LintEntityModel &mdash;
+         Inspects compiled JPA entity classes using persistence.tools.EntityModelLinter
+         to detect mapping, structural, and performance anti-patterns at build time.
+         Uses worker isolation (modular JPMS process isolation or classloader
+         isolation) via Gradle's <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html' title='WorkerExecutor'>WorkerExecutor</a> and
+         delegates the actual analysis to
+         persist.jakarta.gradle.worker.EntityModelLintWorker.</li>
+     <li>persist.jakarta.gradle.task.LintNamedQueries &mdash;
          Executes a static, compile-time AST verification loop over all
          <TT>@NamedQuery</TT> and <TT>@NamedStoredProcedureQuery</TT>
          definitions discovered in the compiled source set output directories.
@@ -107,6 +115,11 @@ function windowTitle()
          isolation) via Gradle's <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html' title='WorkerExecutor'>WorkerExecutor</a> and
          delegates the actual analysis to
          persist.jakarta.gradle.worker.LintNamedQueriesWorker.</li>
+     <li>persist.jakarta.gradle.task.GeneratePersistenceDDL &mdash;
+         Exports offline SQL DDL scripts (<TT>CREATE</TT>, <TT>DROP</TT>, or
+         <TT>BOTH</TT>) from compiled JPA entities without requiring a live
+         database connection. Uses worker isolation and delegates script
+         generation to persist.jakarta.gradle.worker.SchemaExportWorker.</li>
  </ul><DL><DT><B>since:</B></DT><DD>1.1.0</DD></DL><DL><DT><B>see:</B></DT><DD>persist.jakarta.gradle.task.delegate</DD></DL><DL><DT><B>see:</B></DT><DD>persist.jakarta.gradle.task.registry</DD></DL>
  
  </div>
@@ -133,8 +146,27 @@ function windowTitle()
                                     GenerateJPAGraalVMMetadata
                                 </a></strong>
                             </td>
-                            <td>Generates a GraalVM native image <CODE>reflect-config.json</CODE> file
- containing all discovered JPA entity metadata classes to support AOT reflection.</td>
+                            <td>Generates GraalVM native image metadata configuration files (<CODE>reflect-config.json</CODE>
+ and <CODE>resource-config.json</CODE>) containing all discovered JPA entity metadata classes
+ and XML mapping resources to support AOT compilation and reflection.</td>
+                        </tr>
+<tr class="altColor">
+                            <td class="colOne">
+                                <strong><a href="GeneratePersistenceDDL.html" title="class in persist/jakarta/gradle/task">
+                                    GeneratePersistenceDDL
+                                </a></strong>
+                            </td>
+                            <td>Cacheable Gradle task that exports offline SQL DDL scripts (<CODE>CREATE</CODE>, <CODE>DROP</CODE>,
+ or <CODE>BOTH</CODE>) from compiled JPA entities without requiring a live database connection.</td>
+                        </tr>
+<tr class="altColor">
+                            <td class="colOne">
+                                <strong><a href="LintEntityModel.html" title="class in persist/jakarta/gradle/task">
+                                    LintEntityModel
+                                </a></strong>
+                            </td>
+                            <td>Cacheable Gradle task that inspects compiled JPA entity classes via persistence.tools.EntityModelLinter
+ to detect mapping, structural, and performance anti-patterns at build time.</td>
                         </tr>
 <tr class="altColor">
                             <td class="colOne">

@@ -228,35 +228,28 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         
                         <tr class="altColor">
                             <td class="colFirst"><code></code></td>
-                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a></code></td>
-                            <td class="colLast"><code><strong><a href="#getSourceFiles()">getSourceFiles</a></strong>()</code><br>The input source files collection used to calculate incremental deltas
- immune to compiler erasures.</td>
-                        </tr>
-                        
-                        <tr class="rowColor">
-                            <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/ListProperty.html' title='ListProperty'>ListProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt;</code></td>
                             <td class="colLast"><code><strong><a href="#getTenantProfiles()">getTenantProfiles</a></strong>()</code><br>The serialized list of tenant database connection profiles to validate
  against. </td>
                         </tr>
                         
-                        <tr class="altColor">
+                        <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/Property.html' title='Property'>Property</a>&lt;<a href='../../../../persist/jakarta/gradle/extension/ValidationExtension.html' title='ValidationExtension'>ValidationExtension</a>&gt;</code></td>
                             <td class="colLast"><code><strong><a href="#getValidation()">getValidation</a></strong>()</code><br>Nested database connection configuration used during schema validation.</td>
                         </tr>
                         
-                        <tr class="rowColor">
+                        <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a></code></td>
                             <td class="colLast"><code><strong><a href="#getValidationReportFile()">getValidationReportFile</a></strong>()</code><br>The generated JSON schema validation audit metrics report.
  </td>
                         </tr>
                         
-                        <tr class="altColor">
+                        <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>void</code></td>
-                            <td class="colLast"><code><strong><a href="#validate(org.gradle.work.InputChanges)">validate</a></strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/InputChanges.html' title='InputChanges'>InputChanges</a> inputChanges)</code><br>Executes schema validation by submitting a
+                            <td class="colLast"><code><strong><a href="#validate()">validate</a></strong>()</code><br>Executes schema validation by submitting a
  <a href='../../../../persist/jakarta/gradle/worker/SchemaValidationWorker.html' title='SchemaValidationWorker'>SchemaValidationWorker</a> to an isolated classloader worker process.</td>
                         </tr>
                         
@@ -390,15 +383,6 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                             </li>
                         </ul>
                     
-                        <a name="getSourceFiles()"><!-- --></a>
-                        <ul class="blockListLast">
-                            <li class="blockList">
-                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/Incremental.html' title='Incremental'>Incremental</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/InputFiles.html' title='InputFiles'>InputFiles</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/PathSensitive.html' title='PathSensitive'>PathSensitive</a>(value: PathSensitivity.RELATIVE)<br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a> <strong>getSourceFiles</strong>()</h4>
-                                <p> The input source files collection used to calculate incremental deltas
- immune to compiler erasures. <DL><DT><B>Returns:</B></DT><DD>The configurable file collection of tracked source files.</DD></DL></p>
-                            </li>
-                        </ul>
-                    
                         <a name="getTenantProfiles()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
@@ -432,10 +416,10 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                             </li>
                         </ul>
                     
-                        <a name="validate(org.gradle.work.InputChanges)"><!-- --></a>
+                        <a name="validate()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/TaskAction.html' title='TaskAction'>TaskAction</a><br>void <strong>validate</strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/InputChanges.html' title='InputChanges'>InputChanges</a> inputChanges)</h4>
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/TaskAction.html' title='TaskAction'>TaskAction</a><br>void <strong>validate</strong>()</h4>
                                 <p> Executes schema validation by submitting a
  <a href='../../../../persist/jakarta/gradle/worker/SchemaValidationWorker.html' title='SchemaValidationWorker'>SchemaValidationWorker</a> to an isolated classloader worker process.
  <p>
@@ -450,7 +434,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
  and the full runtime classpath. For each tenant profile, every active
  persistence unit is validated via the SPI-loaded
  persistence.tools.SchemaValidator.
- </p> <DL><DT><B>Parameters:</B></DT><DD><code>inputChanges</code> -  The Gradle incremental input changes descriptor.</DD></DL></p>
+ </p></p>
                             </li>
                         </ul>
                     

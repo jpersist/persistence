@@ -105,8 +105,9 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkPa
 
     <p> Parameters required by the <a href='../../../../persist/jakarta/gradle/worker/LintNamedQueriesWorker.html' title='LintNamedQueriesWorker'>LintNamedQueriesWorker</a>.
  <p>
- Carries the compiled classes directory, JPA version, and linter behaviour
- options into the isolated worker process.
+ Carries the calling task name, compiled classes directory, JPA version,
+ linter behaviour options, and report output destination into the isolated
+ worker process.
  </p> <DL><DT><B>Since:</B></DT><DD>1.6.0</DD></DL></p>
 
           </li>
@@ -149,34 +150,20 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkPa
                         
                         <tr class="altColor">
                             <td class="colFirst"><code></code></td>
-                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/ListProperty.html' title='ListProperty'>ListProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt;</code></td>
-                            <td class="colLast"><code><strong><a href="#getAffectedClassFiles()">getAffectedClassFiles</a></strong>()</code><br>Absolute paths of compiled class files affected by source changes
- during an incremental build pass.</td>
-                        </tr>
-                        
-                        <tr class="rowColor">
-                            <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/DirectoryProperty.html' title='DirectoryProperty'>DirectoryProperty</a></code></td>
                             <td class="colLast"><code><strong><a href="#getCompiledClassesDir()">getCompiledClassesDir</a></strong>()</code><br>The directory containing compiled <CODE>.class</CODE> files to scan.</td>
                         </tr>
                         
-                        <tr class="altColor">
+                        <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/Property.html' title='Property'>Property</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Boolean.html' title='Boolean'>Boolean</a>&gt;</code></td>
                             <td class="colLast"><code><strong><a href="#getFailOnError()">getFailOnError</a></strong>()</code><br>Whether errors should fail the build (<CODE>true</CODE>) or be logged as warnings.</td>
                         </tr>
                         
-                        <tr class="rowColor">
-                            <td class="colFirst"><code></code></td>
-                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/Property.html' title='Property'>Property</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Boolean.html' title='Boolean'>Boolean</a>&gt;</code></td>
-                            <td class="colLast"><code><strong><a href="#getIgnoreWarnings()">getIgnoreWarnings</a></strong>()</code><br>Whether sub-critical style warnings should be suppressed.</td>
-                        </tr>
-                        
                         <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/Property.html' title='Property'>Property</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Boolean.html' title='Boolean'>Boolean</a>&gt;</code></td>
-                            <td class="colLast"><code><strong><a href="#getIncrementalPass()">getIncrementalPass</a></strong>()</code><br>Whether this execution is an incremental delta pass (<CODE>true</CODE>) or
- a full sweep (<CODE>false</CODE>).</td>
+                            <td class="colLast"><code><strong><a href="#getIgnoreWarnings()">getIgnoreWarnings</a></strong>()</code><br>Whether sub-critical style warnings should be suppressed.</td>
                         </tr>
                         
                         <tr class="rowColor">
@@ -187,15 +174,20 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkPa
                         
                         <tr class="altColor">
                             <td class="colFirst"><code></code></td>
-                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/ListProperty.html' title='ListProperty'>ListProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt;</code></td>
-                            <td class="colLast"><code><strong><a href="#getRemovedClassFiles()">getRemovedClassFiles</a></strong>()</code><br>Relative paths of compiled class files that were removed since the
- last build pass.</td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getLintReportFile()">getLintReportFile</a></strong>()</code><br>The destination file where the structured JSON diagnostic report is written.</td>
                         </tr>
                         
                         <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/MapProperty.html' title='MapProperty'>MapProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>, <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html' title='Object'>Object</a>&gt;</code></td>
                             <td class="colLast"><code><strong><a href="#getSettings()">getSettings</a></strong>()</code><br>Vendor-specific configuration settings forwarded to persistence.tools.spi.NamedObjectParserFactory.</td>
+                        </tr>
+                        
+                        <tr class="altColor">
+                            <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/Property.html' title='Property'>Property</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt;</code></td>
+                            <td class="colLast"><code><strong><a href="#getTaskName()">getTaskName</a></strong>()</code><br>The name of the calling Gradle task.</td>
                         </tr>
                         
                     </table>
@@ -230,20 +222,11 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkPa
                 </a>
                     <h3>Method Detail</h3>
                     
-                        <a name="getAffectedClassFiles()"><!-- --></a>
-                        <ul class="blockListLast">
-                            <li class="blockList">
-                                <h4>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/ListProperty.html' title='ListProperty'>ListProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt; <strong>getAffectedClassFiles</strong>()</h4>
-                                <p> Absolute paths of compiled class files affected by source changes
- during an incremental build pass.</p>
-                            </li>
-                        </ul>
-                    
                         <a name="getCompiledClassesDir()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
                                 <h4>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/DirectoryProperty.html' title='DirectoryProperty'>DirectoryProperty</a> <strong>getCompiledClassesDir</strong>()</h4>
-                                <p>The directory containing compiled <CODE>.class</CODE> files to scan.</p>
+                                <p> The directory containing compiled <CODE>.class</CODE> files to scan. <DL><DT><B>Returns:</B></DT><DD>The directory property tracking the compiled classes folder.</DD></DL></p>
                             </li>
                         </ul>
                     
@@ -251,7 +234,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkPa
                         <ul class="blockListLast">
                             <li class="blockList">
                                 <h4>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/Property.html' title='Property'>Property</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Boolean.html' title='Boolean'>Boolean</a>&gt; <strong>getFailOnError</strong>()</h4>
-                                <p>Whether errors should fail the build (<CODE>true</CODE>) or be logged as warnings.</p>
+                                <p> Whether errors should fail the build (<CODE>true</CODE>) or be logged as warnings. <DL><DT><B>Returns:</B></DT><DD>The property tracking the build failure strategy on errors.</DD></DL></p>
                             </li>
                         </ul>
                     
@@ -259,16 +242,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkPa
                         <ul class="blockListLast">
                             <li class="blockList">
                                 <h4>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/Property.html' title='Property'>Property</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Boolean.html' title='Boolean'>Boolean</a>&gt; <strong>getIgnoreWarnings</strong>()</h4>
-                                <p>Whether sub-critical style warnings should be suppressed.</p>
-                            </li>
-                        </ul>
-                    
-                        <a name="getIncrementalPass()"><!-- --></a>
-                        <ul class="blockListLast">
-                            <li class="blockList">
-                                <h4>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/Property.html' title='Property'>Property</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Boolean.html' title='Boolean'>Boolean</a>&gt; <strong>getIncrementalPass</strong>()</h4>
-                                <p> Whether this execution is an incremental delta pass (<CODE>true</CODE>) or
- a full sweep (<CODE>false</CODE>).</p>
+                                <p> Whether sub-critical style warnings should be suppressed. <DL><DT><B>Returns:</B></DT><DD>The property tracking the warning suppression strategy.</DD></DL></p>
                             </li>
                         </ul>
                     
@@ -276,16 +250,15 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkPa
                         <ul class="blockListLast">
                             <li class="blockList">
                                 <h4>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/Property.html' title='Property'>Property</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt; <strong>getJpaVersion</strong>()</h4>
-                                <p>The JPA specification version for annotation namespace resolution.</p>
+                                <p> The JPA specification version for annotation namespace resolution. <DL><DT><B>Returns:</B></DT><DD>The property tracking the JPA specification version.</DD></DL></p>
                             </li>
                         </ul>
                     
-                        <a name="getRemovedClassFiles()"><!-- --></a>
+                        <a name="getLintReportFile()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/ListProperty.html' title='ListProperty'>ListProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt; <strong>getRemovedClassFiles</strong>()</h4>
-                                <p> Relative paths of compiled class files that were removed since the
- last build pass.</p>
+                                <h4>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a> <strong>getLintReportFile</strong>()</h4>
+                                <p> The destination file where the structured JSON diagnostic report is written. <DL><DT><B>Returns:</B></DT><DD>The file property tracking the JSON report output location.</DD></DL></p>
                             </li>
                         </ul>
                     
@@ -293,7 +266,15 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkPa
                         <ul class="blockListLast">
                             <li class="blockList">
                                 <h4>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/MapProperty.html' title='MapProperty'>MapProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>, <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html' title='Object'>Object</a>&gt; <strong>getSettings</strong>()</h4>
-                                <p>Vendor-specific configuration settings forwarded to persistence.tools.spi.NamedObjectParserFactory.</p>
+                                <p> Vendor-specific configuration settings forwarded to persistence.tools.spi.NamedObjectParserFactory. <DL><DT><B>Returns:</B></DT><DD>The map property tracking custom linter provider settings.</DD></DL></p>
+                            </li>
+                        </ul>
+                    
+                        <a name="getTaskName()"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/Property.html' title='Property'>Property</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt; <strong>getTaskName</strong>()</h4>
+                                <p> The name of the calling Gradle task. <DL><DT><B>Returns:</B></DT><DD>The property tracking the task name.</DD></DL></p>
                             </li>
                         </ul>
                     

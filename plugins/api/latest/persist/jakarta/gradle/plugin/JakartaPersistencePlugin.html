@@ -166,9 +166,21 @@ implements <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Plugin.
                  process.</li>
              <li>Registers a <CODE>generateJPAGraalVMMetadata</CODE> (or
                  <CODE>generate&lt;SourceSet&gt;JPAGraalVMMetadata</CODE>)
-                 <a href='../../../../persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html' title='GenerateJPAGraalVMMetadata'>GenerateJPAGraalVMMetadata</a> task that produces a
-                 GraalVM <CODE>reflect-config.json</CODE> for all discovered JPA
-                 entity classes.</li>
+                 <a href='../../../../persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html' title='GenerateJPAGraalVMMetadata'>GenerateJPAGraalVMMetadata</a> task that produces GraalVM
+                 <CODE>reflect-config.json</CODE> and <CODE>resource-config.json</CODE> metadata
+                 for all discovered JPA entity classes and mapping files.</li>
+             <li>Registers a <CODE>lintEntityModel</CODE> (or
+                 <CODE>lint&lt;SourceSet&gt;EntityModel</CODE>)
+                 <a href='../../../../persist/jakarta/gradle/task/LintEntityModel.html' title='LintEntityModel'>LintEntityModel</a> task that audits compiled JPA entities
+                 for structural, mapping, and performance anti-patterns.</li>
+             <li>Registers a <CODE>lintNamedQueries</CODE> (or
+                 <CODE>lint&lt;SourceSet&gt;NamedQueries</CODE>)
+                 <a href='../../../../persist/jakarta/gradle/task/LintNamedQueries.html' title='LintNamedQueries'>LintNamedQueries</a> task that performs static AST verification
+                 of named query definitions.</li>
+             <li>Registers a <CODE>generatePersistenceDDL</CODE> (or
+                 <CODE>generate&lt;SourceSet&gt;PersistenceDDL</CODE>)
+                 <a href='../../../../persist/jakarta/gradle/task/GeneratePersistenceDDL.html' title='GeneratePersistenceDDL'>GeneratePersistenceDDL</a> task that exports offline SQL DDL
+                 scripts from compiled JPA entities.</li>
          </ul>
      </li>
  </ol>
@@ -297,7 +309,14 @@ implements <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Plugin.
                         
                         <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
-                            <td class="colLast"><code>static&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a></code></td>
+                            <td class="colLast"><code>static&nbsp;boolean</code></td>
+                            <td class="colLast"><code><strong><a href="#isLegacyJpaVersion(java.lang.String)">isLegacyJpaVersion</a></strong>(<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a> version)</code><br>Returns <CODE>true</CODE> if the given JPA version string designates a legacy
+ (pre-Jakarta) specification version, i.e.</td>
+                        </tr>
+                        
+                        <tr class="altColor">
+                            <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>static&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/artifacts/Configuration.html' title='Configuration'>Configuration</a></code></td>
                             <td class="colLast"><code><strong><a href="#resolvePersistenceToolsFiles(org.gradle.api.Project, java.lang.String)">resolvePersistenceToolsFiles</a></strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Project.html' title='Project'>Project</a> project, <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a> jpaVersion)</code><br>Resolves the required persistence tools implementation JARs for the given JPA
  specification version by reading the tools version from the embedded
  <CODE>persistence-plugin-info.properties</CODE> resource and constructing a
@@ -401,15 +420,25 @@ implements <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Plugin.
  Registers the <CODE>jpa</CODE> and <CODE>modelgenProcessor</CODE> configurations, the
  <CODE>persistence</CODE> extension container, and per-source-set task registrations
  for descriptor processing, GraalVM metadata generation, schema validation,
- and named query linting.
+ entity model linting, named query linting, and offline DDL script generation.
  </p> <DL><DT><B>Parameters:</B></DT><DD><code>project</code> -  The target Gradle project.</DD></DL></p>
+                            </li>
+                        </ul>
+                    
+                        <a name="isLegacyJpaVersion(java.lang.String)"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>static&nbsp;boolean <strong>isLegacyJpaVersion</strong>(<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a> version)</h4>
+                                <p> Returns <CODE>true</CODE> if the given JPA version string designates a legacy
+ (pre-Jakarta) specification version, i.e.&nbsp;one of <CODE>2.0</CODE>, <CODE>2.1</CODE>,
+ or <CODE>2.2</CODE>. <DL><DT><B>Parameters:</B></DT><DD><code>version</code> -  the JPA specification version to check.</DD></DL><DL><DT><B>Returns:</B></DT><DD><CODE>true</CODE> when the version is a legacy <CODE>javax.persistence</CODE> version.</DD></DL><DL><DT><B>Since:</B></DT><DD>1.5.3</DD></DL></p>
                             </li>
                         </ul>
                     
                         <a name="resolvePersistenceToolsFiles(org.gradle.api.Project, java.lang.String)"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>static&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a> <strong>resolvePersistenceToolsFiles</strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Project.html' title='Project'>Project</a> project, <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a> jpaVersion)</h4>
+                                <h4>static&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/artifacts/Configuration.html' title='Configuration'>Configuration</a> <strong>resolvePersistenceToolsFiles</strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Project.html' title='Project'>Project</a> project, <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a> jpaVersion)</h4>
                                 <p> Resolves the required persistence tools implementation JARs for the given JPA
  specification version by reading the tools version from the embedded
  <CODE>persistence-plugin-info.properties</CODE> resource and constructing a
@@ -419,10 +448,9 @@ implements <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Plugin.
  <CODE>hibernate-persistence-tools</CODE>, while 3.0 and later resolve
  <CODE>hibernate-orm-persistence-tools</CODE>, alongside the H2 database driver.
  The tools version itself is read from the <CODE>persistence-tools.version</CODE> property
- baked into the plugin JAR at build time; if the property file is absent or empty a safe
- fallback version (<CODE>4.1.0</CODE>) is used.
+ baked into the plugin JAR at build time.
  </p> <DL><DT><B>Parameters:</B></DT><DD><code>project</code> -     The Gradle project used to create the detached configuration.</DD><DD><code>jpaVersion</code> -  The active JPA specification version string
-                   (e.g.&nbsp;<CODE>"2.2"</CODE> or <CODE>"3.1"</CODE>).</DD></DL><DL><DT><B>Returns:</B></DT><DD>A <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a> containing the resolved persistence
+                   (e.g.&nbsp;<CODE>"2.2"</CODE> or <CODE>"3.1"</CODE>).</DD></DL><DL><DT><B>Returns:</B></DT><DD>A <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/artifacts/Configuration.html' title='Configuration'>Configuration</a> containing the resolved persistence
          tools provider JAR and its transitive dependencies.</DD></DL><DL><DT><B>Since:</B></DT><DD>1.8.0</DD></DL></p>
                             </li>
                         </ul>

@@ -101,12 +101,13 @@ if (location.href.indexOf('is-external=true') == -1) {
             <!-- todo: direct known subclasses -->
             <hr>
 
-<pre>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/DisableCachingByDefault.html' title='DisableCachingByDefault'>DisableCachingByDefault</a>(because: Writes out structural JSON configuration file mapping directly)
+<pre>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/CacheableTask.html' title='CacheableTask'>CacheableTask</a>
 abstract class GenerateJPAGraalVMMetadata
 extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTask.html' title='DefaultTask'>DefaultTask</a></pre>
 
-    <p> Generates a GraalVM native image <CODE>reflect-config.json</CODE> file
- containing all discovered JPA entity metadata classes to support AOT reflection. <DL><DT><B>Since:</B></DT><DD>1.5.0</DD></DL></p>
+    <p> Generates GraalVM native image metadata configuration files (<CODE>reflect-config.json</CODE>
+ and <CODE>resource-config.json</CODE>) containing all discovered JPA entity metadata classes
+ and XML mapping resources to support AOT compilation and reflection. <DL><DT><B>Since:</B></DT><DD>1.5.0</DD></DL></p>
 
           </li>
     </ul>
@@ -163,7 +164,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         
                         <tr class="altColor">
                             <td class="colFirst">
-                                <code><strong><a href="#GenerateJPAGraalVMMetadata()">GenerateJPAGraalVMMetadata</a></strong>()</code><br></td>
+                                <code><strong><a href="#GenerateJPAGraalVMMetadata()">GenerateJPAGraalVMMetadata</a></strong>()</code><br>Creates a new instance of <a href='../../../../persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html' title='GenerateJPAGraalVMMetadata'>GenerateJPAGraalVMMetadata</a> and configures default conventions.</td>
                         </tr>
                         
                     </table>
@@ -190,7 +191,8 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>void</code></td>
-                            <td class="colLast"><code><strong><a href="#generate(org.gradle.work.InputChanges)">generate</a></strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/InputChanges.html' title='InputChanges'>InputChanges</a> inputChanges)</code><br>Generates the <CODE>reflect-config.json</CODE> file from the discovered JPA entity classes.</td>
+                            <td class="colLast"><code><strong><a href="#generate()">generate</a></strong>()</code><br>Generates the <CODE>reflect-config.json</CODE> and <CODE>resource-config.json</CODE> files
+ from the discovered JPA entity classes and configured mapping files.</td>
                         </tr>
                         
                         <tr class="rowColor">
@@ -201,21 +203,26 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         
                         <tr class="altColor">
                             <td class="colFirst"><code></code></td>
-                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a></code></td>
-                            <td class="colLast"><code><strong><a href="#getOutputFile()">getOutputFile</a></strong>()</code><br>The location where the final <CODE>reflect-config.json</CODE> will be written.</td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/SetProperty.html' title='SetProperty'>SetProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt;</code></td>
+                            <td class="colLast"><code><strong><a href="#getMappingFiles()">getMappingFiles</a></strong>()</code><br>The set of XML mapping file paths (e.g. </td>
                         </tr>
                         
                         <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a></code></td>
-                            <td class="colLast"><code><strong><a href="#getReflectConfigFile()">getReflectConfigFile</a></strong>()</code><br>The location where the final <CODE>reflect-config.json</CODE> will be written.</td>
+                            <td class="colLast"><code><strong><a href="#getOutputFile()">getOutputFile</a></strong>()</code><br>The location where the final <CODE>reflect-config.json</CODE> will be written.</td>
                         </tr>
                         
                         <tr class="altColor">
                             <td class="colFirst"><code></code></td>
-                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a></code></td>
-                            <td class="colLast"><code><strong><a href="#getSourceFiles()">getSourceFiles</a></strong>()</code><br>The input source files collection tracking active Java source code files (<CODE>.java</CODE>).
- </td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getReflectConfigFile()">getReflectConfigFile</a></strong>()</code><br>The location where the final <CODE>reflect-config.json</CODE> will be written.</td>
+                        </tr>
+                        
+                        <tr class="rowColor">
+                            <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getResourceConfigFile()">getResourceConfigFile</a></strong>()</code><br>The location where the final <CODE>resource-config.json</CODE> will be written.</td>
                         </tr>
                         
                     </table>
@@ -269,7 +276,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         <ul class="blockListLast">
                             <li class="blockList">
                                 <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/inject/Inject.html' title='Inject'>Inject</a><br><strong>GenerateJPAGraalVMMetadata</strong>()</h4>
-                                <p></p>
+                                <p> Creates a new instance of <a href='../../../../persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html' title='GenerateJPAGraalVMMetadata'>GenerateJPAGraalVMMetadata</a> and configures default conventions.</p>
                             </li>
                         </ul>
                     
@@ -286,22 +293,19 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                 </a>
                     <h3>Method Detail</h3>
                     
-                        <a name="generate(org.gradle.work.InputChanges)"><!-- --></a>
+                        <a name="generate()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/TaskAction.html' title='TaskAction'>TaskAction</a><br>void <strong>generate</strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/InputChanges.html' title='InputChanges'>InputChanges</a> inputChanges)</h4>
-                                <p> Generates the <CODE>reflect-config.json</CODE> file from the discovered JPA entity classes.
- <p>
- When executed incrementally, only the source files that have changed since the
- previous run are processed: removed classes are evicted from the existing JSON
- baseline while added or modified classes are upserted. If the previous output
- file is missing or corrupt, execution falls back to a full pass automatically.
- </p>
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/TaskAction.html' title='TaskAction'>TaskAction</a><br>void <strong>generate</strong>()</h4>
+                                <p> Generates the <CODE>reflect-config.json</CODE> and <CODE>resource-config.json</CODE> files
+ from the discovered JPA entity classes and configured mapping files.
  <p>
  Each class name is emitted as a JSON object with <CODE>allDeclaredConstructors</CODE>,
  <CODE>allDeclaredFields</CODE>, and <CODE>allDeclaredMethods</CODE> set to <CODE>true</CODE>,
  following the GraalVM native-image reflection metadata specification.
- </p> <DL><DT><B>Parameters:</B></DT><DD><code>inputChanges</code> -  The Gradle incremental input changes descriptor.</DD></DL></p>
+ Persistence descriptors (<CODE>META-INF/persistence.xml</CODE>) and mapping resources
+ are emitted into <CODE>resource-config.json</CODE> as pattern-matched resources.
+ </p></p>
                             </li>
                         </ul>
                     
@@ -310,6 +314,14 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                             <li class="blockList">
                                 <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Input.html' title='Input'>Input</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/ListProperty.html' title='ListProperty'>ListProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt; <strong>getIncludedClasses</strong>()</h4>
                                 <p> The compiled, ASM-discovered fully qualified class names from the source set. <DL><DT><B>Returns:</B></DT><DD>The lazy list property tracking the entity class names.</DD></DL></p>
+                            </li>
+                        </ul>
+                    
+                        <a name="getMappingFiles()"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Optional.html' title='Optional'>Optional</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Input.html' title='Input'>Input</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/SetProperty.html' title='SetProperty'>SetProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt; <strong>getMappingFiles</strong>()</h4>
+                                <p> The set of XML mapping file paths (e.g. <CODE>META-INF/orm.xml</CODE>) to register in <CODE>resource-config.json</CODE>. <DL><DT><B>Returns:</B></DT><DD>The lazy set property tracking mapping file paths.</DD></DL><DL><DT><B>Since:</B></DT><DD>1.10.0</DD></DL></p>
                             </li>
                         </ul>
                     
@@ -333,13 +345,11 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                             </li>
                         </ul>
                     
-                        <a name="getSourceFiles()"><!-- --></a>
+                        <a name="getResourceConfigFile()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/Incremental.html' title='Incremental'>Incremental</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/InputFiles.html' title='InputFiles'>InputFiles</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/PathSensitive.html' title='PathSensitive'>PathSensitive</a>(value: PathSensitivity.RELATIVE)<br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a> <strong>getSourceFiles</strong>()</h4>
-                                <p> The input source files collection tracking active Java source code files (<CODE>.java</CODE>).
- Monitored incrementally to detect additions, modifications, and removals
- without relying on compiler output timestamps. <DL><DT><B>Returns:</B></DT><DD>The configurable file collection of tracked source files.</DD></DL></p>
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/OutputFile.html' title='OutputFile'>OutputFile</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a> <strong>getResourceConfigFile</strong>()</h4>
+                                <p> The location where the final <CODE>resource-config.json</CODE> will be written. <DL><DT><B>Returns:</B></DT><DD>The lazy file property tracking the resource configuration output file location.</DD></DL><DL><DT><B>Since:</B></DT><DD>1.10.0</DD></DL></p>
                             </li>
                         </ul>
                     

@@ -605,17 +605,44 @@ $(addBlockSwitches);
 <div id="header">
 <h1>Examples</h1>
 <div class="details">
-<span id="revnumber">version 1.9.2</span>
+<span id="revnumber">version 1.10.0</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
 <ul class="sectlevel1">
-<li><a href="#hibernate-example">1. Hibernate Example</a></li>
-<li><a href="#eclipselink-example">2. EclipseLink Example</a></li>
-<li><a href="#openjpa-example">3. OpenJPA Example</a></li>
-<li><a href="#jakarta-persistence-example">4. Jakarta Persistence Example</a></li>
-<li><a href="#entity-class">5. Entity Class</a></li>
-<li><a href="#persistence-descriptor-template">6. Persistence Descriptor Template</a></li>
+<li><a href="#showcase-matrix">1. Showcase Matrix</a></li>
+<li><a href="#spring-boot-hibernate-example">2. Spring Boot 3 + Hibernate Example</a>
+<ul class="sectlevel2">
+<li><a href="#_build_script_build_gradle_kts">2.1. Build Script (<code>build.gradle.kts</code>)</a></li>
+<li><a href="#_domain_entity_orderentity_java">2.2. Domain Entity (<code>OrderEntity.java</code>)</a></li>
+<li><a href="#_jpa_configuration_jpaconfig_java">2.3. JPA Configuration (<code>JpaConfig.java</code>)</a></li>
+<li><a href="#_verification_test_orderpersistencetest_java">2.4. Verification Test (<code>OrderPersistenceTest.java</code>)</a></li>
+</ul>
+</li>
+<li><a href="#quarkus-hibernate-native-example">3. Quarkus + Hibernate Native Example</a>
+<ul class="sectlevel2">
+<li><a href="#_build_script_build_gradle_kts_2">3.1. Build Script (<code>build.gradle.kts</code>)</a></li>
+<li><a href="#_domain_entity_productentity_java">3.2. Domain Entity (<code>ProductEntity.java</code>)</a></li>
+<li><a href="#_rest_endpoint_productresource_java">3.3. REST Endpoint (<code>ProductResource.java</code>)</a></li>
+<li><a href="#_application_configuration_application_properties">3.4. Application Configuration (<code>application.properties</code>)</a></li>
+<li><a href="#_verification_test_productpersistencetest_java">3.5. Verification Test (<code>ProductPersistenceTest.java</code>)</a></li>
+</ul>
+</li>
+<li><a href="#quarkus-eclipselink-native-example">4. Quarkus + EclipseLink Native Example</a>
+<ul class="sectlevel2">
+<li><a href="#_build_script_build_gradle_kts_3">4.1. Build Script (<code>build.gradle.kts</code>)</a></li>
+<li><a href="#_cdi_jpa_producer_jpaproducer_java">4.2. CDI JPA Producer (<code>JpaProducer.java</code>)</a></li>
+<li><a href="#_domain_entity_productentity_java_2">4.3. Domain Entity (<code>ProductEntity.java</code>)</a></li>
+<li><a href="#_verification_test_productpersistencetest_java_2">4.4. Verification Test (<code>ProductPersistenceTest.java</code>)</a></li>
+</ul>
+</li>
+<li><a href="#running-the-examples">5. Running the Examples</a>
+<ul class="sectlevel2">
+<li><a href="#_spring_boot_hibernate">5.1. Spring Boot + Hibernate</a></li>
+<li><a href="#_quarkus_hibernate_native">5.2. Quarkus + Hibernate Native</a></li>
+<li><a href="#_quarkus_eclipselink_native">5.3. Quarkus + EclipseLink Native</a></li>
+</ul>
+</li>
 </ul>
 </div>
 </div>
@@ -623,381 +650,310 @@ $(addBlockSwitches);
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Complete runnable examples are available in the <a href="https://github.com/jpersist/persistence/tree/main/examples"><code>examples/</code></a> directory of the repository.
-Each example demonstrates a minimal JPA project using one of the supported plugins.</p>
+<p>Complete runnable sample applications are available in the <a href="https://github.com/jpersist/persistence/tree/main/examples"><code>examples/</code></a> directory of the repository.
+These real-world projects demonstrate how the JPersist Gradle Suite integrates seamlessly with enterprise frameworks including <strong>Spring Boot 3</strong> and <strong>Quarkus 3</strong> (targeting both standard JVM and GraalVM Native Image runtimes) under <strong>Gradle Configuration Cache</strong> and <strong>Gradle Build Cache</strong>.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="hibernate-example">1. Hibernate Example</h2>
+<h2 id="showcase-matrix">1. Showcase Matrix</h2>
 <div class="sectionbody">
-<div class="paragraph">
-<p>This example applies the <code>io.github.jpersist.hibernate-persistence</code> aggregator plugin to generate <code>persistence.xml</code> descriptors and perform compile-time bytecode enhancement via Hibernate.</p>
-</div>
-<div class="listingblock primary">
-<div class="title">Groovy</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">java-library</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
-}
-
-dependencies {
-    jpa platform(<span class="string"><span class="delimiter">'</span><span class="content">org.hibernate.orm:hibernate-platform:6.6.56.Final</span><span class="delimiter">'</span></span>)
-
-    implementation <span class="string"><span class="delimiter">'</span><span class="content">org.hibernate.orm:hibernate-core</span><span class="delimiter">'</span></span>
-}
-
-repositories {
-    mavenCentral()
-}</code></pre>
-</div>
-</div>
-<div class="listingblock secondary">
-<div class="title">Kotlin</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    `java-library`
-    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.9.2&quot;
-}
-
-dependencies {
-    jpa(platform(&quot;org.hibernate.orm:hibernate-platform:6.6.56.Final&quot;))
-
-    implementation(&quot;org.hibernate.orm:hibernate-core&quot;)
-}
-
-repositories {
-    mavenCentral()
-}</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>See <a href="hibernate-plugin.html#hibernate-plugin">Hibernate Plugin</a> for the full list of extension properties and tasks.</p>
-</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 12.5%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Example Project</th>
+<th class="tableblock halign-left valign-top">Framework &amp; Runtime</th>
+<th class="tableblock halign-left valign-top">JPersist Plugin</th>
+<th class="tableblock halign-left valign-top">Key Capabilities Demonstrated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#spring-boot-hibernate-example">spring-boot-hibernate</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spring Boot 3.4 + Hibernate 6 (JVM)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.github.jpersist.hibernate-persistence</code></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Automated <code>persistence.xml</code> generation (<code>orders-pu</code>) via <code>persistence</code> DSL extension.</p>
+</li>
+<li>
+<p>In-place compile-time bytecode enhancement (<code>HibernateEnhanceAction</code>) for dirty tracking and lazy loading on <code>@Basic(fetch = FetchType.LAZY)</code> / <code>@Lob</code>.</p>
+</li>
+<li>
+<p>Compile-time SQM <code>@NamedQuery</code> linting (<code>lintNamedQueries</code>) and entity model anti-pattern linting (<code>lintEntityModel</code>).</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#quarkus-hibernate-native-example">quarkus-hibernate-native</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Quarkus 3.27 + <code>quarkus-hibernate-orm</code> (JVM &amp; Native Container)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.github.jpersist.jpa</code></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Pairing JPersist&#8217;s compile-time static analysis and descriptor generation with Quarkus&#8217;s native Hibernate extension.</p>
+</li>
+<li>
+<p>Build-time offline schema validation (<code>validatePersistenceSchema</code>) and multi-dialect offline SQL DDL generation (<code>generatePersistenceDDL</code>).</p>
+</li>
+<li>
+<p>Compile-time JPQL/HQL query verification (<code>lintNamedQueries</code>) and entity model linting (<code>lintEntityModel</code>).</p>
+</li>
+<li>
+<p>GraalVM native image reachability metadata generation (<code>generateJPAGraalVMMetadata</code>) producing <code>reflect-config.json</code> and <code>resource-config.json</code>.</p>
+</li>
+<li>
+<p>Native container integration testing via <code>@QuarkusIntegrationTest</code>.</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#quarkus-eclipselink-native-example">quarkus-eclipselink-native</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Quarkus 3.27 + EclipseLink 4.0 (JVM &amp; Native Container)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.github.jpersist.eclipse-persistence</code></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Running EclipseLink 4 in GraalVM Native Image (where Quarkus lacks an official extension).</p>
+</li>
+<li>
+<p>Zero-agent in-place compile-time static weaving (<code>EclipseWeaveAction</code>) instrumenting entities without runtime <code>-javaagent</code>.</p>
+</li>
+<li>
+<p>Automated <code>persistence.xml</code> generation (<code>inventory-pu</code>) and automated GraalVM reachability metadata (<code>reflect-config.json</code> and <code>resource-config.json</code>).</p>
+</li>
+<li>
+<p>Native container integration testing via <code>@QuarkusIntegrationTest</code>.</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 <div class="sect1">
-<h2 id="eclipselink-example">2. EclipseLink Example</h2>
+<h2 id="spring-boot-hibernate-example">2. Spring Boot 3 + Hibernate Example</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This example applies the <code>io.github.jpersist.eclipse-persistence</code> aggregator plugin to generate <code>persistence.xml</code> descriptors and perform compile-time static weaving via EclipseLink.</p>
-</div>
-<div class="listingblock primary">
-<div class="title">Groovy</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">java-library</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
-}
-
-dependencies {
-    jpa platform(<span class="string"><span class="delimiter">'</span><span class="content">org.eclipse.persistence:org.eclipse.persistence.parent:4.0.9</span><span class="delimiter">'</span></span>)
-
-    compileOnly <span class="string"><span class="delimiter">'</span><span class="content">jakarta.persistence:jakarta.persistence-api</span><span class="delimiter">'</span></span>
-
-    implementation <span class="string"><span class="delimiter">'</span><span class="content">org.eclipse.persistence:org.eclipse.persistence.core</span><span class="delimiter">'</span></span>
-}
-
-repositories {
-    mavenCentral()
-}</code></pre>
-</div>
-</div>
-<div class="listingblock secondary">
-<div class="title">Kotlin</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    `java-library`
-    id(&quot;io.github.jpersist.eclipse-persistence&quot;) version &quot;1.9.2&quot;
-}
-
-dependencies {
-    jpa(platform(&quot;org.eclipse.persistence:org.eclipse.persistence.parent:4.0.9&quot;))
-
-    compileOnly(&quot;jakarta.persistence:jakarta.persistence-api&quot;)
-
-    implementation(&quot;org.eclipse.persistence:org.eclipse.persistence.core&quot;)
-}
-
-repositories {
-    mavenCentral()
-}</code></pre>
-</div>
+<p>The <code>spring-boot-hibernate</code> example demonstrates combining Spring Boot 3.4 with the <code>io.github.jpersist.hibernate-persistence</code> aggregator plugin.</p>
 </div>
 <div class="paragraph">
-<p>See <a href="eclipse-plugin.html#eclipselink-plugin">EclipseLink Plugin</a> for the full list of extension properties and tasks.</p>
+<p>Key highlights:
+* <strong>Automated Descriptor Generation:</strong> The <code>persistence</code> extension configures an <code>orders-pu</code> persistence unit with resource-local transactions and Hibernate-specific properties (<code>hibernate.hbm2ddl.auto</code>, <code>hibernate.format_sql</code>, <code>hibernate.jdbc.batch_size</code>).
+* <strong>In-Place Bytecode Enhancement:</strong> When <code>compileJava</code> executes, <code>HibernateEnhanceAction</code> automatically instruments entity classes in place. Basic attributes marked with <code>@Basic(fetch = FetchType.LAZY)</code> (such as large <code>@Lob</code> payloads) are properly deferred at runtime, and entities implement <code>PersistentAttributeInterceptable</code> and <code>SelfDirtinessTracker</code>.
+* <strong>Compile-Time Linter:</strong> <code>lintNamedQueries</code> validates all <code>@NamedQuery</code> definitions against the SQM parser, while <code>lintEntityModel</code> analyzes entity classes for anti-patterns during Gradle build execution.</p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="openjpa-example">3. OpenJPA Example</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>This example applies the <code>io.github.jpersist.openjpa-persistence</code> aggregator plugin to generate <code>persistence.xml</code> descriptors and perform compile-time PCEnhancer bytecode enhancement via OpenJPA.</p>
-</div>
-<div class="listingblock primary">
-<div class="title">Groovy</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">java-library</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">com.netflix.nebula.dependency-recommender</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">14.2.1</span><span class="delimiter">'</span></span>
-}
-
-dependencies {
-    jpa <span class="string"><span class="delimiter">'</span><span class="content">org.apache.openjpa:openjpa</span><span class="delimiter">'</span></span>
-
-    compileOnly <span class="string"><span class="delimiter">'</span><span class="content">jakarta.persistence:jakarta.persistence-api</span><span class="delimiter">'</span></span>
-}
-
-dependencyRecommendations {
-    map <span class="key">recommendations</span>: [
-        <span class="string"><span class="delimiter">'</span><span class="content">jakarta.persistence:jakarta.persistence-api</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">3.1.0</span><span class="delimiter">'</span></span>,
-        <span class="string"><span class="delimiter">'</span><span class="content">org.apache.openjpa:openjpa</span><span class="delimiter">'</span></span>                  : <span class="string"><span class="delimiter">'</span><span class="content">4.0.0</span><span class="delimiter">'</span></span>
-    ]
-}
-
-openjpa {
-    main {
-        metamodel {
-            logLevel = <span class="string"><span class="delimiter">'</span><span class="content">TRACE</span><span class="delimiter">'</span></span>
-        }
-        enhancement {
-            addDefaultConstructor = <span class="predefined-constant">true</span>
-            enforcePropertyRestrictions = <span class="predefined-constant">false</span>
-        }
-    }
-}
-
-repositories {
-    mavenCentral()
-}</code></pre>
-</div>
-</div>
-<div class="listingblock secondary">
-<div class="title">Kotlin</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    `java-library`
-    id(&quot;io.github.jpersist.openjpa-persistence&quot;) version &quot;1.9.2&quot;
-    id(&quot;com.netflix.nebula.dependency-recommender&quot;) version &quot;14.2.1&quot;
-}
-
-dependencies {
-    jpa(&quot;org.apache.openjpa:openjpa&quot;)
-
-    compileOnly(&quot;jakarta.persistence:jakarta.persistence-api&quot;)
-}
-
-dependencyRecommendations {
-    map(mapOf(&quot;recommendations&quot; to mapOf(
-        &quot;jakarta.persistence:jakarta.persistence-api&quot; to &quot;3.1.0&quot;,
-        &quot;org.apache.openjpa:openjpa&quot;                  to &quot;4.0.0&quot;
-    )))
-}
-
-openjpa {
-    main {
-        metamodel {
-            logLevel.set(MetaModelExtension.LogLevel.TRACE)
-        }
-        enhancement {
-            addDefaultConstructor.set(true)
-            enforcePropertyRestrictions.set(false)
-        }
-    }
-}
-
-repositories {
-    mavenCentral()
-}</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>See <a href="openjpa-plugin.html#openjpa-plugin">OpenJPA Plugin</a> for the full list of extension properties and tasks.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="jakarta-persistence-example">4. Jakarta Persistence Example</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>This example demonstrates standalone descriptor generation using the core <code>io.github.jpersist.jpa</code> plugin without a specific JPA provider aggregator.
-It explicitly configures a persistence unit with a provider class and custom properties via the <code>persistence</code> DSL extension.</p>
-</div>
-<div class="listingblock primary">
-<div class="title">Groovy</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">java-library</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
-}
-
-dependencies {
-    compileOnly <span class="string"><span class="delimiter">'</span><span class="content">jakarta.persistence:jakarta.persistence-api:3.1.0</span><span class="delimiter">'</span></span>
-}
-
-persistence {
-    main {
-        persistenceUnits {
-            <span class="string"><span class="delimiter">'</span><span class="content">example-persistence-unit</span><span class="delimiter">'</span></span> {
-                provider = <span class="string"><span class="delimiter">'</span><span class="content">org.hibernate.jpa.HibernatePersistenceProvider</span><span class="delimiter">'</span></span>
-
-                properties {
-                    property <span class="string"><span class="delimiter">'</span><span class="content">hibernate.show_sql</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">true</span><span class="delimiter">'</span></span>
-                }
-            }
-        }
-    }
-}
-
-repositories {
-    mavenCentral()
-}</code></pre>
-</div>
-</div>
-<div class="listingblock secondary">
-<div class="title">Kotlin</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    `java-library`
-    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.9.2&quot;
-}
-
-dependencies {
-    compileOnly(&quot;jakarta.persistence:jakarta.persistence-api:3.1.0&quot;)
-}
-
-persistence {
-    named(&quot;main&quot;) {
-        persistenceUnits {
-            create(&quot;example-persistence-unit&quot;) {
-                provider.set(&quot;org.hibernate.jpa.HibernatePersistenceProvider&quot;)
-
-                properties {
-                    property(&quot;hibernate.show_sql&quot;, &quot;true&quot;)
-                }
-            }
-        }
-    }
-}
-
-repositories {
-    mavenCentral()
-}</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>See <a href="jakarta-plugin.html#jakarta-persistence-plugin">Jakarta Persistence Plugin</a> for the full documentation on the <code>persistence</code> DSL extension.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="entity-class">5. Entity Class</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Each example uses a simple <code>Person</code> entity annotated with standard Jakarta Persistence annotations:</p>
-</div>
+<div class="sect2">
+<h3 id="_build_script_build_gradle_kts">2.1. Build Script (<code>build.gradle.kts</code>)</h3>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">com.example.entity</span>;
+<pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
+    java
+    id(&quot;org.springframework.boot&quot;) version &quot;3.4.0&quot;
+    id(&quot;io.spring.dependency-management&quot;) version &quot;1.1.6&quot;
+    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.10.0&quot;
+}
 
-<span class="keyword">import</span> <span class="include">java.io.Serial</span>;
-<span class="keyword">import</span> <span class="include">java.io.Serializable</span>;
-<span class="keyword">import</span> <span class="include">java.time.LocalDate</span>;
-<span class="keyword">import</span> <span class="include">java.util.Objects</span>;
+group = &quot;com.example&quot;
+version = &quot;0.1.0&quot;
 
-<span class="keyword">import</span> <span class="include">jakarta.persistence.Column</span>;
-<span class="keyword">import</span> <span class="include">jakarta.persistence.Entity</span>;
-<span class="keyword">import</span> <span class="include">jakarta.persistence.Enumerated</span>;
-<span class="keyword">import</span> <span class="include">jakarta.persistence.Id</span>;
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Align JPersist's JPA configuration with Spring Boot's managed Hibernate version
+    jpa(platform(&quot;org.springframework.boot:spring-boot-dependencies:3.4.0&quot;))
+
+    implementation(&quot;org.springframework.boot:spring-boot-starter-data-jpa&quot;)
+    runtimeOnly(&quot;com.h2database:h2&quot;)
+
+    testImplementation(&quot;org.springframework.boot:spring-boot-starter-test&quot;)
+    testRuntimeOnly(&quot;org.junit.platform:junit-platform-launcher&quot;)
+}
+
+// Showcase JPersist 1.9.1: Offline Query Linting with custom dialect/compliance settings
+persistence {
+    main {
+        // Optional: Explicitly customize the generated META-INF/persistence.xml
+        persistenceUnits {
+            create(&quot;orders-pu&quot;) {
+                transactionType.set(&quot;RESOURCE_LOCAL&quot;)
+                properties.putAll(
+                    mapOf(
+                        &quot;hibernate.hbm2ddl.auto&quot; to &quot;create-drop&quot;,
+                        &quot;hibernate.format_sql&quot; to &quot;true&quot;,
+                        &quot;hibernate.jdbc.batch_size&quot; to &quot;25&quot;
+                    )
+                )
+            }
+        }
+
+        linter {
+            settings.put(&quot;hibernate.jpa.compliance.query&quot;, &quot;true&quot;)
+        }
+    }
+}
+
+tasks.named&lt;Test&gt;(&quot;test&quot;) {
+    useJUnitPlatform()
+    classpath = files(layout.buildDirectory.dir(&quot;enhanced/classes/java/main&quot;)) + classpath
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_domain_entity_orderentity_java">2.2. Domain Entity (<code>OrderEntity.java</code>)</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">com.example.springboot.domain</span>;
+
+<span class="keyword">import</span> <span class="include">jakarta.persistence</span>.*;
 
 <span class="annotation">@Entity</span>
-<span class="directive">public</span> <span class="type">class</span> <span class="class">Person</span> <span class="directive">implements</span> <span class="predefined-type">Serializable</span> {
-
-    <span class="annotation">@Serial</span>
-    <span class="directive">private</span> <span class="directive">static</span> <span class="directive">final</span> <span class="type">long</span> serialVersionUID = <span class="integer">1L</span>;
+<span class="annotation">@Table</span>(name = <span class="string"><span class="delimiter">&quot;</span><span class="content">orders</span><span class="delimiter">&quot;</span></span>)
+<span class="annotation">@NamedQuery</span>(
+    name = <span class="string"><span class="delimiter">&quot;</span><span class="content">Order.findByCustomerEmail</span><span class="delimiter">&quot;</span></span>,
+    query = <span class="string"><span class="delimiter">&quot;</span><span class="content">SELECT o FROM OrderEntity o WHERE o.customerEmail = :email</span><span class="delimiter">&quot;</span></span>
+)
+<span class="directive">public</span> <span class="type">class</span> <span class="class">OrderEntity</span> {
 
     <span class="annotation">@Id</span>
+    <span class="annotation">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
     <span class="directive">private</span> <span class="predefined-type">Long</span> id;
 
-    <span class="annotation">@Column</span>(name = <span class="string"><span class="delimiter">&quot;</span><span class="content">first_name</span><span class="delimiter">&quot;</span></span>)
-    <span class="directive">private</span> <span class="predefined-type">String</span> firstName;
+    <span class="annotation">@Column</span>(nullable = <span class="predefined-constant">false</span>)
+    <span class="directive">private</span> <span class="predefined-type">String</span> customerEmail;
 
-    <span class="annotation">@Column</span>(name = <span class="string"><span class="delimiter">&quot;</span><span class="content">last_name</span><span class="delimiter">&quot;</span></span>)
-    <span class="directive">private</span> <span class="predefined-type">String</span> lastName;
+    <span class="comment">// Without build-time bytecode enhancement, Hibernate ignores FetchType.LAZY on basic fields</span>
+    <span class="annotation">@Lob</span>
+    <span class="annotation">@Basic</span>(fetch = FetchType.LAZY)
+    <span class="directive">private</span> <span class="predefined-type">String</span> auditPayload;
 
-    <span class="annotation">@Column</span>(name = <span class="string"><span class="delimiter">&quot;</span><span class="content">birth_date</span><span class="delimiter">&quot;</span></span>)
-    <span class="directive">private</span> LocalDate birthDate;
+    <span class="directive">protected</span> OrderEntity() {
+    }
 
-    <span class="annotation">@Enumerated</span>
-    <span class="directive">private</span> Gender gender;
-
-    <span class="directive">public</span> Person() {
-        <span class="comment">// Default no-arg constructor</span>
+    <span class="directive">public</span> OrderEntity(<span class="predefined-type">String</span> customerEmail, <span class="predefined-type">String</span> auditPayload) {
+        <span class="local-variable">this</span>.customerEmail = customerEmail;
+        <span class="local-variable">this</span>.auditPayload = auditPayload;
     }
 
     <span class="directive">public</span> <span class="predefined-type">Long</span> getId() {
         <span class="keyword">return</span> id;
     }
 
-    <span class="directive">public</span> <span class="type">void</span> setId(<span class="predefined-type">Long</span> id) {
-        <span class="local-variable">this</span>.id = id;
+    <span class="directive">public</span> <span class="predefined-type">String</span> getCustomerEmail() {
+        <span class="keyword">return</span> customerEmail;
     }
 
-    <span class="directive">public</span> <span class="predefined-type">String</span> getFirstName() {
-        <span class="keyword">return</span> firstName;
+    <span class="directive">public</span> <span class="type">void</span> setCustomerEmail(<span class="predefined-type">String</span> customerEmail) {
+        <span class="local-variable">this</span>.customerEmail = customerEmail;
     }
 
-    <span class="directive">public</span> <span class="type">void</span> setFirstName(<span class="predefined-type">String</span> firstName) {
-        <span class="local-variable">this</span>.firstName = firstName;
+    <span class="directive">public</span> <span class="predefined-type">String</span> getAuditPayload() {
+        <span class="keyword">return</span> auditPayload;
     }
 
-    <span class="directive">public</span> <span class="predefined-type">String</span> getLastName() {
-        <span class="keyword">return</span> lastName;
+    <span class="directive">public</span> <span class="type">void</span> setAuditPayload(<span class="predefined-type">String</span> auditPayload) {
+        <span class="local-variable">this</span>.auditPayload = auditPayload;
     }
 
-    <span class="directive">public</span> <span class="type">void</span> setLastName(<span class="predefined-type">String</span> lastName) {
-        <span class="local-variable">this</span>.lastName = lastName;
-    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_jpa_configuration_jpaconfig_java">2.3. JPA Configuration (<code>JpaConfig.java</code>)</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">com.example.springboot.config</span>;
 
-    <span class="directive">public</span> LocalDate getBirthDate() {
-        <span class="keyword">return</span> birthDate;
-    }
+<span class="keyword">import</span> <span class="include">javax.sql.DataSource</span>;
+<span class="keyword">import</span> <span class="include">org.springframework.context.annotation.Bean</span>;
+<span class="keyword">import</span> <span class="include">org.springframework.context.annotation.Configuration</span>;
+<span class="keyword">import</span> <span class="include">org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean</span>;
+<span class="keyword">import</span> <span class="include">org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter</span>;
 
-    <span class="directive">public</span> <span class="type">void</span> setBirthDate(LocalDate birthDate) {
-        <span class="local-variable">this</span>.birthDate = birthDate;
-    }
+<span class="annotation">@Configuration</span>
+<span class="directive">public</span> <span class="type">class</span> <span class="class">JpaConfig</span> {
 
-    <span class="directive">public</span> Gender getGender() {
-        <span class="keyword">return</span> gender;
+    <span class="annotation">@Bean</span>
+    <span class="directive">public</span> LocalContainerEntityManagerFactoryBean entityManagerFactory(<span class="predefined-type">DataSource</span> dataSource) {
+        <span class="type">var</span> factory = <span class="keyword">new</span> LocalContainerEntityManagerFactoryBean();
+        factory.setDataSource(dataSource);
+        factory.setPersistenceUnitName(<span class="string"><span class="delimiter">&quot;</span><span class="content">orders-pu</span><span class="delimiter">&quot;</span></span>);
+        factory.setJpaVendorAdapter(<span class="keyword">new</span> HibernateJpaVendorAdapter());
+        <span class="keyword">return</span> factory;
     }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_verification_test_orderpersistencetest_java">2.4. Verification Test (<code>OrderPersistenceTest.java</code>)</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">com.example.springboot</span>;
 
-    <span class="directive">public</span> <span class="type">void</span> setGender(Gender gender) {
-        <span class="local-variable">this</span>.gender = gender;
-    }
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.assertj.core.api.Assertions.assertThat</span>;
 
-    <span class="annotation">@Override</span>
-    <span class="directive">public</span> <span class="type">int</span> hashCode() {
-        <span class="keyword">return</span> Objects.hash(birthDate, firstName, gender, id, lastName);
-    }
+<span class="keyword">import</span> <span class="include">com.example.springboot.domain.OrderEntity</span>;
+<span class="keyword">import</span> <span class="include">jakarta.persistence.EntityManager</span>;
+<span class="keyword">import</span> <span class="include">jakarta.persistence.PersistenceContext</span>;
+<span class="keyword">import</span> <span class="include">jakarta.persistence.PersistenceUtil</span>;
+<span class="keyword">import</span> <span class="include">jakarta.persistence.Persistence</span>;
+<span class="keyword">import</span> <span class="include">org.hibernate.engine.spi.PersistentAttributeInterceptable</span>;
+<span class="keyword">import</span> <span class="include">org.junit.jupiter.api.Test</span>;
+<span class="keyword">import</span> <span class="include">org.springframework.boot.test.context.SpringBootTest</span>;
+<span class="keyword">import</span> <span class="include">org.springframework.transaction.annotation.Transactional</span>;
 
-    <span class="annotation">@Override</span>
-    <span class="directive">public</span> <span class="type">boolean</span> equals(<span class="predefined-type">Object</span> obj) {
-        <span class="keyword">if</span> (<span class="local-variable">this</span> == obj)
-            <span class="keyword">return</span> <span class="predefined-constant">true</span>;
-        <span class="keyword">if</span> (obj == <span class="predefined-constant">null</span>)
-            <span class="keyword">return</span> <span class="predefined-constant">false</span>;
-        <span class="keyword">if</span> (getClass() != obj.getClass())
-            <span class="keyword">return</span> <span class="predefined-constant">false</span>;
-        Person other = (Person) obj;
-        <span class="keyword">return</span> Objects.equals(birthDate, other.birthDate) &amp;&amp; Objects.equals(firstName, other.firstName)
-                &amp;&amp; gender == other.gender &amp;&amp; Objects.equals(id, other.id) &amp;&amp; Objects.equals(lastName, other.lastName);
-    }
+<span class="annotation">@SpringBootTest</span>
+<span class="annotation">@Transactional</span>
+<span class="type">class</span> <span class="class">OrderPersistenceTest</span> {
 
-    <span class="directive">public</span> <span class="type">enum</span> Gender {
-        FEMALE, MALE
+    <span class="annotation">@PersistenceContext</span>
+    <span class="directive">private</span> EntityManager entityManager;
+
+    <span class="annotation">@Test</span>
+    <span class="type">void</span> verifiesBytecodeEnhancementAndLazyAttributeLoading() {
+        <span class="comment">// 1. Persist an entity with a heavy @Lob payload</span>
+        <span class="type">var</span> order = <span class="keyword">new</span> OrderEntity(<span class="string"><span class="delimiter">&quot;</span><span class="content">alice@example.com</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">{</span><span class="char">\&quot;</span><span class="content">event</span><span class="char">\&quot;</span><span class="content">:</span><span class="char">\&quot;</span><span class="content">CREATED</span><span class="char">\&quot;</span><span class="content">,</span><span class="char">\&quot;</span><span class="content">items</span><span class="char">\&quot;</span><span class="content">:42}</span><span class="delimiter">&quot;</span></span>);
+        entityManager.persist(order);
+        entityManager.flush();
+        entityManager.clear();
+
+        <span class="comment">// 2. Fetch via the compile-time linted @NamedQuery</span>
+        <span class="type">var</span> loaded = entityManager.createNamedQuery(<span class="string"><span class="delimiter">&quot;</span><span class="content">Order.findByCustomerEmail</span><span class="delimiter">&quot;</span></span>, OrderEntity.class)
+                .setParameter(<span class="string"><span class="delimiter">&quot;</span><span class="content">email</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">alice@example.com</span><span class="delimiter">&quot;</span></span>)
+                .getSingleResult();
+
+        <span class="comment">// 3. Prove JPersist bytecode enhancement instrumented the class</span>
+        assertThat(loaded).isInstanceOf(PersistentAttributeInterceptable.class);
+
+        <span class="comment">// 4. Prove @Basic(fetch = FetchType.LAZY) actually deferred loading the LOB column</span>
+        PersistenceUtil persistenceUtil = Persistence.getPersistenceUtil();
+        assertThat(persistenceUtil.isLoaded(loaded, <span class="string"><span class="delimiter">&quot;</span><span class="content">customerEmail</span><span class="delimiter">&quot;</span></span>)).isTrue();
+        assertThat(persistenceUtil.isLoaded(loaded, <span class="string"><span class="delimiter">&quot;</span><span class="content">auditPayload</span><span class="delimiter">&quot;</span></span>)).isFalse();
+
+        <span class="comment">// 5. Trigger on-demand lazy loading</span>
+        assertThat(loaded.getAuditPayload()).contains(<span class="string"><span class="delimiter">&quot;</span><span class="content">CREATED</span><span class="delimiter">&quot;</span></span>);
+        assertThat(persistenceUtil.isLoaded(loaded, <span class="string"><span class="delimiter">&quot;</span><span class="content">auditPayload</span><span class="delimiter">&quot;</span></span>)).isTrue();
     }
 
 }</code></pre>
@@ -1005,47 +961,679 @@ repositories {
 </div>
 </div>
 </div>
+</div>
 <div class="sect1">
-<h2 id="persistence-descriptor-template">6. Persistence Descriptor Template</h2>
+<h2 id="quarkus-hibernate-native-example">3. Quarkus + Hibernate Native Example</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Each example includes a <code>persistence.xml</code> template in <code>src/main/resources/META-INF/</code>.
-The plugin merges auto-detected entity classes with the entries defined in this template.</p>
+<p>The <code>quarkus-hibernate-native</code> example demonstrates applying the core <code>io.github.jpersist.jpa</code> plugin to a Quarkus application using Quarkus&#8217;s built-in <code>quarkus-hibernate-orm</code> extension.</p>
 </div>
+<div class="paragraph">
+<p>Key highlights:
+* <strong>Offline Schema Validation &amp; DDL Generation:</strong> JPersist&#8217;s <code>validatePersistenceSchema</code> task validates entity mappings against the target database schema, while <code>generatePersistenceDDL</code> generates offline DDL SQL scripts across target dialects.
+* <strong>Compile-Time Query &amp; Model Linting:</strong> <code>lintNamedQueries</code> validates JPQL/HQL queries at compile time and <code>lintEntityModel</code> verifies entity definitions against rules <code>JPA001</code>–<code>JPA007</code>.
+* <strong>GraalVM Native Reachability Metadata:</strong> <code>generateJPAGraalVMMetadata</code> automatically creates <code>reflect-config.json</code> and <code>resource-config.json</code> registering discovered entity classes, descriptor files, and XML mapping files for native image compilation.
+* <strong>Native Container Integration Testing:</strong> Verified with <code>@QuarkusIntegrationTest</code> in a containerized native executable environment.</p>
+</div>
+<div class="sect2">
+<h3 id="_build_script_build_gradle_kts_2">3.1. Build Script (<code>build.gradle.kts</code>)</h3>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="xml"><span class="preprocessor">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;</span>
-<span class="tag">&lt;persistence</span> <span class="attribute-name">version</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">3.0</span><span class="delimiter">&quot;</span></span>
-             <span class="attribute-name">xmlns</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">https://jakarta.ee/xml/ns/persistence</span><span class="delimiter">&quot;</span></span>
-             <span class="attribute-name">xmlns:xsi</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">http://www.w3.org/2001/XMLSchema-instance</span><span class="delimiter">&quot;</span></span>
-             <span class="attribute-name">xsi:schemaLocation</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">https://jakarta.ee/xml/ns/persistence</span>
-                                 <span class="content">https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span>
-        <span class="tag">&lt;persistence-unit</span> <span class="attribute-name">name</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">example-persistence-unit</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">transaction-type</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">RESOURCE_LOCAL</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span>
-                <span class="tag">&lt;provider&gt;</span>org.hibernate.jpa.HibernatePersistenceProvider<span class="tag">&lt;/provider&gt;</span>
-                <span class="tag">&lt;class&gt;</span>com.example.entity.Person<span class="tag">&lt;/class&gt;</span>
-        <span class="tag">&lt;/persistence-unit&gt;</span>
-<span class="tag">&lt;/persistence&gt;</span></code></pre>
+<pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
+    java
+    id(&quot;io.quarkus&quot;) version &quot;3.27.0&quot;
+    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.10.0&quot;
+}
+
+group = &quot;com.example&quot;
+version = &quot;0.1.0&quot;
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+val quarkusPlatformGroupId = project.property(&quot;quarkusPlatformGroupId&quot;).toString()
+val quarkusPlatformArtifactId = project.property(&quot;quarkusPlatformArtifactId&quot;).toString()
+val quarkusPlatformVersion = project.property(&quot;quarkusPlatformVersion&quot;).toString()
+
+dependencies {
+    implementation(enforcedPlatform(&quot;${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}&quot;))
+    jpa(enforcedPlatform(&quot;${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}&quot;))
+
+    implementation(&quot;io.quarkus:quarkus-arc&quot;)
+    implementation(&quot;io.quarkus:quarkus-rest-jackson&quot;)
+    implementation(&quot;io.quarkus:quarkus-agroal&quot;)
+    implementation(&quot;io.quarkus:quarkus-jdbc-h2&quot;)
+    implementation(&quot;io.quarkus:quarkus-container-image-docker&quot;)
+    implementation(&quot;io.quarkus:quarkus-hibernate-orm&quot;)
+
+    jpa(&quot;org.hibernate.orm:hibernate-core&quot;)
+
+    testImplementation(&quot;io.quarkus:quarkus-junit5&quot;)
+    testImplementation(&quot;io.rest-assured:rest-assured&quot;)
+    testImplementation(&quot;org.assertj:assertj-core:3.27.7&quot;)
+    testRuntimeOnly(&quot;org.junit.platform:junit-platform-launcher&quot;)
+}
+
+persistence {
+    main {
+        // Showcase offline schema validation &amp; query linting (Hibernate-specific SPIs!)
+        validation {
+            settings.put(&quot;hibernate.default_schema&quot;, &quot;inventory&quot;)
+        }
+
+        linter {
+            settings.put(&quot;hibernate.jpa.compliance.query&quot;, &quot;true&quot;)
+        }
+    }
+}
+
+tasks.named&lt;Test&gt;(&quot;test&quot;) {
+    useJUnitPlatform()
+}
+
+tasks.matching { it.name == &quot;quarkusBuild&quot; || it.name == &quot;quarkusAppPartsBuild&quot; }.configureEach {
+    dependsOn(tasks.named(&quot;classes&quot;))
+}</code></pre>
 </div>
 </div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Tip</div>
-</td>
-<td class="content">
-Providing a <code>persistence.xml</code> template is optional across all plugins. When omitted, the plugin automatically generates a complete descriptor from scratch based on the DSL configuration and discovered entity classes.
-</td>
-</tr>
-</table>
+</div>
+<div class="sect2">
+<h3 id="_domain_entity_productentity_java">3.2. Domain Entity (<code>ProductEntity.java</code>)</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">com.example.quarkus.domain</span>;
+
+<span class="keyword">import</span> <span class="include">jakarta.persistence</span>.*;
+<span class="keyword">import</span> <span class="include">java.math.BigDecimal</span>;
+
+<span class="annotation">@Entity</span>
+<span class="annotation">@Table</span>(name = <span class="string"><span class="delimiter">&quot;</span><span class="content">products</span><span class="delimiter">&quot;</span></span>)
+<span class="annotation">@NamedQuery</span>(
+    name = <span class="string"><span class="delimiter">&quot;</span><span class="content">Product.findBySku</span><span class="delimiter">&quot;</span></span>,
+    query = <span class="string"><span class="delimiter">&quot;</span><span class="content">SELECT p FROM ProductEntity p WHERE p.sku = :sku</span><span class="delimiter">&quot;</span></span>
+)
+<span class="directive">public</span> <span class="type">class</span> <span class="class">ProductEntity</span> {
+
+    <span class="annotation">@Id</span>
+    <span class="annotation">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="directive">private</span> <span class="predefined-type">Long</span> id;
+
+    <span class="annotation">@Column</span>(nullable = <span class="predefined-constant">false</span>, unique = <span class="predefined-constant">true</span>)
+    <span class="directive">private</span> <span class="predefined-type">String</span> sku;
+
+    <span class="annotation">@Column</span>(nullable = <span class="predefined-constant">false</span>)
+    <span class="directive">private</span> <span class="predefined-type">String</span> name;
+
+    <span class="annotation">@Column</span>(nullable = <span class="predefined-constant">false</span>, precision = <span class="integer">10</span>, scale = <span class="integer">2</span>)
+    <span class="directive">private</span> <span class="predefined-type">BigDecimal</span> price;
+
+    <span class="comment">// Requires EclipseLink static weaving (eclipseWeaveClasses) for lazy basic attributes</span>
+    <span class="annotation">@Lob</span>
+    <span class="annotation">@Basic</span>(fetch = FetchType.LAZY)
+    <span class="directive">private</span> <span class="predefined-type">String</span> technicalSpecs;
+
+    <span class="directive">public</span> ProductEntity() {
+    }
+
+    <span class="directive">public</span> ProductEntity(<span class="predefined-type">String</span> sku, <span class="predefined-type">String</span> name, <span class="predefined-type">BigDecimal</span> price, <span class="predefined-type">String</span> technicalSpecs) {
+        <span class="local-variable">this</span>.sku = sku;
+        <span class="local-variable">this</span>.name = name;
+        <span class="local-variable">this</span>.price = price;
+        <span class="local-variable">this</span>.technicalSpecs = technicalSpecs;
+    }
+
+    <span class="directive">public</span> <span class="predefined-type">Long</span> getId() {
+        <span class="keyword">return</span> id;
+    }
+
+    <span class="directive">public</span> <span class="predefined-type">String</span> getSku() {
+        <span class="keyword">return</span> sku;
+    }
+
+    <span class="directive">public</span> <span class="type">void</span> setSku(<span class="predefined-type">String</span> sku) {
+        <span class="local-variable">this</span>.sku = sku;
+    }
+
+    <span class="directive">public</span> <span class="predefined-type">String</span> getName() {
+        <span class="keyword">return</span> name;
+    }
+
+    <span class="directive">public</span> <span class="type">void</span> setName(<span class="predefined-type">String</span> name) {
+        <span class="local-variable">this</span>.name = name;
+    }
+
+    <span class="directive">public</span> <span class="predefined-type">BigDecimal</span> getPrice() {
+        <span class="keyword">return</span> price;
+    }
+
+    <span class="directive">public</span> <span class="type">void</span> setPrice(<span class="predefined-type">BigDecimal</span> price) {
+        <span class="local-variable">this</span>.price = price;
+    }
+
+    <span class="directive">public</span> <span class="predefined-type">String</span> getTechnicalSpecs() {
+        <span class="keyword">return</span> technicalSpecs;
+    }
+
+    <span class="directive">public</span> <span class="type">void</span> setTechnicalSpecs(<span class="predefined-type">String</span> technicalSpecs) {
+        <span class="local-variable">this</span>.technicalSpecs = technicalSpecs;
+    }
+
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_rest_endpoint_productresource_java">3.3. REST Endpoint (<code>ProductResource.java</code>)</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">com.example.quarkus.web</span>;
+
+<span class="keyword">import</span> <span class="include">com.example.quarkus.domain.ProductEntity</span>;
+<span class="keyword">import</span> <span class="include">jakarta.enterprise.context.ApplicationScoped</span>;
+<span class="keyword">import</span> <span class="include">jakarta.inject.Inject</span>;
+<span class="keyword">import</span> <span class="include">jakarta.persistence.EntityManager</span>;
+<span class="keyword">import</span> <span class="include">jakarta.transaction.Transactional</span>;
+<span class="keyword">import</span> <span class="include">jakarta.ws.rs</span>.*;
+<span class="keyword">import</span> <span class="include">jakarta.ws.rs.core.MediaType</span>;
+<span class="keyword">import</span> <span class="include">jakarta.ws.rs.core.Response</span>;
+<span class="keyword">import</span> <span class="include">java.math.BigDecimal</span>;
+
+<span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">/products</span><span class="delimiter">&quot;</span></span>)
+<span class="annotation">@ApplicationScoped</span>
+<span class="annotation">@Produces</span>(MediaType.APPLICATION_JSON)
+<span class="annotation">@Consumes</span>(MediaType.APPLICATION_JSON)
+<span class="directive">public</span> <span class="type">class</span> <span class="class">ProductResource</span> {
+
+    <span class="annotation">@Inject</span>
+    EntityManager entityManager;
+
+    <span class="directive">public</span> record CreateProductRequest(<span class="predefined-type">String</span> sku, <span class="predefined-type">String</span> name, <span class="predefined-type">BigDecimal</span> price, <span class="predefined-type">String</span> technicalSpecs) {}
+
+    <span class="directive">public</span> record ProductResponse(<span class="predefined-type">Long</span> id, <span class="predefined-type">String</span> sku, <span class="predefined-type">String</span> name, <span class="predefined-type">BigDecimal</span> price) {}
+
+    <span class="annotation">@POST</span>
+    <span class="annotation">@Transactional</span>
+    <span class="directive">public</span> Response create(CreateProductRequest request) {
+        <span class="type">var</span> entity = <span class="keyword">new</span> ProductEntity(
+                request.sku(),
+                request.name(),
+                request.price(),
+                request.technicalSpecs()
+        );
+        entityManager.persist(entity);
+        <span class="keyword">return</span> Response.status(Response.Status.CREATED)
+                .entity(<span class="keyword">new</span> ProductResponse(entity.getId(), entity.getSku(), entity.getName(), entity.getPrice()))
+                .build();
+    }
+
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">/{sku}</span><span class="delimiter">&quot;</span></span>)
+    <span class="directive">public</span> ProductResponse findBySku(<span class="annotation">@PathParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">sku</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> sku) {
+        <span class="type">var</span> entity = entityManager.createNamedQuery(<span class="string"><span class="delimiter">&quot;</span><span class="content">Product.findBySku</span><span class="delimiter">&quot;</span></span>, ProductEntity.class)
+                .setParameter(<span class="string"><span class="delimiter">&quot;</span><span class="content">sku</span><span class="delimiter">&quot;</span></span>, sku)
+                .getSingleResult();
+        <span class="keyword">return</span> <span class="keyword">new</span> ProductResponse(entity.getId(), entity.getSku(), entity.getName(), entity.getPrice());
+    }
+
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_application_configuration_application_properties">3.4. Application Configuration (<code>application.properties</code>)</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="properties">quarkus.datasource.db-kind=h2
+quarkus.datasource.jdbc.url=jdbc:h2:mem:inventorydb;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS INVENTORY
+quarkus.datasource.username=sa
+quarkus.datasource.password=
+
+# Equivalent of hibernate.hbm2ddl.auto=create-drop
+quarkus.hibernate-orm.schema-management.strategy=drop-and-create
+
+# Equivalent of hibernate.default_schema=inventory
+quarkus.hibernate-orm.database.default-schema=inventory
+
+# Auto-inferred from quarkus.datasource.db-kind=h2 in dev/test, or explicit if needed:
+# quarkus.hibernate-orm.dialect=org.hibernate.dialect.H2Dialect
+
+# Optional: SQL logging (equivalent to hibernate.show_sql / format_sql)
+# quarkus.hibernate-orm.log.sql=true
+
+quarkus.http.test-port=0
+
+# Register Hibernate internals + JPersist's auto-generated entity reflect-config.json
+quarkus.native.additional-build-args=\
+  -H:ReflectionConfigurationResources=META-INF/native-image/com/example/quarkus-hibernate-native/reflect-config.json</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_verification_test_productpersistencetest_java">3.5. Verification Test (<code>ProductPersistenceTest.java</code>)</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">com.example.quarkus</span>;
+
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">io.restassured.RestAssured.given</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.assertj.core.api.Assertions.assertThat</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.hamcrest.Matchers.equalTo</span>;
+
+<span class="keyword">import</span> <span class="include">com.example.quarkus.domain.ProductEntity</span>;
+<span class="keyword">import</span> <span class="include">io.quarkus.test.junit.QuarkusTest</span>;
+<span class="keyword">import</span> <span class="include">java.io.IOException</span>;
+<span class="keyword">import</span> <span class="include">java.nio.file.Files</span>;
+<span class="keyword">import</span> <span class="include">java.nio.file.Path</span>;
+<span class="keyword">import</span> <span class="include">org.hibernate.engine.spi.PersistentAttributeInterceptable</span>;
+<span class="keyword">import</span> <span class="include">org.hibernate.engine.spi.SelfDirtinessTracker</span>;
+<span class="keyword">import</span> <span class="include">org.junit.jupiter.api.Test</span>;
+
+<span class="annotation">@QuarkusTest</span>
+<span class="type">class</span> <span class="class">ProductPersistenceTest</span> {
+
+    <span class="annotation">@Test</span>
+    <span class="type">void</span> verifiesHibernateBytecodeEnhancementAndGraalVMMetadata() <span class="directive">throws</span> <span class="exception">IOException</span> {
+        <span class="comment">// 1. Prove JPersist's hibernateEnhanceClasses instrumented the entity at build time</span>
+        assertThat(PersistentAttributeInterceptable.class.isAssignableFrom(ProductEntity.class)).isTrue();
+        assertThat(SelfDirtinessTracker.class.isAssignableFrom(ProductEntity.class)).isTrue();
+
+        <span class="comment">// 2. Prove generateJPAGraalVMMetadata emitted reflect-config.json for native-image builds</span>
+        Path reflectConfig = Path.of(
+                <span class="string"><span class="delimiter">&quot;</span><span class="content">build/generated/graalvm-resources/main/META-INF/native-image/com/example/quarkus-hibernate-native/reflect-config.json</span><span class="delimiter">&quot;</span></span>
+        );
+        assertThat(reflectConfig).exists();
+        assertThat(Files.readString(reflectConfig)).contains(<span class="string"><span class="delimiter">&quot;</span><span class="content">com.example.quarkus.domain.ProductEntity</span><span class="delimiter">&quot;</span></span>);
+
+        <span class="comment">// 3. Persist &amp; query end-to-end through Quarkus REST + Hibernate</span>
+        given()
+            .contentType(<span class="string"><span class="delimiter">&quot;</span><span class="content">application/json</span><span class="delimiter">&quot;</span></span>)
+            .body(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span><span class="string"><span class="delimiter">&quot;</span><span class="content">
+                {
+                  </span><span class="delimiter">&quot;</span></span>sku<span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span>SKU-<span class="integer">9001</span><span class="string"><span class="delimiter">&quot;</span><span class="content">,
+                  </span><span class="delimiter">&quot;</span></span>name<span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span>Mechanical Keyboard<span class="string"><span class="delimiter">&quot;</span><span class="content">,
+                  </span><span class="delimiter">&quot;</span></span>price<span class="string"><span class="delimiter">&quot;</span><span class="content">: 149.99,
+                  </span><span class="delimiter">&quot;</span></span>technicalSpecs<span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span>Hot-swappable tactile switches, aluminum chassis<span class="string"><span class="delimiter">&quot;</span><span class="content">
+                }
+                </span><span class="delimiter">&quot;</span></span><span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>)
+        .when()
+            .post(<span class="string"><span class="delimiter">&quot;</span><span class="content">/products</span><span class="delimiter">&quot;</span></span>)
+        .then()
+            .statusCode(<span class="integer">201</span>)
+            .body(<span class="string"><span class="delimiter">&quot;</span><span class="content">sku</span><span class="delimiter">&quot;</span></span>, equalTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">SKU-9001</span><span class="delimiter">&quot;</span></span>));
+
+        given()
+        .when()
+            .get(<span class="string"><span class="delimiter">&quot;</span><span class="content">/products/SKU-9001</span><span class="delimiter">&quot;</span></span>)
+        .then()
+            .statusCode(<span class="integer">200</span>)
+            .body(<span class="string"><span class="delimiter">&quot;</span><span class="content">name</span><span class="delimiter">&quot;</span></span>, equalTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">Mechanical Keyboard</span><span class="delimiter">&quot;</span></span>));
+    }
+
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="quarkus-eclipselink-native-example">4. Quarkus + EclipseLink Native Example</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>quarkus-eclipselink-native</code> example demonstrates how JPersist enables <strong>EclipseLink 4.0</strong> to run inside <strong>GraalVM Native Image</strong> within a Quarkus application, bypassing the lack of an official Quarkus extension for EclipseLink.</p>
+</div>
+<div class="paragraph">
+<p>Key highlights:
+* <strong>Zero-Agent In-Place Static Weaving:</strong> <code>EclipseWeaveAction</code> weaves entity classes directly at build time during <code>compileJava.doLast</code>. Entities implement <code>PersistenceWeaved</code> without requiring a runtime <code>-javaagent</code>.
+* <strong>Automated Persistence Descriptor &amp; GraalVM Metadata:</strong> Generates <code>META-INF/persistence.xml</code> (<code>inventory-pu</code>) with EclipseLink DDL and logging configuration, plus native reflection configuration (<code>reflect-config.json</code> and <code>resource-config.json</code>).
+* <strong>CDI EntityManager Producer:</strong> A lightweight <code>@ApplicationScoped</code> producer (<code>JpaProducer.java</code>) bridges Quarkus&#8217;s Agroal datasource with the standard JPA <code>EntityManagerFactory</code>.</p>
+</div>
+<div class="sect2">
+<h3 id="_build_script_build_gradle_kts_3">4.1. Build Script (<code>build.gradle.kts</code>)</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
+    java
+    id(&quot;io.quarkus&quot;) version &quot;3.27.0&quot;
+    id(&quot;io.github.jpersist.eclipse-persistence&quot;) version &quot;1.10.0&quot;
+}
+
+group = &quot;com.example&quot;
+version = &quot;0.1.0&quot;
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+val quarkusPlatformGroupId = project.property(&quot;quarkusPlatformGroupId&quot;).toString()
+val quarkusPlatformArtifactId = project.property(&quot;quarkusPlatformArtifactId&quot;).toString()
+val quarkusPlatformVersion = project.property(&quot;quarkusPlatformVersion&quot;).toString()
+
+dependencies {
+    jpa(platform(&quot;org.eclipse.persistence:org.eclipse.persistence.parent:4.0.9&quot;))
+    implementation(enforcedPlatform(&quot;${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}&quot;))
+
+    implementation(&quot;io.quarkus:quarkus-arc&quot;)
+    implementation(&quot;io.quarkus:quarkus-rest-jackson&quot;)
+    implementation(&quot;io.quarkus:quarkus-agroal&quot;)
+    implementation(&quot;io.quarkus:quarkus-jdbc-h2&quot;)
+    implementation(&quot;io.quarkus:quarkus-container-image-docker&quot;)
+    implementation(&quot;org.eclipse.persistence:org.eclipse.persistence.jpa:4.0.9&quot;)
+    implementation(&quot;org.ow2.asm:asm:9.7.1&quot;)
+
+    runtimeOnly(&quot;jakarta.jms:jakarta.jms-api:3.1.0&quot;)
+    runtimeOnly(&quot;jakarta.mail:jakarta.mail-api:2.1.3&quot;)
+
+    testImplementation(&quot;io.quarkus:quarkus-junit5&quot;)
+    testImplementation(&quot;io.rest-assured:rest-assured&quot;)
+    testImplementation(&quot;org.assertj:assertj-core:3.27.7&quot;)
+    testRuntimeOnly(&quot;org.junit.platform:junit-platform-launcher&quot;)
+}
+
+persistence {
+    main {
+        persistenceUnits {
+            maybeCreate(&quot;inventory-pu&quot;).apply {
+                transactionType.set(&quot;RESOURCE_LOCAL&quot;)
+                provider.set(&quot;org.eclipse.persistence.jpa.PersistenceProvider&quot;)
+                properties.putAll(
+                    mapOf(
+                        &quot;eclipselink.ddl-generation&quot; to &quot;drop-and-create-tables&quot;,
+                        &quot;eclipselink.ddl-generation.output-mode&quot; to &quot;database&quot;,
+                        &quot;eclipselink.logging.level&quot; to &quot;FINE&quot;,
+                        &quot;eclipselink.weaving&quot; to &quot;static&quot;
+                    )
+                )
+            }
+        }
+    }
+}
+
+tasks.named&lt;Test&gt;(&quot;test&quot;) {
+    useJUnitPlatform()
+}
+
+tasks.matching { it.name == &quot;quarkusBuild&quot; || it.name == &quot;quarkusAppPartsBuild&quot; }.configureEach {
+    dependsOn(tasks.named(&quot;classes&quot;))
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cdi_jpa_producer_jpaproducer_java">4.2. CDI JPA Producer (<code>JpaProducer.java</code>)</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">com.example.quarkus.config</span>;
+
+<span class="keyword">import</span> <span class="include">io.quarkus.arc.Unremovable</span>;
+<span class="keyword">import</span> <span class="include">io.quarkus.runtime.ShutdownEvent</span>;
+<span class="keyword">import</span> <span class="include">io.quarkus.runtime.Startup</span>;
+<span class="keyword">import</span> <span class="include">jakarta.enterprise.context.ApplicationScoped</span>;
+<span class="keyword">import</span> <span class="include">jakarta.enterprise.context.RequestScoped</span>;
+<span class="keyword">import</span> <span class="include">jakarta.enterprise.event.Observes</span>;
+<span class="keyword">import</span> <span class="include">jakarta.enterprise.inject.Disposes</span>;
+<span class="keyword">import</span> <span class="include">jakarta.enterprise.inject.Produces</span>;
+<span class="keyword">import</span> <span class="include">jakarta.inject.Inject</span>;
+<span class="keyword">import</span> <span class="include">jakarta.persistence.EntityManager</span>;
+<span class="keyword">import</span> <span class="include">jakarta.persistence.EntityManagerFactory</span>;
+<span class="keyword">import</span> <span class="include">jakarta.persistence.Persistence</span>;
+
+<span class="keyword">import</span> <span class="include">java.util.Map</span>;
+<span class="keyword">import</span> <span class="include">javax.sql.DataSource</span>;
+
+<span class="annotation">@Startup</span>
+<span class="annotation">@Unremovable</span>
+<span class="annotation">@ApplicationScoped</span>
+<span class="directive">public</span> <span class="type">class</span> <span class="class">JpaProducer</span> {
+
+    <span class="directive">private</span> <span class="directive">final</span> EntityManagerFactory emf;
+
+    <span class="annotation">@Inject</span>
+    <span class="directive">public</span> JpaProducer(<span class="predefined-type">DataSource</span> dataSource) {
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, <span class="predefined-type">Object</span>&gt; props = <span class="predefined-type">Map</span>.of(
+                <span class="string"><span class="delimiter">&quot;</span><span class="content">jakarta.persistence.nonJtaDataSource</span><span class="delimiter">&quot;</span></span>, dataSource
+        );
+        <span class="local-variable">this</span>.emf = Persistence.createEntityManagerFactory(<span class="string"><span class="delimiter">&quot;</span><span class="content">inventory-pu</span><span class="delimiter">&quot;</span></span>, props);
+    }
+
+    <span class="annotation">@Produces</span>
+    <span class="annotation">@RequestScoped</span>
+    <span class="directive">public</span> EntityManager createEntityManager() {
+        <span class="keyword">return</span> emf.createEntityManager();
+    }
+
+    <span class="directive">public</span> <span class="type">void</span> closeEntityManager(<span class="annotation">@Disposes</span> EntityManager em) {
+        <span class="keyword">if</span> (em.isOpen()) {
+            em.close();
+        }
+    }
+
+    <span class="type">void</span> onShutdown(<span class="annotation">@Observes</span> ShutdownEvent ev) {
+        <span class="keyword">if</span> (emf.isOpen()) {
+            emf.close();
+        }
+    }
+
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_domain_entity_productentity_java_2">4.3. Domain Entity (<code>ProductEntity.java</code>)</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">com.example.quarkus.domain</span>;
+
+<span class="keyword">import</span> <span class="include">jakarta.persistence</span>.*;
+<span class="keyword">import</span> <span class="include">java.math.BigDecimal</span>;
+
+<span class="annotation">@Entity</span>
+<span class="annotation">@Table</span>(name = <span class="string"><span class="delimiter">&quot;</span><span class="content">products</span><span class="delimiter">&quot;</span></span>)
+<span class="annotation">@NamedQuery</span>(
+    name = <span class="string"><span class="delimiter">&quot;</span><span class="content">Product.findBySku</span><span class="delimiter">&quot;</span></span>,
+    query = <span class="string"><span class="delimiter">&quot;</span><span class="content">SELECT p FROM ProductEntity p WHERE p.sku = :sku</span><span class="delimiter">&quot;</span></span>
+)
+<span class="directive">public</span> <span class="type">class</span> <span class="class">ProductEntity</span> {
+
+    <span class="annotation">@Id</span>
+    <span class="annotation">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="directive">private</span> <span class="predefined-type">Long</span> id;
+
+    <span class="annotation">@Column</span>(nullable = <span class="predefined-constant">false</span>, unique = <span class="predefined-constant">true</span>)
+    <span class="directive">private</span> <span class="predefined-type">String</span> sku;
+
+    <span class="annotation">@Column</span>(nullable = <span class="predefined-constant">false</span>)
+    <span class="directive">private</span> <span class="predefined-type">String</span> name;
+
+    <span class="annotation">@Column</span>(nullable = <span class="predefined-constant">false</span>, precision = <span class="integer">10</span>, scale = <span class="integer">2</span>)
+    <span class="directive">private</span> <span class="predefined-type">BigDecimal</span> price;
+
+    <span class="comment">// Requires EclipseLink static weaving (eclipseWeaveClasses) for lazy basic attributes</span>
+    <span class="annotation">@Lob</span>
+    <span class="annotation">@Basic</span>(fetch = FetchType.LAZY)
+    <span class="directive">private</span> <span class="predefined-type">String</span> technicalSpecs;
+
+    <span class="directive">public</span> ProductEntity() {
+    }
+
+    <span class="directive">public</span> ProductEntity(<span class="predefined-type">String</span> sku, <span class="predefined-type">String</span> name, <span class="predefined-type">BigDecimal</span> price, <span class="predefined-type">String</span> technicalSpecs) {
+        <span class="local-variable">this</span>.sku = sku;
+        <span class="local-variable">this</span>.name = name;
+        <span class="local-variable">this</span>.price = price;
+        <span class="local-variable">this</span>.technicalSpecs = technicalSpecs;
+    }
+
+    <span class="directive">public</span> <span class="predefined-type">Long</span> getId() {
+        <span class="keyword">return</span> id;
+    }
+
+    <span class="directive">public</span> <span class="predefined-type">String</span> getSku() {
+        <span class="keyword">return</span> sku;
+    }
+
+    <span class="directive">public</span> <span class="type">void</span> setSku(<span class="predefined-type">String</span> sku) {
+        <span class="local-variable">this</span>.sku = sku;
+    }
+
+    <span class="directive">public</span> <span class="predefined-type">String</span> getName() {
+        <span class="keyword">return</span> name;
+    }
+
+    <span class="directive">public</span> <span class="type">void</span> setName(<span class="predefined-type">String</span> name) {
+        <span class="local-variable">this</span>.name = name;
+    }
+
+    <span class="directive">public</span> <span class="predefined-type">BigDecimal</span> getPrice() {
+        <span class="keyword">return</span> price;
+    }
+
+    <span class="directive">public</span> <span class="type">void</span> setPrice(<span class="predefined-type">BigDecimal</span> price) {
+        <span class="local-variable">this</span>.price = price;
+    }
+
+    <span class="directive">public</span> <span class="predefined-type">String</span> getTechnicalSpecs() {
+        <span class="keyword">return</span> technicalSpecs;
+    }
+
+    <span class="directive">public</span> <span class="type">void</span> setTechnicalSpecs(<span class="predefined-type">String</span> technicalSpecs) {
+        <span class="local-variable">this</span>.technicalSpecs = technicalSpecs;
+    }
+
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_verification_test_productpersistencetest_java_2">4.4. Verification Test (<code>ProductPersistenceTest.java</code>)</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">com.example.quarkus</span>;
+
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">io.restassured.RestAssured.given</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.assertj.core.api.Assertions.assertThat</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.hamcrest.Matchers.equalTo</span>;
+
+<span class="keyword">import</span> <span class="include">com.example.quarkus.domain.ProductEntity</span>;
+<span class="keyword">import</span> <span class="include">io.quarkus.test.junit.QuarkusTest</span>;
+<span class="keyword">import</span> <span class="include">java.io.IOException</span>;
+<span class="keyword">import</span> <span class="include">java.nio.file.Files</span>;
+<span class="keyword">import</span> <span class="include">java.nio.file.Path</span>;
+<span class="keyword">import</span> <span class="include">org.eclipse.persistence.internal.weaving.PersistenceWeaved</span>;
+<span class="keyword">import</span> <span class="include">org.junit.jupiter.api.Test</span>;
+
+<span class="annotation">@QuarkusTest</span>
+<span class="type">class</span> <span class="class">ProductPersistenceTest</span> {
+
+    <span class="annotation">@Test</span>
+    <span class="type">void</span> verifiesEclipseLinkStaticWeavingAndGraalVMMetadata() <span class="directive">throws</span> <span class="exception">IOException</span> {
+        <span class="comment">// 1. Prove JPersist's eclipseWeaveClasses statically wove the entity without a -javaagent</span>
+        assertThat(PersistenceWeaved.class.isAssignableFrom(ProductEntity.class)).isTrue();
+
+        <span class="comment">// 2. Prove generateJPAGraalVMMetadata emitted reflect-config.json for native-image builds</span>
+        Path reflectConfig = Path.of(
+                <span class="string"><span class="delimiter">&quot;</span><span class="content">build/generated/graalvm-resources/main/META-INF/native-image/com/example/quarkus-eclipselink-native/reflect-config.json</span><span class="delimiter">&quot;</span></span>
+        );
+        assertThat(reflectConfig).exists();
+        assertThat(Files.readString(reflectConfig)).contains(<span class="string"><span class="delimiter">&quot;</span><span class="content">com.example.quarkus.domain.ProductEntity</span><span class="delimiter">&quot;</span></span>);
+
+        <span class="comment">// 3. Persist &amp; query end-to-end through Quarkus REST + EclipseLink</span>
+        given()
+            .contentType(<span class="string"><span class="delimiter">&quot;</span><span class="content">application/json</span><span class="delimiter">&quot;</span></span>)
+            .body(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span><span class="string"><span class="delimiter">&quot;</span><span class="content">
+                {
+                  </span><span class="delimiter">&quot;</span></span>sku<span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span>SKU-<span class="integer">9001</span><span class="string"><span class="delimiter">&quot;</span><span class="content">,
+                  </span><span class="delimiter">&quot;</span></span>name<span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span>Mechanical Keyboard<span class="string"><span class="delimiter">&quot;</span><span class="content">,
+                  </span><span class="delimiter">&quot;</span></span>price<span class="string"><span class="delimiter">&quot;</span><span class="content">: 149.99,
+                  </span><span class="delimiter">&quot;</span></span>technicalSpecs<span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span>Hot-swappable tactile switches, aluminum chassis<span class="string"><span class="delimiter">&quot;</span><span class="content">
+                }
+                </span><span class="delimiter">&quot;</span></span><span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>)
+        .when()
+            .post(<span class="string"><span class="delimiter">&quot;</span><span class="content">/products</span><span class="delimiter">&quot;</span></span>)
+        .then()
+            .statusCode(<span class="integer">201</span>)
+            .body(<span class="string"><span class="delimiter">&quot;</span><span class="content">sku</span><span class="delimiter">&quot;</span></span>, equalTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">SKU-9001</span><span class="delimiter">&quot;</span></span>));
+
+        given()
+        .when()
+            .get(<span class="string"><span class="delimiter">&quot;</span><span class="content">/products/SKU-9001</span><span class="delimiter">&quot;</span></span>)
+        .then()
+            .statusCode(<span class="integer">200</span>)
+            .body(<span class="string"><span class="delimiter">&quot;</span><span class="content">name</span><span class="delimiter">&quot;</span></span>, equalTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">Mechanical Keyboard</span><span class="delimiter">&quot;</span></span>));
+    }
+
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="running-the-examples">5. Running the Examples</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Each example project can be executed independently from its respective subfolder using Gradle:</p>
+</div>
+<div class="sect2">
+<h3 id="_spring_boot_hibernate">5.1. Spring Boot + Hibernate</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="bash">cd examples/spring-boot-hibernate
+./gradlew check --configuration-cache</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_quarkus_hibernate_native">5.2. Quarkus + Hibernate Native</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="bash">cd examples/quarkus-hibernate-native
+./gradlew check --configuration-cache
+
+# Optional: Native container integration test (requires Docker/Podman)
+./gradlew quarkusIntTest \
+  -Dquarkus.native.enabled=true \
+  -Dquarkus.package.jar.enabled=false \
+  -Dquarkus.native.container-build=true \
+  -Dquarkus.container-image.build=true \
+  -Dquarkus.docker.dockerfile-native-path=src/main/docker/Dockerfile.native-micro</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_quarkus_eclipselink_native">5.3. Quarkus + EclipseLink Native</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="bash">cd examples/quarkus-eclipselink-native
+./gradlew check --configuration-cache
+
+# Optional: Native container integration test (requires Docker/Podman)
+./gradlew quarkusIntTest \
+  -Dquarkus.native.enabled=true \
+  -Dquarkus.package.jar.enabled=false \
+  -Dquarkus.native.container-build=true \
+  -Dquarkus.container-image.build=true \
+  -Dquarkus.docker.dockerfile-native-path=src/main/docker/Dockerfile.native-micro</code></pre>
+</div>
+</div>
 </div>
 </div>
 </div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 1.9.2<br>
-Last updated 2026-11-30 12:07:55 UTC
+Version 1.10.0<br>
+Last updated 2026-12-04 20:23:02 UTC
 </div>
 </div>
 </body>

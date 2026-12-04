@@ -85,11 +85,11 @@ function windowTitle()
  Key classes:
  </p>
  <ul>
-     <li><a href='../../../../persist/jakarta/gradle/extension/PersistenceExtension.html' title='PersistenceExtension'>PersistenceExtension</a> &mdash;
+     <li>persist.jakarta.gradle.extension.PersistenceExtension &mdash;
          Top-level extension providing the JPA specification version, XML
          transformer output properties for formatting the generated descriptor,
          and a container of named persistence-unit configurations.</li>
-     <li><a href='../../../../persist/jakarta/gradle/extension/PersistenceUnitExtension.html' title='PersistenceUnitExtension'>PersistenceUnitExtension</a> &mdash;
+     <li>persist.jakarta.gradle.extension.PersistenceUnitExtension &mdash;
          Per-unit configuration attributes such as provider, transaction type,
          data source, mapping files, JPA properties, and an <TT>enabled</TT>
          flag to skip generation of individual persistence units.</li>
@@ -97,15 +97,24 @@ function windowTitle()
          Optional JDBC connection properties (URL, driver, user, password)
          used by the schema validation task. Defaults to an in-memory H2
          database when not configured.</li>
-     <li><a href='../../../../persist/jakarta/gradle/extension/TenantValidationExtension.html' title='TenantValidationExtension'>TenantValidationExtension</a> &mdash;
+     <li>persist.jakarta.gradle.extension.TenantValidationExtension &mdash;
          Named DSL extension representing a single database tenant profile
          for multi-tenant schema validation, carrying its own JDBC
          connection properties inside the <TT>validation.tenants</TT>
          container.</li>
      <li><a href='../../../../persist/jakarta/gradle/extension/LinterExtension.html' title='LinterExtension'>LinterExtension</a> &mdash;
-         Configuration options for the static compile-time
-         <TT>@NamedQuery</TT> analysis linter, including toggles for enabling
-         the linter, failing the build on errors, and suppressing warnings.</li>
+         Configuration options for static compile-time <TT>@NamedQuery</TT> and
+         entity model anti-pattern linters, including toggles for enabling
+         the linter, failing the build on errors, suppressing warnings, and
+         rule allow-list and suppression filters.</li>
+     <li><a href='../../../../persist/jakarta/gradle/extension/DDLExtension.html' title='DDLExtension'>DDLExtension</a> &mdash;
+         Configuration options for offline SQL DDL script generation,
+         including target database dialects, root destination directory,
+         per-action script output settings, and global vendor-specific settings.</li>
+     <li>persist.jakarta.gradle.extension.DDLActionSpec &mdash;
+         Configuration specification for individual DDL export actions
+         (<TT>create</TT>, <TT>drop</TT>, or <TT>both</TT>), including customized
+         output file names and action-specific setting overrides.</li>
  </ul><DL><DT><B>since:</B></DT><DD>1.1.0</DD></DL>
  
  </div>
@@ -130,7 +139,7 @@ function windowTitle()
                                     LinterExtension
                                 </a></strong>
                             </td>
-                            <td>Named DSL extension for managing the static compile-time query verification linter.</td>
+                            <td>Named DSL extension for managing static compile-time query and entity model verification linters.</td>
                         </tr>
 
                     </tbody>
@@ -152,6 +161,30 @@ function windowTitle()
                         <th class="colFirst" scope="col">Class</th>
                         <th class="colLast" scope="col">Description</th>
                     </tr>
+<tr class="altColor">
+                            <td class="colOne">
+                                <strong><a href="DDLActionSpec.html" title="class in persist/jakarta/gradle/extension">
+                                    DDLActionSpec
+                                </a></strong>
+                            </td>
+                            <td>Configuration specification for a single DDL export action (<CODE>create</CODE>, <CODE>drop</CODE>, or <CODE>both</CODE>).</td>
+                        </tr>
+<tr class="altColor">
+                            <td class="colOne">
+                                <strong><a href="DDLExtension.html" title="class in persist/jakarta/gradle/extension">
+                                    DDLExtension
+                                </a></strong>
+                            </td>
+                            <td>Nested DSL extension for offline build-time SQL DDL script generation.</td>
+                        </tr>
+<tr class="altColor">
+                            <td class="colOne">
+                                <strong><a href="DDLExtension.Actions.html" title="class in persist/jakarta/gradle/extension">
+                                    DDLExtension.Actions
+                                </a></strong>
+                            </td>
+                            <td>Container block configuring per-action DDL script outputs and optional base subdirectory.</td>
+                        </tr>
 <tr class="altColor">
                             <td class="colOne">
                                 <strong><a href="PersistenceExtension.html" title="class in persist/jakarta/gradle/extension">

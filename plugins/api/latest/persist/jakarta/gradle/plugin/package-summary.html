@@ -94,10 +94,13 @@ function windowTitle()
          Additionally registers a <TT>validatePersistenceSchema</TT> task for
          schema validation using an isolated worker process, a
          <TT>generateJPAGraalVMMetadata</TT> task for generating GraalVM
-         native image reflection configuration, and a
+         native image reflection and resource configurations, a
+         <TT>lintEntityModel</TT> task for auditing compiled JPA entities for
+         structural and mapping anti-patterns, a
          <TT>lintNamedQueries</TT> task for static compile-time verification
          of <TT>@NamedQuery</TT> and <TT>@NamedStoredProcedureQuery</TT>
-         definitions.</li>
+         definitions, and a <TT>generatePersistenceDDL</TT> task for offline
+         SQL DDL script generation.</li>
  </ul>
  <p>
  The plugin is designed as a replacement for the deprecated

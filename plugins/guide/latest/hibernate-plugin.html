@@ -605,7 +605,7 @@ $(addBlockSwitches);
 <div id="header">
 <h1>Hibernate Plugin</h1>
 <div class="details">
-<span id="revnumber">version 1.9.2</span>
+<span id="revnumber">version 1.10.0</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -647,7 +647,7 @@ It automatically applies the core <code>io.github.jpersist.jpa</code> plugin (se
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
 }
 
 dependencies {
@@ -661,7 +661,7 @@ dependencies {
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.9.2&quot;
+    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.10.0&quot;
 }
 
 dependencies {
@@ -706,7 +706,7 @@ Use it to declare a Hibernate platform BOM so that all Hibernate module versions
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.github.jpersist.jpa</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The core Jakarta Persistence plugin — registers the <code>persistence</code> DSL extension, generates or merges <code>persistence.xml</code> descriptors, validates persistence schema, and generates GraalVM native image metadata. See <a href="jakarta-plugin.html#jakarta-persistence-plugin">Jakarta Persistence Plugin</a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The core Jakarta Persistence plugin — registers the <code>persistence</code> DSL extension, generates or merges <code>persistence.xml</code> descriptors, validates persistence schema, exports offline SQL DDL scripts, generates GraalVM native image metadata, and performs static query and entity model linting. See <a href="jakarta-plugin.html#jakarta-persistence-plugin">Jakarta Persistence Plugin</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.github.jpersist.hibernate-jpamodelgen</code></p></td>
@@ -725,7 +725,7 @@ Use it to declare a Hibernate platform BOM so that all Hibernate module versions
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-enhancement</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.9.2</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-enhancement</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -733,7 +733,7 @@ Use it to declare a Hibernate platform BOM so that all Hibernate module versions
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.hibernate-enhancement&quot;) version &quot;1.9.2&quot;
+    id(&quot;io.github.jpersist.hibernate-enhancement&quot;) version &quot;1.10.0&quot;
 }</code></pre>
 </div>
 </div>
@@ -1067,8 +1067,8 @@ The task is wired into the build lifecycle automatically — it runs after <code
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 1.9.2<br>
-Last updated 2026-11-30 12:07:55 UTC
+Version 1.10.0<br>
+Last updated 2026-12-04 20:23:02 UTC
 </div>
 </div>
 </body>

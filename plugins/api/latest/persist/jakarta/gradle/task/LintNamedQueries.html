@@ -101,7 +101,7 @@ if (location.href.indexOf('is-external=true') == -1) {
             <!-- todo: direct known subclasses -->
             <hr>
 
-<pre>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/DisableCachingByDefault.html' title='DisableCachingByDefault'>DisableCachingByDefault</a>(because: Validates active source metadata state at execution time)
+<pre>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/CacheableTask.html' title='CacheableTask'>CacheableTask</a>
 abstract class LintNamedQueries
 extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTask.html' title='DefaultTask'>DefaultTask</a></pre>
 
@@ -163,7 +163,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         
                         <tr class="altColor">
                             <td class="colFirst">
-                                <code><strong><a href="#LintNamedQueries(org.gradle.workers.WorkerExecutor)">LintNamedQueries</a></strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html' title='WorkerExecutor'>WorkerExecutor</a> workerExecutor)</code><br>Creates a new task instance.</td>
+                                <code><strong><a href="#LintNamedQueries()">LintNamedQueries</a></strong>()</code><br></td>
                         </tr>
                         
                     </table>
@@ -236,15 +236,15 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         
                         <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
-                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a></code></td>
-                            <td class="colLast"><code><strong><a href="#getSourceFiles()">getSourceFiles</a></strong>()</code><br>The input source directories tracking active Java source code files (.java).
- </td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html' title='WorkerExecutor'>WorkerExecutor</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getWorkerExecutor()">getWorkerExecutor</a></strong>()</code><br>The Gradle worker executor used to submit isolated linter work actions.</td>
                         </tr>
                         
                         <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>void</code></td>
-                            <td class="colLast"><code><strong><a href="#lint(org.gradle.work.InputChanges)">lint</a></strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/InputChanges.html' title='InputChanges'>InputChanges</a> inputChanges)</code><br>Executes the named query lint analysis.</td>
+                            <td class="colLast"><code><strong><a href="#lint()">lint</a></strong>()</code><br>Executes the named query lint analysis over all compiled classes in the source set
+ to ensure complete cross-entity metamodel resolution, then writes a deterministic JSON report.</td>
                         </tr>
                         
                     </table>
@@ -294,12 +294,11 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                 </a>
                     <h3>Constructor Detail</h3>
                     
-                        <a name="LintNamedQueries(org.gradle.workers.WorkerExecutor)"><!-- --></a>
+                        <a name="LintNamedQueries()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/inject/Inject.html' title='Inject'>Inject</a><br><strong>LintNamedQueries</strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html' title='WorkerExecutor'>WorkerExecutor</a> workerExecutor)</h4>
-                                <p> Creates a new task instance. <DL><DT><B>Parameters:</B></DT><DD><code>workerExecutor</code> -  The Gradle <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html' title='WorkerExecutor'>WorkerExecutor</a> used to submit
-                       the isolated linter work action.</DD></DL></p>
+                                <h4><strong>LintNamedQueries</strong>()</h4>
+                                <p></p>
                             </li>
                         </ul>
                     
@@ -381,27 +380,20 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                             </li>
                         </ul>
                     
-                        <a name="getSourceFiles()"><!-- --></a>
+                        <a name="getWorkerExecutor()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/Incremental.html' title='Incremental'>Incremental</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/InputFiles.html' title='InputFiles'>InputFiles</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/PathSensitive.html' title='PathSensitive'>PathSensitive</a>(value: PathSensitivity.RELATIVE)<br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a> <strong>getSourceFiles</strong>()</h4>
-                                <p> The input source directories tracking active Java source code files (.java).
- Sourced from the active compilation source sets. <DL><DT><B>Returns:</B></DT><DD>The file collection managing the incremental source file inputs.</DD></DL></p>
+                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/inject/Inject.html' title='Inject'>Inject</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html' title='WorkerExecutor'>WorkerExecutor</a> <strong>getWorkerExecutor</strong>()</h4>
+                                <p>The Gradle worker executor used to submit isolated linter work actions.</p>
                             </li>
                         </ul>
                     
-                        <a name="lint(org.gradle.work.InputChanges)"><!-- --></a>
+                        <a name="lint()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/TaskAction.html' title='TaskAction'>TaskAction</a><br>void <strong>lint</strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/InputChanges.html' title='InputChanges'>InputChanges</a> inputChanges)</h4>
-                                <p> Executes the named query lint analysis.
- <p>
- Differentiates between a full sweep and an incremental delta pass based
- on the provided <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/work/InputChanges.html' title='InputChanges'>InputChanges</a>. Modified source files are mapped
- to their compiled class counterparts and submitted to an isolated
- <a href='../../../../persist/jakarta/gradle/worker/LintNamedQueriesWorker.html' title='LintNamedQueriesWorker'>LintNamedQueriesWorker</a> for AST validation. A JSON execution
- metrics report is written to <a href='#getLintReportFile()'>getLintReportFile()</a>.
- </p> <DL><DT><B>Parameters:</B></DT><DD><code>inputChanges</code> -  The Gradle incremental input changes descriptor.</DD></DL></p>
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/TaskAction.html' title='TaskAction'>TaskAction</a><br>void <strong>lint</strong>()</h4>
+                                <p> Executes the named query lint analysis over all compiled classes in the source set
+ to ensure complete cross-entity metamodel resolution, then writes a deterministic JSON report.</p>
                             </li>
                         </ul>
                     

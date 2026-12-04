@@ -163,17 +163,22 @@ extends <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/ja
                         </tr>
                         
                         <tr class="altColor">
+                            <td class="colFirst"><code><strong><a href='../../../../persist/jakarta/gradle/extension/DDLExtension.html'>DDLExtension</a></strong></code>&nbsp;</td>
+                            <td class="colLast"><code><a href="#ddl">ddl</a></code><br>Nested configuration for offline build-time SQL DDL script generation.</td>
+                        </tr>
+                        
+                        <tr class="rowColor">
                             <td class="colFirst"><code><strong><a href='../../../../persist/jakarta/gradle/extension/LinterExtension.html'>LinterExtension</a></strong></code>&nbsp;</td>
                             <td class="colLast"><code><a href="#linter">linter</a></code><br>Nested configuration for the static compile-time <CODE>@NamedQuery</CODE>
  analysis linter.</td>
                         </tr>
                         
-                        <tr class="rowColor">
+                        <tr class="altColor">
                             <td class="colFirst"><code><strong><a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/NamedDomainObjectContainer.html' title='NamedDomainObjectContainer'>NamedDomainObjectContainer</a>&lt;<a href='../../../../persist/jakarta/gradle/extension/PersistenceUnitExtension.html' title='PersistenceUnitExtension'>PersistenceUnitExtension</a>&gt;</strong></code>&nbsp;</td>
                             <td class="colLast"><code><a href="#persistenceUnits">persistenceUnits</a></code><br>Container of named <a href='../../../../persist/jakarta/gradle/extension/PersistenceUnitExtension.html' title='PersistenceUnitExtension'>PersistenceUnitExtension</a> instances.</td>
                         </tr>
                         
-                        <tr class="altColor">
+                        <tr class="rowColor">
                             <td class="colFirst"><code><strong><a href='../../../../persist/jakarta/gradle/extension/ValidationExtension.html'>ValidationExtension</a></strong></code>&nbsp;</td>
                             <td class="colLast"><code><a href="#validation">validation</a></code><br>Nested configuration for JPA schema validation database connection
  properties.</td>
@@ -229,48 +234,54 @@ extends <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/ja
                         
                         <tr class="altColor">
                             <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>void</code></td>
+                            <td class="colLast"><code><strong><a href="#ddl(Action)">ddl</a></strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Action.html' title='Action'>Action</a>&lt;? super <a href='../../../../persist/jakarta/gradle/extension/DDLExtension.html' title='DDLExtension'>DDLExtension</a>&gt; action)</code><br>Configures offline SQL DDL script generation options.</td>
+                        </tr>
+                        
+                        <tr class="rowColor">
+                            <td class="colFirst"><code></code></td>
                             <td class="colLast"><code><a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a></code></td>
                             <td class="colLast"><code><strong><a href="#getName()">getName</a></strong>()</code><br>Returns the source set persistence name.</td>
                         </tr>
                         
-                        <tr class="rowColor">
+                        <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/MapProperty.html' title='MapProperty'>MapProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>, <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt;</code></td>
                             <td class="colLast"><code><strong><a href="#getOutputProperties()">getOutputProperties</a></strong>()</code><br>Key-value pairs passed to the XML <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/xml/transform/Transformer.html' title='Transformer'>Transformer</a>
  that formats the generated <CODE>persistence.xml</CODE>.</td>
                         </tr>
                         
-                        <tr class="altColor">
+                        <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/Property.html' title='Property'>Property</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt;</code></td>
                             <td class="colLast"><code><strong><a href="#getVersion()">getVersion</a></strong>()</code><br>The JPA specification version written into the generated <CODE>persistence.xml</CODE>.</td>
                         </tr>
                         
-                        <tr class="rowColor">
+                        <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>void</code></td>
                             <td class="colLast"><code><strong><a href="#linter(Action)">linter</a></strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Action.html' title='Action'>Action</a>&lt;? super <a href='../../../../persist/jakarta/gradle/extension/LinterExtension.html' title='LinterExtension'>LinterExtension</a>&gt; action)</code><br>Configures the static<DL><DT><B>NamedQuery:</B></DT><DD>analysis linter options.</DD></DL> </td>
                         </tr>
                         
-                        <tr class="altColor">
+                        <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>void</code></td>
                             <td class="colLast"><code><strong><a href="#outputProperty(java.lang.String, java.lang.String)">outputProperty</a></strong>(<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a> key, <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a> value)</code><br>Sets a single XML transformer output property.</td>
                         </tr>
                         
-                        <tr class="rowColor">
+                        <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>void</code></td>
                             <td class="colLast"><code><strong><a href="#persistenceUnits(Action)">persistenceUnits</a></strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Action.html' title='Action'>Action</a>&lt;? super <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/NamedDomainObjectContainer.html' title='NamedDomainObjectContainer'>NamedDomainObjectContainer</a>&lt;<a href='../../../../persist/jakarta/gradle/extension/PersistenceUnitExtension.html' title='PersistenceUnitExtension'>PersistenceUnitExtension</a>&gt;&gt; action)</code><br>Configures the <a href='#persistenceUnits'>persistenceUnits</a> container using the given action.</td>
                         </tr>
                         
-                        <tr class="altColor">
+                        <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>void</code></td>
                             <td class="colLast"><code><strong><a href="#transformer(Closure)">transformer</a></strong>(groovy.lang.Closure&lt;?&gt; closure)</code><br>Configures the XML transformer output properties using a closure.</td>
                         </tr>
                         
-                        <tr class="rowColor">
+                        <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>void</code></td>
                             <td class="colLast"><code><strong><a href="#validation(Action)">validation</a></strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Action.html' title='Action'>Action</a>&lt;? super <a href='../../../../persist/jakarta/gradle/extension/ValidationExtension.html' title='ValidationExtension'>ValidationExtension</a>&gt; action)</code><br>Configures the <a href='#validation'>validation</a> extension using the given action.</td>
@@ -318,6 +329,14 @@ extends <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/ja
                     <!--   -->
                 </a>
                     <h3>Property Detail</h3>
+                    
+                        <a name="ddl"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Nested.html' title='Nested'>Nested</a><br>final&nbsp;<a href='../../../../persist/jakarta/gradle/extension/DDLExtension.html'>DDLExtension</a> <strong>ddl</strong></h4>
+                                <p> Nested configuration for offline build-time SQL DDL script generation. <DL><DT><B>Since:</B></DT><DD>1.10.0</DD></DL><DL><DT><B>See Also:</B></DT><DD><a href='../../../../persist/jakarta/gradle/extension/DDLExtension.html' title='DDLExtension'>DDLExtension</a></DD></DL></p>
+                            </li>
+                        </ul>
                     
                         <a name="linter"><!-- --></a>
                         <ul class="blockListLast">
@@ -396,6 +415,14 @@ extends <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/ja
                     <!--   -->
                 </a>
                     <h3>Method Detail</h3>
+                    
+                        <a name="ddl(Action)"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>void <strong>ddl</strong>(<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/Action.html' title='Action'>Action</a>&lt;? super <a href='../../../../persist/jakarta/gradle/extension/DDLExtension.html' title='DDLExtension'>DDLExtension</a>&gt; action)</h4>
+                                <p> Configures offline SQL DDL script generation options. <DL><DT><B>Parameters:</B></DT><DD><code>action</code> -  The configuration action to apply to the DDL extension.</DD></DL><DL><DT><B>Since:</B></DT><DD>1.10.0</DD></DL></p>
+                            </li>
+                        </ul>
                     
                         <a name="getName()"><!-- --></a>
                         <ul class="blockListLast">
