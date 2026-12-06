@@ -45,8 +45,8 @@ public class HibernateSchemaExporterFactory extends HibernatePersistenceServiceP
 
     /** {@inheritDoc} */
     @Override
-    public SchemaExporter newSchemaExporter(List<String> entityClassNames, Map<String, Object> settings) {
-        return HibernateSchemaExporter.of(entityClassNames, settings, Thread.currentThread().getContextClassLoader());
+    public SchemaExporter newSchemaExporter(List<String> entityClassNames, List<String> referencedEntityClassNames, Map<String, Object> settings) {
+        return HibernateSchemaExporter.of(entityClassNames, referencedEntityClassNames, settings, Thread.currentThread().getContextClassLoader());
     }
 
 }

@@ -438,4 +438,28 @@ class HibernateUtilTest {
             .isThrownBy(() -> HibernateUtil.toWriter((OutputStream) null))
             .withMessage("OutputStream must not be null");
     }
+
+    @Test
+    void shouldCombineOwnedAndReferencedEntityClassNamesWithoutDuplicates() {
+        List<String> combined = HibernateUtil.combineEntityClassNames(
+            List.of("com.example.Order", "com.example.OrderItem"),
+            List.of("com.example.OrderItem", "com.example.Customer")
+        );
+
+        assertThat(combined).containsExactly(
+            "com.example.Order",
+            "com.example.OrderItem",
+            "com.example.Customer"
+        );
+    }
+
+    @Test
+    void shouldHandleNullReferencedEntityClassNames() {
+        List<String> combined = HibernateUtil.combineEntityClassNames(
+            List.of("com.example.Order"),
+            null
+        );
+
+        assertThat(combined).containsExactly("com.example.Order");
+    }
 }

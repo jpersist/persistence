@@ -18,31 +18,31 @@ package hibernate.jakarta.persistence.tools;
 
 import hibernate.base.persistence.tools.HibernateUtil;
 import hibernate.jakarta.persistence.tools.internal.NoOpConnectionProvider;
+import org.hibernate.boot.Metadata;
 import org.hibernate.boot.MetadataSources;
+import org.hibernate.boot.model.relational.Namespace;
+import org.hibernate.boot.model.relational.Sequence;
 import org.hibernate.boot.registry.BootstrapServiceRegistryBuilder;
+import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.hibernate.cfg.AvailableSettings;
+import org.hibernate.mapping.*;
+import org.hibernate.mapping.Collection;
 import org.hibernate.tool.schema.SourceType;
 import org.hibernate.tool.schema.TargetType;
 import org.hibernate.tool.schema.internal.ExceptionHandlerHaltImpl;
 import org.hibernate.tool.schema.internal.exec.ScriptTargetOutputToWriter;
-import org.hibernate.tool.schema.spi.ContributableMatcher;
-import org.hibernate.tool.schema.spi.SchemaManagementTool;
-import org.hibernate.tool.schema.spi.SchemaManagementToolCoordinator;
-import org.hibernate.tool.schema.spi.ScriptSourceInput;
-import org.hibernate.tool.schema.spi.ScriptTargetOutput;
-import org.hibernate.tool.schema.spi.SourceDescriptor;
-import org.hibernate.tool.schema.spi.TargetDescriptor;
+import org.hibernate.tool.schema.spi.*;
 import persistence.tools.SchemaExporter;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.Writer;
-import java.util.EnumSet;
+import java.util.*;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.Set;
 
 /**
  * Hibernate ORM&nbsp;6 implementation of {@link SchemaExporter} that generates offline DDL
@@ -74,27 +74,35 @@ public class HibernateSchemaExporter implements SchemaExporter {
     );
 
     private final List<String> entityClassNames;
+    private final List<String> referencedEntityClassNames;
     private final Map<String, Object> settings;
     private final ClassLoader classLoader;
 
-    private HibernateSchemaExporter(List<String> entityClassNames, Map<String, Object> settings, ClassLoader classLoader) {
+    private HibernateSchemaExporter(List<String> entityClassNames,
+                                    List<String> referencedEntityClassNames,
+                                    Map<String, Object> settings,
+                                    ClassLoader classLoader) {
         this.entityClassNames = List.copyOf(Objects.requireNonNull(entityClassNames, "entityClassNames must not be null"));
+        this.referencedEntityClassNames = Optional.ofNullable(referencedEntityClassNames)
+            .map(List::copyOf)
+            .orElse(List.of());
         this.classLoader = Objects.requireNonNull(classLoader, "classLoader must not be null");
         this.settings = HibernateUtil.mergeSettings(DEFAULT_SETTINGS, settings, INVARIANT_SETTINGS);
     }
 
     /**
-     * Creates a new {@code HibernateSchemaExporter} for the specified entity class names,
-     * configuration settings, and class loader.
+     * Creates a new {@code HibernateSchemaExporter} for the specified owned and referenced
+     * entity class names, configuration settings, and class loader.
      *
-     * @param entityClassNames the list of fully-qualified entity class names to include; must not be {@code null}
-     * @param settings         custom configuration overrides (e.g.&nbsp;target SQL dialect or delimiter); may be {@code null}
-     * @param classLoader      the class loader used to load entity classes and resources; must not be {@code null}
+     * @param entityClassNames           the list of fully-qualified entity class names to include; must not be {@code null}
+     * @param referencedEntityClassNames the list of fully-qualified external entity class names referenced by owned entities; may be {@code null}
+     * @param settings                   custom configuration overrides (e.g.&nbsp;target SQL dialect or delimiter); may be {@code null}
+     * @param classLoader                the class loader used to load entity classes and resources; must not be {@code null}
      * @return a new {@code HibernateSchemaExporter} instance
      * @throws NullPointerException if {@code entityClassNames} or {@code classLoader} is {@code null}
      */
-    public static HibernateSchemaExporter of(List<String> entityClassNames, Map<String, Object> settings, ClassLoader classLoader) {
-        return new HibernateSchemaExporter(entityClassNames, settings, classLoader);
+    public static HibernateSchemaExporter of(List<String> entityClassNames, List<String> referencedEntityClassNames, Map<String, Object> settings, ClassLoader classLoader) {
+        return new HibernateSchemaExporter(entityClassNames, referencedEntityClassNames, settings, classLoader);
     }
 
     /**
@@ -157,14 +165,35 @@ public class HibernateSchemaExporter implements SchemaExporter {
             .applySettings(settings)
             .build();
 
+        StandardServiceRegistry exportRegistry = null;
         try {
             var sources = new MetadataSources(serviceRegistry);
-            entityClassNames.forEach(sources::addAnnotatedClassName);
+            var combinedEntityClassNames = HibernateUtil.combineEntityClassNames(entityClassNames, referencedEntityClassNames);
+            combinedEntityClassNames.forEach(sources::addAnnotatedClassName);
+
             var metadata = sources.buildMetadata();
 
-            var tool = serviceRegistry.requireService(SchemaManagementTool.class);
+            var activeRegistry = serviceRegistry;
+            var activeSettings = settings;
+
+            if (!referencedEntityClassNames.isEmpty()) {
+                Set<String> ownedTables = resolveOwnedTableNames(metadata, entityClassNames);
+                Map<String, Object> filteredSettings = new HashMap<>(settings);
+                filteredSettings.put(
+                    AvailableSettings.HBM2DDL_FILTER_PROVIDER,
+                    createOwnedTablesFilterProvider(ownedTables)
+                );
+
+                exportRegistry = new StandardServiceRegistryBuilder(bootstrapRegistry)
+                    .applySettings(filteredSettings)
+                    .build();
+                activeRegistry = exportRegistry;
+                activeSettings = filteredSettings;
+            }
+
+            var tool = activeRegistry.requireService(SchemaManagementTool.class);
             var options = SchemaManagementToolCoordinator.buildExecutionOptions(
-                settings,
+                activeSettings,
                 ExceptionHandlerHaltImpl.INSTANCE
             );
 
@@ -193,20 +222,87 @@ public class HibernateSchemaExporter implements SchemaExporter {
             };
 
             switch (action) {
-                case CREATE -> tool.getSchemaCreator(settings)
+                case CREATE -> tool.getSchemaCreator(activeSettings)
                     .doCreation(metadata, options, ContributableMatcher.ALL, sourceDescriptor, targetDescriptor);
-                case DROP -> tool.getSchemaDropper(settings)
+                case DROP -> tool.getSchemaDropper(activeSettings)
                     .doDrop(metadata, options, ContributableMatcher.ALL, sourceDescriptor, targetDescriptor);
                 case BOTH -> {
-                    tool.getSchemaDropper(settings)
+                    tool.getSchemaDropper(activeSettings)
                         .doDrop(metadata, options, ContributableMatcher.ALL, sourceDescriptor, targetDescriptor);
-                    tool.getSchemaCreator(settings)
+                    tool.getSchemaCreator(activeSettings)
                         .doCreation(metadata, options, ContributableMatcher.ALL, sourceDescriptor, targetDescriptor);
                 }
             }
         } finally {
+            if (exportRegistry != null) {
+                StandardServiceRegistryBuilder.destroy(exportRegistry);
+            }
             StandardServiceRegistryBuilder.destroy(serviceRegistry);
         }
+    }
+
+    private static Set<String> resolveOwnedTableNames(Metadata metadata, List<String> ownedEntityClassNames) {
+        Set<String> ownedClasses = new HashSet<>(ownedEntityClassNames);
+        Set<String> ownedTables = new HashSet<>();
+
+        for (PersistentClass pc : metadata.getEntityBindings()) {
+            if (ownedClasses.contains(pc.getClassName())) {
+                ownedTables.add(pc.getTable().getName());
+                pc.getJoins().forEach(join -> ownedTables.add(join.getTable().getName()));
+                pc.getProperties().forEach(prop -> {
+                    if (prop.getValue() instanceof Collection collection && collection.getCollectionTable() != null) {
+                        ownedTables.add(collection.getCollectionTable().getName());
+                    }
+                });
+            }
+        }
+        return ownedTables;
+    }
+
+    private static SchemaFilterProvider createOwnedTablesFilterProvider(Set<String> ownedTables) {
+        SchemaFilter filter = new SchemaFilter() {
+            @Override
+            public boolean includeNamespace(Namespace namespace) {
+                return true;
+            }
+
+            @Override
+            public boolean includeTable(Table table) {
+                return ownedTables.contains(table.getName());
+            }
+
+            @Override
+            public boolean includeSequence(Sequence sequence) {
+                return true;
+            }
+        };
+
+        return new SchemaFilterProvider() {
+            @Override
+            public SchemaFilter getCreateFilter() {
+                return filter;
+            }
+
+            @Override
+            public SchemaFilter getDropFilter() {
+                return filter;
+            }
+
+            @Override
+            public SchemaFilter getTruncatorFilter() {
+                return filter;
+            }
+
+            @Override
+            public SchemaFilter getMigrateFilter() {
+                return filter;
+            }
+
+            @Override
+            public SchemaFilter getValidateFilter() {
+                return filter;
+            }
+        };
     }
 
 }
