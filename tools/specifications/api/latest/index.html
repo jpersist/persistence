@@ -25,7 +25,7 @@ loadScripts(document, 'script');</script>
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
-<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.2.0</div></div>
+<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.3.0</div></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
 <li class="nav-bar-cell1-rev">Overview</li>
 <li><a href="io.github.jpersist.tools.api/module-summary.html">Module</a></li>
@@ -55,7 +55,7 @@ loadScripts(document, 'script');</script>
 <p>
     The <strong>Persistence Tools API</strong> module (<code>io.github.jpersist.tools.api</code>) provides
     vendor-agnostic abstractions and Service Provider Interfaces (SPI) for build-time validation,
-    entity model linting, query parsing, schema verification, offline DDL export, and bytecode enhancement
+    entity model linting, query parsing, schema verification, modular cross-project offline DDL export, and bytecode enhancement
     of JPA persistence artifacts.
 </p>
 <p>
@@ -108,7 +108,8 @@ loadScripts(document, 'script');</script>
     <li>
         <strong><a href="io.github.jpersist.tools.api/persistence/tools/SchemaExporter.html" title="interface in persistence.tools"><code>SchemaExporter</code></a></strong> &mdash; Exports offline DDL scripts
         (<a href="io.github.jpersist.tools.api/persistence/tools/SchemaExporter.Action.html#CREATE"><code>CREATE</code></a>, <a href="io.github.jpersist.tools.api/persistence/tools/SchemaExporter.Action.html#DROP"><code>DROP</code></a>,
-        or <a href="io.github.jpersist.tools.api/persistence/tools/SchemaExporter.Action.html#BOTH"><code>BOTH</code></a>) from entity metadata without requiring a live database connection.
+        or <a href="io.github.jpersist.tools.api/persistence/tools/SchemaExporter.Action.html#BOTH"><code>BOTH</code></a>) from entity metadata without requiring a live database connection,
+        with support for modular cross-project DDL generation referencing external entities.
     </li>
     <li>
         <strong><a href="io.github.jpersist.tools.api/persistence/tools/SchemaExporter.Action.html" title="enum class in persistence.tools"><code>SchemaExporter.Action</code></a></strong> &mdash; Enumeration defining the DDL generation scope.
@@ -150,7 +151,7 @@ loadScripts(document, 'script');</script>
     </li>
     <li>
         <strong><a href="io.github.jpersist.tools.api/persistence/tools/spi/SchemaExporterFactory.html" title="interface in persistence.tools.spi"><code>SchemaExporterFactory</code></a></strong> &mdash; Factory SPI for creating
-        offline DDL schema exporters with default or custom dialect and formatting settings.
+        offline DDL schema exporters with default or custom dialect, formatting settings, and modular cross-project entity references.
     </li>
     <li>
         <strong><a href="io.github.jpersist.tools.api/persistence/tools/spi/PersistenceLinterFactory.html" title="interface in persistence.tools.spi"><code>PersistenceLinterFactory</code></a></strong> &mdash; Generic base factory SPI
@@ -187,7 +188,9 @@ loadScripts(document, 'script');</script>
         <a href="io.github.jpersist.tools.api/persistence/tools/spi/SchemaValidatorFactory.html#newSchemaValidator(java.util.List)"><code>newSchemaValidator(java.util.List)</code></a>
     </li>
     <li>
-        <a href="io.github.jpersist.tools.api/persistence/tools/spi/SchemaExporterFactory.html#newSchemaExporter(java.util.List,java.util.Map)"><code>SchemaExporterFactory.newSchemaExporter(java.util.List, java.util.Map)</code></a> and
+        <a href="io.github.jpersist.tools.api/persistence/tools/spi/SchemaExporterFactory.html#newSchemaExporter(java.util.List,java.util.List,java.util.Map)"><code>SchemaExporterFactory.newSchemaExporter(java.util.List, java.util.List, java.util.Map)</code></a>,
+        <a href="io.github.jpersist.tools.api/persistence/tools/spi/SchemaExporterFactory.html#newSchemaExporter(java.util.List,java.util.List)"><code>SchemaExporterFactory.newSchemaExporter(java.util.List, java.util.List)</code></a>,
+        <a href="io.github.jpersist.tools.api/persistence/tools/spi/SchemaExporterFactory.html#newSchemaExporter(java.util.List,java.util.Map)"><code>SchemaExporterFactory.newSchemaExporter(java.util.List, java.util.Map)</code></a>, and
         <a href="io.github.jpersist.tools.api/persistence/tools/spi/SchemaExporterFactory.html#newSchemaExporter(java.util.List)"><code>SchemaExporterFactory.newSchemaExporter(java.util.List)</code></a>
     </li>
 </ul>
@@ -276,6 +279,24 @@ SchemaExporter exporter = factory.newSchemaExporter(
 // Export CREATE DDL statements to a destination file
 exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/create.sql"));
 </code></pre>
+<p>
+    For multi-module or cross-project architectures, exporters support <strong>modular cross-project DDL export</strong>.
+    Pass owned entity class names along with external referenced entity class names so that cross-module associations
+    and foreign keys are fully resolved in the metamodel while generated DDL statements are restricted exclusively
+    to the owned entities:
+</p>
+<pre><code>
+SchemaExporterFactory factory = SchemaExporterFactory.newSchemaExporterFactory("3.1");
+SchemaExporter exporter = factory.newSchemaExporter(
+    List.of("com.example.order.model.Order", "com.example.order.model.OrderItem"),
+    List.of("com.example.customer.model.Customer"),
+    Map.of("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect",
+           "hibernate.format_sql", "true")
+);
+
+// Exports DDL only for Order and OrderItem (and owned join/collection tables), excluding Customer
+exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/order-schema.sql"));
+</code></pre>
 
 <h2 id="java-platform-module-system-jpms--heading">Java Platform Module System (JPMS)</h2>
 <p>
@@ -297,10 +318,10 @@ exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/create.sql"
 <h2 id="package-summary-heading">Package Summary</h2>
 <dl>
     <dt><a href="io.github.jpersist.tools.api/persistence/tools/package-summary.html"><code>persistence.tools</code></a></dt>
-    <dd>Public contracts for persistence bytecode enhancement, entity model linting, query parsing, schema validation, and offline DDL schema export.</dd>
+    <dd>Public contracts for persistence bytecode enhancement, entity model linting, query parsing, schema validation, and modular cross-project offline DDL schema export.</dd>
 
     <dt><a href="io.github.jpersist.tools.api/persistence/tools/spi/package-summary.html"><code>persistence.tools.spi</code></a></dt>
-    <dd>Service Provider Interfaces (SPI) and dynamic discovery mechanisms for persistence tooling providers.</dd>
+    <dd>Service Provider Interfaces (SPI) and dynamic discovery mechanisms for persistence tooling providers, including modular cross-project DDL export.</dd>
 </dl></div>
 <div id="all-modules-table">
 <div class="caption"><span>Modules</span></div>

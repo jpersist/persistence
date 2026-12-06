@@ -25,7 +25,7 @@ loadScripts(document, 'script');</script>
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
-<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.2.0</div></div>
+<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.3.0</div></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
 <li><a href="../../../index.html">Overview</a></li>
 <li><a href="../../module-summary.html">Module</a></li>
@@ -97,6 +97,13 @@ loadScripts(document, 'script');</script>
  (such as table definitions, primary keys, foreign key constraints, and indexes) or schema teardown
  statements tailored to a configured database dialect.</p>
 
+ <h2 id="modular-cross-project-ddl-export-heading">Modular Cross-Project DDL Export</h2>
+ <p>In multi-module and cross-project architectures where entity classes in one module reference
+ entity classes defined in another module or shared library, exporters support modular schema generation.
+ External entity classes referenced across projects can be registered in the metamodel to resolve
+ associations and foreign keys, while restricting generated DDL statements strictly to the target module's
+ owned entities (excluding tables belonging to external referenced entities).</p>
+
  <h2 id="usage-example-heading">Usage Example</h2>
  <pre><code>
  SchemaExporterFactory factory = SchemaExporterFactory.newSchemaExporterFactory("3.1");
@@ -107,6 +114,17 @@ loadScripts(document, 'script');</script>
 
  // Export schema creation statements to a DDL file
  exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/create-schema.sql"));
+ </code></pre>
+
+ <h2 id="modular-cross-project-usage-example-heading">Modular Cross-Project Usage Example</h2>
+ <pre><code>
+ SchemaExporterFactory factory = SchemaExporterFactory.newSchemaExporterFactory("3.1");
+ SchemaExporter exporter = factory.newSchemaExporter(
+     List.of("com.example.order.model.Order", "com.example.order.model.OrderItem"),
+     List.of("com.example.customer.model.Customer"),
+     Map.of("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect")
+ );
+ exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/order-schema.sql"));
  </code></pre></div>
 <dl class="notes">
 <dt>Since:</dt>

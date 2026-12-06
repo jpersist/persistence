@@ -25,7 +25,7 @@ loadScripts(document, 'script');</script>
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
-<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.2.0</div></div>
+<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.3.0</div></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
 <li><a href="../../../../index.html">Overview</a></li>
 <li><a href="../../../module-summary.html">Module</a></li>
@@ -106,6 +106,13 @@ extends <a href="PersistenceServiceProvider.html" title="interface in persistenc
  <p>In JPMS environments, provider modules register their implementation with
  <code>provides persistence.tools.spi.SchemaExporterFactory</code> in <code>module-info.java</code>.</p>
 
+ <h2 id="modular-cross-project-ddl-export-heading">Modular Cross-Project DDL Export</h2>
+ <p>For multi-module or cross-project architectures where entity classes in one module reference
+ entity classes defined in another module or shared library, factory methods accepting <code>referencedEntityClassNames</code>
+ (such as <a href="#newSchemaExporter(java.util.List,java.util.List,java.util.Map)"><code>newSchemaExporter(List, List, Map)</code></a>) allow all participating entity types to be registered
+ in the persistence metamodel to resolve cross-entity relationships (e.g., foreign keys and join tables),
+ while restricting generated DDL statements strictly to the target module's owned entities.</p>
+
  <h2 id="usage-example-heading">Usage Example</h2>
  <pre><code>
  SchemaExporterFactory factory = SchemaExporterFactory.newSchemaExporterFactory("3.1");
@@ -115,6 +122,17 @@ extends <a href="PersistenceServiceProvider.html" title="interface in persistenc
             "hibernate.format_sql", "true")
  );
  exporter.export(SchemaExporter.Action.BOTH, new File("build/schema/ddl.sql"));
+ </code></pre>
+
+ <h2 id="modular-cross-project-usage-example-heading">Modular Cross-Project Usage Example</h2>
+ <pre><code>
+ SchemaExporterFactory factory = SchemaExporterFactory.newSchemaExporterFactory("3.1");
+ SchemaExporter exporter = factory.newSchemaExporter(
+     List.of("com.example.order.model.Order", "com.example.order.model.OrderItem"),
+     List.of("com.example.customer.model.Customer"),
+     Map.of("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect")
+ );
+ exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/order-module-schema.sql"));
  </code></pre></div>
 <dl class="notes">
 <dt>Since:</dt>
@@ -146,10 +164,27 @@ extends <a href="PersistenceServiceProvider.html" title="interface in persistenc
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Creates a new <a href="../SchemaExporter.html" title="interface in persistence.tools"><code>SchemaExporter</code></a> configured with the provider's default offline settings.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="../SchemaExporter.html" title="interface in persistence.tools">SchemaExporter</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#newSchemaExporter(java.util.List,java.util.Map)" class="member-name-link">newSchemaExporter</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;entityClassNames,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../SchemaExporter.html" title="interface in persistence.tools">SchemaExporter</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#newSchemaExporter(java.util.List,java.util.List)" class="member-name-link">newSchemaExporter</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;entityClassNames,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;referencedEntityClassNames)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Creates a new <a href="../SchemaExporter.html" title="interface in persistence.tools"><code>SchemaExporter</code></a> configured with the provider's default offline settings
+ that generates DDL exclusively for <code>entityClassNames</code> while registering
+ <code>referencedEntityClassNames</code> in the metamodel to resolve cross-module associations.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="../SchemaExporter.html" title="interface in persistence.tools">SchemaExporter</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#newSchemaExporter(java.util.List,java.util.List,java.util.Map)" class="member-name-link">newSchemaExporter</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;entityClassNames,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;referencedEntityClassNames,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&nbsp;settings)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Creates a new <a href="../SchemaExporter.html" title="interface in persistence.tools"><code>SchemaExporter</code></a> configured with custom provider settings
+ that generates DDL exclusively for <code>entityClassNames</code> while registering
+ <code>referencedEntityClassNames</code> in the metamodel to resolve cross-module associations.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="../SchemaExporter.html" title="interface in persistence.tools">SchemaExporter</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#newSchemaExporter(java.util.List,java.util.Map)" class="member-name-link">newSchemaExporter</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;entityClassNames,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&nbsp;settings)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Creates a new <a href="../SchemaExporter.html" title="interface in persistence.tools"><code>SchemaExporter</code></a> configured with custom provider settings.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static <a href="SchemaExporterFactory.html" title="interface in persistence.tools.spi">SchemaExporterFactory</a></code></div>
@@ -205,7 +240,7 @@ extends <a href="PersistenceServiceProvider.html" title="interface in persistenc
 <li>
 <section class="detail" id="newSchemaExporter(java.util.List,java.util.Map)">
 <h3>newSchemaExporter</h3>
-<div class="member-signature"><span class="return-type"><a href="../SchemaExporter.html" title="interface in persistence.tools">SchemaExporter</a></span>&nbsp;<span class="element-name">newSchemaExporter</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;entityClassNames,
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../SchemaExporter.html" title="interface in persistence.tools">SchemaExporter</a></span>&nbsp;<span class="element-name">newSchemaExporter</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;entityClassNames,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&nbsp;settings)</span></div>
 <div class="block">Creates a new <a href="../SchemaExporter.html" title="interface in persistence.tools"><code>SchemaExporter</code></a> configured with custom provider settings.</div>
 <dl class="notes">
@@ -215,6 +250,49 @@ extends <a href="PersistenceServiceProvider.html" title="interface in persistenc
                          merged over default offline settings</dd>
 <dt>Returns:</dt>
 <dd>a configured <a href="../SchemaExporter.html" title="interface in persistence.tools"><code>SchemaExporter</code></a> instance</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="newSchemaExporter(java.util.List,java.util.List)">
+<h3>newSchemaExporter</h3>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="../SchemaExporter.html" title="interface in persistence.tools">SchemaExporter</a></span>&nbsp;<span class="element-name">newSchemaExporter</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;entityClassNames,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;referencedEntityClassNames)</span></div>
+<div class="block">Creates a new <a href="../SchemaExporter.html" title="interface in persistence.tools"><code>SchemaExporter</code></a> configured with the provider's default offline settings
+ that generates DDL exclusively for <code>entityClassNames</code> while registering
+ <code>referencedEntityClassNames</code> in the metamodel to resolve cross-module associations.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>entityClassNames</code> - the fully qualified names of the owned JPA entity classes to export</dd>
+<dd><code>referencedEntityClassNames</code> - the fully qualified names of external JPA entity classes referenced
+                                   by owned entities (excluded from generated DDL statements)</dd>
+<dt>Returns:</dt>
+<dd>a configured <a href="../SchemaExporter.html" title="interface in persistence.tools"><code>SchemaExporter</code></a> instance</dd>
+<dt>Since:</dt>
+<dd>4.3.0</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="newSchemaExporter(java.util.List,java.util.List,java.util.Map)">
+<h3>newSchemaExporter</h3>
+<div class="member-signature"><span class="return-type"><a href="../SchemaExporter.html" title="interface in persistence.tools">SchemaExporter</a></span>&nbsp;<span class="element-name">newSchemaExporter</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;entityClassNames,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;referencedEntityClassNames,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&nbsp;settings)</span></div>
+<div class="block">Creates a new <a href="../SchemaExporter.html" title="interface in persistence.tools"><code>SchemaExporter</code></a> configured with custom provider settings
+ that generates DDL exclusively for <code>entityClassNames</code> while registering
+ <code>referencedEntityClassNames</code> in the metamodel to resolve cross-module associations.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>entityClassNames</code> - the fully qualified names of the owned JPA entity classes to export</dd>
+<dd><code>referencedEntityClassNames</code> - the fully qualified names of external JPA entity classes referenced
+                                   by owned entities (excluded from generated DDL statements)</dd>
+<dd><code>settings</code> - provider-specific configuration properties (such as dialect or schema options)
+                                   merged over default offline settings</dd>
+<dt>Returns:</dt>
+<dd>a configured <a href="../SchemaExporter.html" title="interface in persistence.tools"><code>SchemaExporter</code></a> instance</dd>
+<dt>Since:</dt>
+<dd>4.3.0</dd>
 </dl>
 </section>
 </li>
