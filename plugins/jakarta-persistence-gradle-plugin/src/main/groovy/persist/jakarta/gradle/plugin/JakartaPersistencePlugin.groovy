@@ -1,7 +1,6 @@
 package persist.jakarta.gradle.plugin
 
 import groovy.xml.XmlParser
-import org.gradle.api.NamedDomainObjectProvider
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.artifacts.component.ModuleComponentSelector
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
@@ -20,6 +19,10 @@ import org.gradle.api.plugins.JavaPlugin
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.language.jvm.tasks.ProcessResources
+import org.objectweb.asm.AnnotationVisitor
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.Opcodes
 import persist.jakarta.gradle.extension.DDLActionSpec
 import persist.jakarta.gradle.extension.PersistenceExtension
 import persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata
@@ -29,6 +32,9 @@ import persist.jakarta.gradle.task.LintNamedQueries
 import persist.jakarta.gradle.task.ProcessPersistenceDescriptor
 import persist.jakarta.gradle.task.ValidatePersistenceSchema
 import persistence.tools.SchemaExporter
+
+import java.util.jar.JarEntry
+import java.util.jar.JarFile
 
 /**
  * Gradle plugin that manages Jakarta Persistence (JPA) descriptor generation.
@@ -256,7 +262,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
                 configureLintNamedQueriesTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
 
-                configureGeneratePersistenceDDLTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
+                configureGeneratePersistenceDDLTask(project, sourceSet, extension, discoveredClassesProvider, jarFileConfigProvider, persistenceToolsFilesProvider)
 
                 configureValidatePersistenceSchemaTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
             }
@@ -278,7 +284,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                                                                   SourceSet sourceSet,
                                                                   PersistenceExtension extension,
                                                                   Provider<List<String>> discoveredClassesProvider,
-                                                                  NamedDomainObjectProvider<Configuration> jarFileConfigProvider) {
+                                                                  Provider<Configuration> jarFileConfigProvider) {
         // Register standard descriptors processor task
         def processTaskName = sourceSet.getTaskName('process', 'PersistenceDescriptor')
         def processTaskProvider = project.tasks.register(processTaskName, ProcessPersistenceDescriptor) { task ->
@@ -572,6 +578,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * @param sourceSet                     The Java source set being configured.
      * @param extension                     The persistence extension holding the {@code ddl} configuration.
      * @param discoveredClassesProvider     Lazy provider emitting discovered JPA entity class names.
+     * @param jarFileConfigProvider         Lazy provider for the jar-file dependency configuration.
      * @param persistenceToolsFilesProvider Lazy provider emitting the resolved Persistence Tools classpath.
      * @since 1.10.0
      */
@@ -580,6 +587,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         SourceSet sourceSet,
         PersistenceExtension extension,
         Provider<List<String>> discoveredClassesProvider,
+        Provider<Configuration> jarFileConfigProvider,
         Provider<Configuration> persistenceToolsFilesProvider
     ) {
         String aggregatorTaskName = sourceSet.getTaskName('generate', 'PersistenceDDL')
@@ -590,6 +598,11 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
         def dialectsProp = extension.ddl.dialects
         def registeredSpecs = extension.ddl.actions.registeredSpecs
+
+        def referencedClassesProvider = jarFileConfigProvider.zip(extension.version) { Configuration jarConfig, String activeVersion ->
+            def namespacePrefix = isLegacyJpaVersion(activeVersion) ? 'javax' : 'jakarta'
+            return discoverJpaClassesFromJars(jarConfig, namespacePrefix)
+        }
 
         // 1. Register the top-level lifecycle aggregator task upfront so it is always visible
         //    in './gradlew tasks' and can be wired into custom build pipelines before afterEvaluate.
@@ -686,6 +699,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                         task.jpaVersion.set(extension.version)
                         task.action.set(actionSpec.exportAction)
                         task.discoveredEntityClasses.set(discoveredClassesProvider)
+                        task.referencedEntityClasses.set(referencedClassesProvider)
                         task.settings.set(mergedSettingsProvider)
                         task.classesDir.set(sourceSet.java.destinationDirectory)
                         task.outputFile.set(outputFileProvider)
@@ -694,6 +708,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                         task.classpath.from(sourceSet.output.classesDirs)
                         task.classpath.from(project.configurations.named(sourceSet.compileClasspathConfigurationName))
                         task.classpath.from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
+                        task.classpath.from(jarFileConfigProvider)
                         task.classpath.from(persistenceToolsFilesProvider)
                     }
 
@@ -932,6 +947,56 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         }
 
         return new ArrayList<>(discoveredClasses)
+    }
+
+    /**
+     * Scans all resolved {@code .jar} archives in the given {@code jarFile} configuration
+     * via ASM bytecode inspection and returns sorted, unique fully qualified class names
+     * annotated with JPA managed-type annotations ({@code @Entity}, {@code @Embeddable},
+     * {@code @MappedSuperclass}, {@code @Converter}) matching the active JPA namespace.
+     *
+     * @param jarFileConfig   The resolved {@code jarFile} dependency configuration.
+     * @param namespacePrefix The persistence namespace prefix ({@code "jakarta"} or {@code "javax"}).
+     * @return A sorted list of discovered external JPA managed class names.
+     * @since 1.11.0
+     */
+    private static List<String> discoverJpaClassesFromJars(Configuration jarFileConfig, String namespacePrefix) {
+        if (jarFileConfig == null || jarFileConfig.isEmpty()) {
+            return []
+        }
+
+        Set<String> targetDescriptors = [
+            "L${namespacePrefix}/persistence/Entity;",
+            "L${namespacePrefix}/persistence/Embeddable;",
+            "L${namespacePrefix}/persistence/MappedSuperclass;",
+            "L${namespacePrefix}/persistence/Converter;"
+        ] as Set<String>
+
+        Set<String> discovered = new TreeSet<>()
+        jarFileConfig.files.each { File file ->
+            if (file.exists() && file.name.endsWith('.jar')) {
+                new JarFile(file).withCloseable { JarFile jar ->
+                    jar.entries().each { JarEntry entry ->
+                        if (!entry.directory && entry.name.endsWith('.class') && entry.name != 'module-info.class') {
+                            jar.getInputStream(entry).withCloseable { InputStream is ->
+                                ClassReader reader = new ClassReader(is)
+                                String binaryName = reader.className
+                                reader.accept(new ClassVisitor(Opcodes.ASM9) {
+                                    @Override
+                                    AnnotationVisitor visitAnnotation(String desc, boolean visible) {
+                                        if (targetDescriptors.contains(desc)) {
+                                            discovered.add(binaryName.replace('/', '.'))
+                                        }
+                                        return null
+                                    }
+                                }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return new ArrayList<>(discovered)
     }
 
     /**

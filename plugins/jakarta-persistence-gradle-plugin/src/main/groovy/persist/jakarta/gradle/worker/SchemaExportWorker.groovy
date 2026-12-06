@@ -58,6 +58,14 @@ interface SchemaExportParameters extends WorkParameters {
     ListProperty<String> getDiscoveredEntityClasses()
 
     /**
+     * The list of external referenced entity class names discovered from {@code <jar-file>} dependencies.
+     *
+     * @return The list property tracking external referenced entity class names.
+     * @since 1.11.0
+     */
+    ListProperty<String> getReferencedEntityClasses()
+
+    /**
      * Vendor-specific exporter configuration settings.
      *
      * @return The map property tracking exporter settings.
@@ -93,6 +101,7 @@ abstract class SchemaExportWorker implements WorkAction<SchemaExportParameters> 
         def jpaVersion = parameters.jpaVersion.get()
         def exportAction = SchemaExporter.Action.valueOf(parameters.action.get())
         def entityClasses = parameters.discoveredEntityClasses.get()
+        def referencedClasses = parameters.referencedEntityClasses.getOrElse([])
         def providerSettings = parameters.settings.getOrElse([:])
         def destinationFile = parameters.outputFile.get().asFile
 
@@ -101,7 +110,7 @@ abstract class SchemaExportWorker implements WorkAction<SchemaExportParameters> 
         SchemaExporter exporter
         try {
             SchemaExporterFactory factory = Helper.resolveExporterFactory(jpaVersion)
-            exporter = factory.newSchemaExporter(entityClasses, providerSettings)
+            exporter = factory.newSchemaExporter(entityClasses, referencedClasses, providerSettings)
         } catch (Exception e) {
             throw new GradleException("JPersist DDL Export failed during SchemaExporter initialization.", e)
         }

@@ -74,6 +74,18 @@ abstract class GeneratePersistenceDDL extends DefaultTask {
     abstract ListProperty<String> getDiscoveredEntityClasses()
 
     /**
+     * External JPA entity class names discovered from {@code <jar-file>} dependencies
+     * that must be loaded into the persistence metamodel to resolve foreign keys
+     * without emitting DDL statements for their tables.
+     *
+     * @return The lazy list property tracking external referenced entity class names.
+     * @since 1.11.0
+     */
+    @Optional
+    @Input
+    abstract ListProperty<String> getReferencedEntityClasses()
+
+    /**
      * Vendor-specific exporter settings (e.g., {@code hibernate.dialect}).
      *
      * @return The lazy map property tracking vendor-specific exporter settings.
@@ -124,6 +136,7 @@ abstract class GeneratePersistenceDDL extends DefaultTask {
         def version = getJpaVersion().get()
         def actionName = getAction().get().name()
         def entities = getDiscoveredEntityClasses().getOrElse([])
+        def referencedEntities = getReferencedEntityClasses().getOrElse([])
         def settingsMap = getSettings().getOrElse([:])
         def file = getOutputFile().get().asFile
 
@@ -139,6 +152,7 @@ abstract class GeneratePersistenceDDL extends DefaultTask {
             params.jpaVersion.set(version)
             params.action.set(actionName)
             params.discoveredEntityClasses.set(entities)
+            params.referencedEntityClasses.set(referencedEntities)
             params.settings.set(settingsMap)
             params.outputFile.set(file)
         }
