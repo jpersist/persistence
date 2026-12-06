@@ -40,15 +40,21 @@ class HibernateSchemaExporterTest {
         "hibernate.javax.persistence.tools.model.StockMovement"
     );
 
+    private static final List<String> ORDER_ENTITY_CLASS_NAMES = List.of(
+        "hibernate.javax.persistence.tools.model.Customer",
+        "hibernate.javax.persistence.tools.model.Order",
+        "hibernate.javax.persistence.tools.model.OrderItem"
+    );
+
     @Test
     void of_withNullEntityClassNames_throwsNullPointerException() {
-        assertThatThrownBy(() -> HibernateSchemaExporter.of(null, Collections.emptyMap(), getClass().getClassLoader()))
+        assertThatThrownBy(() -> HibernateSchemaExporter.of(null, null, Collections.emptyMap(), getClass().getClassLoader()))
             .isInstanceOf(NullPointerException.class);
     }
 
     @Test
     void of_withNullClassLoader_throwsNullPointerException() {
-        assertThatThrownBy(() -> HibernateSchemaExporter.of(List.of("SomeClass"), Collections.emptyMap(), null))
+        assertThatThrownBy(() -> HibernateSchemaExporter.of(List.of("SomeClass"), null, Collections.emptyMap(), null))
             .isInstanceOf(NullPointerException.class);
     }
 
@@ -56,6 +62,7 @@ class HibernateSchemaExporterTest {
     void export_withNullAction_throwsNullPointerException(@TempDir Path tempDir) {
         HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
             MODEL_ENTITY_CLASS_NAMES,
+            Collections.emptyList(),
             Collections.emptyMap(),
             getClass().getClassLoader()
         );
@@ -73,6 +80,7 @@ class HibernateSchemaExporterTest {
     void export_withNullTargets_throwsNullPointerException() {
         HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
             MODEL_ENTITY_CLASS_NAMES,
+            Collections.emptyList(),
             Collections.emptyMap(),
             getClass().getClassLoader()
         );
@@ -89,6 +97,7 @@ class HibernateSchemaExporterTest {
     void export_createActionToWriter_generatesTableCreationStatements() throws IOException {
         HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
             MODEL_ENTITY_CLASS_NAMES,
+            Collections.emptyList(),
             Collections.emptyMap(),
             getClass().getClassLoader()
         );
@@ -108,6 +117,7 @@ class HibernateSchemaExporterTest {
     void export_dropActionToWriter_generatesTableDropStatements() throws IOException {
         HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
             MODEL_ENTITY_CLASS_NAMES,
+            Collections.emptyList(),
             Collections.emptyMap(),
             getClass().getClassLoader()
         );
@@ -128,6 +138,7 @@ class HibernateSchemaExporterTest {
     void export_bothActionToWriter_generatesDropAndCreateStatements() throws IOException {
         HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
             MODEL_ENTITY_CLASS_NAMES,
+            Collections.emptyList(),
             Collections.emptyMap(),
             getClass().getClassLoader()
         );
@@ -145,6 +156,7 @@ class HibernateSchemaExporterTest {
     void export_createActionToOutputStream_generatesTableCreationStatements() throws IOException {
         HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
             MODEL_ENTITY_CLASS_NAMES,
+            Collections.emptyList(),
             Collections.emptyMap(),
             getClass().getClassLoader()
         );
@@ -164,6 +176,7 @@ class HibernateSchemaExporterTest {
     void export_dropActionToOutputStream_generatesTableDropStatements() throws IOException {
         HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
             MODEL_ENTITY_CLASS_NAMES,
+            Collections.emptyList(),
             Collections.emptyMap(),
             getClass().getClassLoader()
         );
@@ -180,6 +193,7 @@ class HibernateSchemaExporterTest {
     void export_bothActionToOutputStream_generatesDropAndCreateStatements() throws IOException {
         HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
             MODEL_ENTITY_CLASS_NAMES,
+            Collections.emptyList(),
             Collections.emptyMap(),
             getClass().getClassLoader()
         );
@@ -197,6 +211,7 @@ class HibernateSchemaExporterTest {
     void export_createActionToFile_generatesTableCreationStatements(@TempDir Path tempDir) throws IOException {
         HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
             MODEL_ENTITY_CLASS_NAMES,
+            Collections.emptyList(),
             Collections.emptyMap(),
             getClass().getClassLoader()
         );
@@ -218,6 +233,7 @@ class HibernateSchemaExporterTest {
     void export_dropActionToFile_generatesTableDropStatements(@TempDir Path tempDir) throws IOException {
         HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
             MODEL_ENTITY_CLASS_NAMES,
+            Collections.emptyList(),
             Collections.emptyMap(),
             getClass().getClassLoader()
         );
@@ -236,6 +252,7 @@ class HibernateSchemaExporterTest {
     void export_bothActionToFile_generatesDropAndCreateStatements(@TempDir Path tempDir) throws IOException {
         HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
             MODEL_ENTITY_CLASS_NAMES,
+            Collections.emptyList(),
             Collections.emptyMap(),
             getClass().getClassLoader()
         );
@@ -255,6 +272,7 @@ class HibernateSchemaExporterTest {
     void export_withCustomSettings_appliesSettingsSuccessfully() throws IOException {
         HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
             MODEL_ENTITY_CLASS_NAMES,
+            null,
             Map.of("hibernate.format_sql", "false"),
             getClass().getClassLoader()
         );
@@ -264,6 +282,54 @@ class HibernateSchemaExporterTest {
         String ddl = writer.toString();
 
         assertThat(ddl).isNotEmpty();
+    }
+
+    @Test
+    void export_createWithReferencedEntities_emitsOwnedTablesAndForeignKeysOnly() throws IOException {
+        HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
+            ORDER_ENTITY_CLASS_NAMES,
+            List.of("hibernate.javax.persistence.tools.model.Product"),
+            Collections.emptyMap(),
+            getClass().getClassLoader()
+        );
+
+        StringWriter writer = new StringWriter();
+        exporter.export(SchemaExporter.Action.CREATE, writer);
+        String ddl = writer.toString();
+
+        // Owned tables and foreign keys (including FK to external Product) must be present
+        assertThat(ddl)
+            .containsIgnoringCase("create table Customer")
+            .containsIgnoringCase("create table customer_order")
+            .containsIgnoringCase("create table order_item")
+            .containsIgnoringCase("foreign key")
+            .containsIgnoringCase("references Customer")
+            .containsIgnoringCase("references customer_order")
+            .containsIgnoringCase("references Product");
+
+        // External referenced table must NOT be created
+        assertThat(ddl)
+            .doesNotContainIgnoringCase("create table Product");
+    }
+
+    @Test
+    void export_dropWithReferencedEntities_dropsOwnedTablesOnly() throws IOException {
+        HibernateSchemaExporter exporter = HibernateSchemaExporter.of(
+            ORDER_ENTITY_CLASS_NAMES,
+            List.of("hibernate.javax.persistence.tools.model.Product"),
+            Collections.emptyMap(),
+            getClass().getClassLoader()
+        );
+
+        StringWriter writer = new StringWriter();
+        exporter.export(SchemaExporter.Action.DROP, writer);
+        String ddl = writer.toString();
+
+        assertThat(ddl)
+            .containsIgnoringCase("Customer")
+            .containsIgnoringCase("customer_order")
+            .containsIgnoringCase("order_item")
+            .doesNotContainIgnoringCase("Product");
     }
 
 }

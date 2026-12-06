@@ -236,4 +236,27 @@ public class HibernateUtil {
         return new OutputStreamWriter(stream, StandardCharsets.UTF_8);
     }
 
+    /**
+     * Combines owned entity class names and referenced external entity class names
+     * into a deduplicated list for metadata registration.
+     *
+     * <p>Used during modular cross-project DDL export to register all involved entity
+     * classes in the Hibernate metadata so that cross-module associations can be resolved.</p>
+     *
+     * @param entityClassNames           entities owned by the target module; must not be {@code null}
+     * @param referencedEntityClassNames external entities referenced via associations; may be {@code null}
+     * @return an unmodifiable deduplicated list containing all entity class names
+     * @throws NullPointerException if {@code entityClassNames} is {@code null}
+     * @since 1.3.0
+     */
+    public static List<String> combineEntityClassNames(List<String> entityClassNames,
+                                                       List<String> referencedEntityClassNames) {
+        Objects.requireNonNull(entityClassNames, "entityClassNames must not be null");
+        Set<String> combined = new LinkedHashSet<>(entityClassNames);
+        if (referencedEntityClassNames != null) {
+            combined.addAll(referencedEntityClassNames);
+        }
+        return List.copyOf(combined);
+    }
+
 }

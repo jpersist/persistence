@@ -2,6 +2,28 @@
 
 All notable changes to the **Persistence Tools Libraries** are documented in this file.
 
+## 4.3.0 - 2026-12-06
+
+### 📦 Released Module Versions
+
+| Module | Artifact | Version |
+| :--- | :--- | :--- |
+| **`persistence-tools-api`** | `io.github.jpersist.tools:persistence-tools-api` | `4.3.0` |
+| **`hibernate-base-persistence-tools`** | `io.github.jpersist.tools:hibernate-base-persistence-tools` | `1.3.0` |
+| **`hibernate-orm-persistence-tools`** | `io.github.jpersist.tools:hibernate-orm-persistence-tools` | `2.3.0` |
+| **`hibernate-persistence-tools`** | `io.github.jpersist.tools:hibernate-persistence-tools` | `1.3.0` |
+| **`persistence-tools-bom`** | `io.github.jpersist.tools:persistence-tools-bom` | `4.3.0` |
+
+### 🚀 New Features & Improvements
+* **Cross-Module DDL Export (`persistence-tools-api`):** Added `newSchemaExporter(List<String>, List<String>)` and `newSchemaExporter(List<String>, List<String>, Map<String, Object>)` overloads to `SchemaExporterFactory` to support modular DDL generation where owned entities reference external entities (`referencedEntityClassNames`) ([#186](https://github.com/jpersist/persistence/issues/186)).
+* **Filtered Schema Export (`hibernate-base-persistence-tools`, `hibernate-orm-persistence-tools`, `hibernate-persistence-tools`):** Added `HibernateUtil.combineEntityClassNames(...)` and implemented `SchemaFilterProvider` filtering in `HibernateSchemaExporter` so `CREATE` and `DROP` DDL statements are emitted exclusively for owned entity tables while preserving foreign key constraints to referenced external entities ([#187](https://github.com/jpersist/persistence/issues/187)).
+
+### 🐛 Bug Fixes
+* **Hibernate 5 Offline Metadata Fix (`hibernate-persistence-tools`):** Enforced `hibernate.temp.use_jdbc_metadata_defaults = "false"` in `HibernateSchemaExporter` to suppress `HHH000342` connection metadata warnings during offline DDL generation ([#187](https://github.com/jpersist/persistence/issues/187)).
+
+### 🛠️ Build & Maintenance
+* **Release Alignment & Documentation:** Bumped module versions to `4.3.0` / `1.3.0` / `2.3.0` and updated `README.md` with modular cross-project DDL export usage examples ([#188](https://github.com/jpersist/persistence/issues/188)).
+
 ## 4.2.0 - 2026-11-24
 
 ### 📦 Released Module Versions

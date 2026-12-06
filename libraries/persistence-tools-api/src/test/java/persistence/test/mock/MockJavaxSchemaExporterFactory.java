@@ -31,7 +31,7 @@ public class MockJavaxSchemaExporterFactory extends MockJavaxPersistenceServiceP
     }
 
     @Override
-    public SchemaExporter newSchemaExporter(List<String> entityClassNames, Map<String, Object> settings) {
+    public SchemaExporter newSchemaExporter(List<String> entityClassNames, List<String> referencedEntityClassNames, Map<String, Object> settings) {
         return new SchemaExporter() {
             @Override
             public void export(Action action, File file) {

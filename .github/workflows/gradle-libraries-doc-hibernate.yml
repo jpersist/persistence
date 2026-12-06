@@ -15,6 +15,9 @@ on:
         description: 'Published Persistence Tools API version for cross-linking'
         required: false
         type: string
+    secrets:
+      JPERSIST_BOT_TOKEN:
+        required: true
   workflow_dispatch:
     inputs:
       providerModule:
@@ -144,7 +147,7 @@ jobs:
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
-          github_token: ${{ secrets.JPERSIST_BOT_TOKEN }}
+          personal_token: ${{ secrets.JPERSIST_BOT_TOKEN }}
           publish_dir: ./site
           destination_dir: .
           keep_files: true

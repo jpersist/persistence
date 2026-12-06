@@ -28,7 +28,8 @@
  *   <li>{@link hibernate.javax.persistence.tools.provider.HibernateEntityModelLinterFactory} &ndash;
  *       service provider for {@link persistence.tools.spi.EntityModelLinterFactory}.</li>
  *   <li>{@link hibernate.javax.persistence.tools.provider.HibernateSchemaExporterFactory} &ndash;
- *       service provider for {@link persistence.tools.spi.SchemaExporterFactory}.</li>
+ *       service provider for {@link persistence.tools.spi.SchemaExporterFactory} supporting modular
+ *       cross-project DDL export.</li>
  *   <li>{@link hibernate.javax.persistence.tools.provider.HibernateEnhancerProvider} &ndash;
  *       service provider for {@link persistence.tools.spi.EnhancerProvider}.</li>
  *   <li>{@link hibernate.javax.persistence.tools.provider.HibernateNamedObjectParserFactory} &ndash;

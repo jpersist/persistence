@@ -25,7 +25,8 @@
  *   <li>{@link hibernate.javax.persistence.tools.HibernateEntityModelLinter} &ndash; inspects
  *       Java Persistence entities for structural defects, mapping anti-patterns, and bad practices.</li>
  *   <li>{@link hibernate.javax.persistence.tools.HibernateSchemaExporter} &ndash; generates
- *       offline database schema DDL scripts ({@code CREATE}, {@code DROP}, or {@code BOTH}) from entity mappings.</li>
+ *       offline database schema DDL scripts ({@code CREATE}, {@code DROP}, or {@code BOTH}) from entity mappings,
+ *       supporting modular cross-project DDL export with schema filtering for owned tables.</li>
  *   <li>{@link hibernate.javax.persistence.tools.HibernateEnhancer} &ndash; transforms
  *       compiled entity class bytes using Hibernate&nbsp;5 bytecode enhancement.</li>
  *   <li>{@link hibernate.javax.persistence.tools.HibernateNamedObjectParser} &ndash; compiles

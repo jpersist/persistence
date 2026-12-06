@@ -20,7 +20,7 @@
 <p>
     The <strong>Persistence Tools API</strong> module ({@code io.github.jpersist.tools.api}) provides
     vendor-agnostic abstractions and Service Provider Interfaces (SPI) for build-time validation,
-    entity model linting, query parsing, schema verification, offline DDL export, and bytecode enhancement
+    entity model linting, query parsing, schema verification, modular cross-project offline DDL export, and bytecode enhancement
     of JPA persistence artifacts.
 </p>
 <p>
@@ -73,7 +73,8 @@
     <li>
         <strong>{@link persistence.tools.SchemaExporter}</strong> &mdash; Exports offline DDL scripts
         ({@link persistence.tools.SchemaExporter.Action#CREATE CREATE}, {@link persistence.tools.SchemaExporter.Action#DROP DROP},
-        or {@link persistence.tools.SchemaExporter.Action#BOTH BOTH}) from entity metadata without requiring a live database connection.
+        or {@link persistence.tools.SchemaExporter.Action#BOTH BOTH}) from entity metadata without requiring a live database connection,
+        with support for modular cross-project DDL generation referencing external entities.
     </li>
     <li>
         <strong>{@link persistence.tools.SchemaExporter.Action}</strong> &mdash; Enumeration defining the DDL generation scope.
@@ -115,7 +116,7 @@
     </li>
     <li>
         <strong>{@link persistence.tools.spi.SchemaExporterFactory}</strong> &mdash; Factory SPI for creating
-        offline DDL schema exporters with default or custom dialect and formatting settings.
+        offline DDL schema exporters with default or custom dialect, formatting settings, and modular cross-project entity references.
     </li>
     <li>
         <strong>{@link persistence.tools.spi.PersistenceLinterFactory}</strong> &mdash; Generic base factory SPI
@@ -152,7 +153,9 @@
         {@link persistence.tools.spi.SchemaValidatorFactory#newSchemaValidator(java.util.List)}
     </li>
     <li>
-        {@link persistence.tools.spi.SchemaExporterFactory#newSchemaExporter(java.util.List, java.util.Map)} and
+        {@link persistence.tools.spi.SchemaExporterFactory#newSchemaExporter(java.util.List, java.util.List, java.util.Map)},
+        {@link persistence.tools.spi.SchemaExporterFactory#newSchemaExporter(java.util.List, java.util.List)},
+        {@link persistence.tools.spi.SchemaExporterFactory#newSchemaExporter(java.util.List, java.util.Map)}, and
         {@link persistence.tools.spi.SchemaExporterFactory#newSchemaExporter(java.util.List)}
     </li>
 </ul>
@@ -241,6 +244,24 @@ SchemaExporter exporter = factory.newSchemaExporter(
 // Export CREATE DDL statements to a destination file
 exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/create.sql"));
 }</pre>
+<p>
+    For multi-module or cross-project architectures, exporters support <strong>modular cross-project DDL export</strong>.
+    Pass owned entity class names along with external referenced entity class names so that cross-module associations
+    and foreign keys are fully resolved in the metamodel while generated DDL statements are restricted exclusively
+    to the owned entities:
+</p>
+<pre>{@code
+SchemaExporterFactory factory = SchemaExporterFactory.newSchemaExporterFactory("3.1");
+SchemaExporter exporter = factory.newSchemaExporter(
+    List.of("com.example.order.model.Order", "com.example.order.model.OrderItem"),
+    List.of("com.example.customer.model.Customer"),
+    Map.of("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect",
+           "hibernate.format_sql", "true")
+);
+
+// Exports DDL only for Order and OrderItem (and owned join/collection tables), excluding Customer
+exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/order-schema.sql"));
+}</pre>
 
 <h2>Java Platform Module System (JPMS)</h2>
 <p>
@@ -262,10 +283,10 @@ exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/create.sql"
 <h2>Package Summary</h2>
 <dl>
     <dt>{@link persistence.tools}</dt>
-    <dd>Public contracts for persistence bytecode enhancement, entity model linting, query parsing, schema validation, and offline DDL schema export.</dd>
+    <dd>Public contracts for persistence bytecode enhancement, entity model linting, query parsing, schema validation, and modular cross-project offline DDL schema export.</dd>
 
     <dt>{@link persistence.tools.spi}</dt>
-    <dd>Service Provider Interfaces (SPI) and dynamic discovery mechanisms for persistence tooling providers.</dd>
+    <dd>Service Provider Interfaces (SPI) and dynamic discovery mechanisms for persistence tooling providers, including modular cross-project DDL export.</dd>
 </dl>
 </body>
 </html>

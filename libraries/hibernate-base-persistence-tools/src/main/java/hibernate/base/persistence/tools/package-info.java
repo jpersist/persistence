@@ -30,7 +30,8 @@
  *       bytecode enhancement configuration options and their associated property keys.</li>
  *   <li>{@link hibernate.base.persistence.tools.HibernateUtil} &ndash; Shared utility methods for
  *       merging configuration settings, class loader creation, file-to-URL conversion, enhancer
- *       setting mapping, and offline DDL writer bridging.</li>
+ *       setting mapping, offline DDL writer bridging, and combining owned and referenced entity class
+ *       names for modular cross-project DDL export.</li>
  * </ul>
  *
  * @since 1.0.0

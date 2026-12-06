@@ -1,9 +1,6 @@
 name: Publish Persistence Tools Platform BOM to Maven Central
 
 on:
-  push:
-    tags:
-      - 'platform-v[0-9]+.[0-9]+.[0-9]+'
   workflow_call:
     inputs:
       tag:
