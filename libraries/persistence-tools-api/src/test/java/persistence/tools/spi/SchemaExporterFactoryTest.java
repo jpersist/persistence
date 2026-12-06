@@ -58,7 +58,7 @@ class SchemaExporterFactoryTest {
 
     public static class CustomJakartaSchemaExporterFactory implements SchemaExporterFactory {
         @Override
-        public SchemaExporter newSchemaExporter(List<String> entityClassNames, Map<String, Object> settings) {
+        public SchemaExporter newSchemaExporter(List<String> entityClassNames, List<String> referencedEntityClassNames, Map<String, Object> settings) {
             return NOOP_EXPORTER;
         }
 
@@ -70,7 +70,7 @@ class SchemaExporterFactoryTest {
 
     public static class CustomJavaxSchemaExporterFactory implements SchemaExporterFactory {
         @Override
-        public SchemaExporter newSchemaExporter(List<String> entityClassNames, Map<String, Object> settings) {
+        public SchemaExporter newSchemaExporter(List<String> entityClassNames, List<String> referencedEntityClassNames, Map<String, Object> settings) {
             return NOOP_EXPORTER;
         }
 
@@ -115,11 +115,13 @@ class SchemaExporterFactoryTest {
     void newSchemaExporter_withDefaultSettings_delegatesToOverloadedMethod() {
         AtomicReference<Map<String, Object>> capturedSettings = new AtomicReference<>();
         AtomicReference<List<String>> capturedClasses = new AtomicReference<>();
+        AtomicReference<List<String>> capturedReferencedClasses = new AtomicReference<>();
 
         SchemaExporterFactory factory = new SchemaExporterFactory() {
             @Override
-            public SchemaExporter newSchemaExporter(List<String> entityClassNames, Map<String, Object> settings) {
+            public SchemaExporter newSchemaExporter(List<String> entityClassNames, List<String> referencedEntityClassNames, Map<String, Object> settings) {
                 capturedClasses.set(entityClassNames);
+                capturedReferencedClasses.set(referencedEntityClassNames);
                 capturedSettings.set(settings);
                 return NOOP_EXPORTER;
             }
@@ -135,6 +137,7 @@ class SchemaExporterFactoryTest {
 
         assertThat(exporter).isNotNull();
         assertThat(capturedClasses.get()).isEqualTo(classNames);
+        assertThat(capturedReferencedClasses.get()).isNotNull().isEmpty();
         assertThat(capturedSettings.get()).isNotNull().isEmpty();
     }
 
@@ -142,11 +145,13 @@ class SchemaExporterFactoryTest {
     void newSchemaExporter_withCustomSettings_passesSettingsCorrectly() {
         AtomicReference<Map<String, Object>> capturedSettings = new AtomicReference<>();
         AtomicReference<List<String>> capturedClasses = new AtomicReference<>();
+        AtomicReference<List<String>> capturedReferencedClasses = new AtomicReference<>();
 
         SchemaExporterFactory factory = new SchemaExporterFactory() {
             @Override
-            public SchemaExporter newSchemaExporter(List<String> entityClassNames, Map<String, Object> settings) {
+            public SchemaExporter newSchemaExporter(List<String> entityClassNames, List<String> referencedEntityClassNames, Map<String, Object> settings) {
                 capturedClasses.set(entityClassNames);
+                capturedReferencedClasses.set(referencedEntityClassNames);
                 capturedSettings.set(settings);
                 return NOOP_EXPORTER;
             }
@@ -163,7 +168,39 @@ class SchemaExporterFactoryTest {
 
         assertThat(exporter).isNotNull();
         assertThat(capturedClasses.get()).isEqualTo(classNames);
+        assertThat(capturedReferencedClasses.get()).isNotNull().isEmpty();
         assertThat(capturedSettings.get()).isEqualTo(settings);
+    }
+
+    @Test
+    void newSchemaExporter_withReferencedEntities_delegatesToOverloadedMethod() {
+        AtomicReference<Map<String, Object>> capturedSettings = new AtomicReference<>();
+        AtomicReference<List<String>> capturedClasses = new AtomicReference<>();
+        AtomicReference<List<String>> capturedReferencedClasses = new AtomicReference<>();
+
+        SchemaExporterFactory factory = new SchemaExporterFactory() {
+            @Override
+            public SchemaExporter newSchemaExporter(List<String> entityClassNames, List<String> referencedEntityClassNames, Map<String, Object> settings) {
+                capturedClasses.set(entityClassNames);
+                capturedReferencedClasses.set(referencedEntityClassNames);
+                capturedSettings.set(settings);
+                return NOOP_EXPORTER;
+            }
+
+            @Override
+            public String getSupportedNamespace() {
+                return "jakarta";
+            }
+        };
+
+        List<String> classNames = List.of("com.example.User", "com.example.Order");
+        List<String> referencedClassNames = List.of("com.example.Role", "com.example.Permission");
+        SchemaExporter exporter = factory.newSchemaExporter(classNames, referencedClassNames);
+
+        assertThat(exporter).isNotNull();
+        assertThat(capturedClasses.get()).isEqualTo(classNames);
+        assertThat(capturedReferencedClasses.get()).isEqualTo(referencedClassNames);
+        assertThat(capturedSettings.get()).isNotNull().isEmpty();
     }
 
     @Test

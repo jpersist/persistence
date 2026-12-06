@@ -57,7 +57,7 @@ public interface SchemaExporterFactory extends PersistenceServiceProvider {
      * @return a configured {@link SchemaExporter} instance
      */
     default SchemaExporter newSchemaExporter(List<String> entityClassNames) {
-        return newSchemaExporter(entityClassNames, Map.of());
+        return newSchemaExporter(entityClassNames, List.of(), Map.of());
     }
 
     /**
@@ -68,7 +68,41 @@ public interface SchemaExporterFactory extends PersistenceServiceProvider {
      *                         merged over default offline settings
      * @return a configured {@link SchemaExporter} instance
      */
-    SchemaExporter newSchemaExporter(List<String> entityClassNames, Map<String, Object> settings);
+    default SchemaExporter newSchemaExporter(List<String> entityClassNames, Map<String, Object> settings) {
+        return newSchemaExporter(entityClassNames, List.of(), settings);
+    }
+
+    /**
+     * Creates a new {@link SchemaExporter} configured with the provider's default offline settings
+     * that generates DDL exclusively for {@code entityClassNames} while registering
+     * {@code referencedEntityClassNames} in the metamodel to resolve cross-module associations.
+     *
+     * @param entityClassNames           the fully qualified names of the owned JPA entity classes to export
+     * @param referencedEntityClassNames the fully qualified names of external JPA entity classes referenced
+     *                                   by owned entities (excluded from generated DDL statements)
+     * @return a configured {@link SchemaExporter} instance
+     * @since 4.3.0
+     */
+    default SchemaExporter newSchemaExporter(List<String> entityClassNames, List<String> referencedEntityClassNames) {
+        return newSchemaExporter(entityClassNames, referencedEntityClassNames, Map.of());
+    }
+
+    /**
+     * Creates a new {@link SchemaExporter} configured with custom provider settings
+     * that generates DDL exclusively for {@code entityClassNames} while registering
+     * {@code referencedEntityClassNames} in the metamodel to resolve cross-module associations.
+     *
+     * @param entityClassNames           the fully qualified names of the owned JPA entity classes to export
+     * @param referencedEntityClassNames the fully qualified names of external JPA entity classes referenced
+     *                                   by owned entities (excluded from generated DDL statements)
+     * @param settings                   provider-specific configuration properties (such as dialect or schema options)
+     *                                   merged over default offline settings
+     * @return a configured {@link SchemaExporter} instance
+     * @since 4.3.0
+     */
+    SchemaExporter newSchemaExporter(List<String> entityClassNames,
+                                     List<String> referencedEntityClassNames,
+                                     Map<String, Object> settings);
 
     /**
      * Discovers and returns a {@link SchemaExporterFactory} supporting the given JPA specification version
