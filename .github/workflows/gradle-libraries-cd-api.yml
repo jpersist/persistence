@@ -1,9 +1,6 @@
 name: Publish Persistence Tools API to Maven Central
 
 on:
-  push:
-    tags:
-      - 'api-v[0-9]+.[0-9]+.[0-9]+'
   workflow_call:
     inputs:
       tag:

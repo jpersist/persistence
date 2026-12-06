@@ -129,5 +129,6 @@ jobs:
     uses: ./.github/workflows/gradle-libraries-doc-api.yml
     with:
       tag: api-v${{ needs.release.outputs.release_version }}
+    secrets: inherit
     permissions:
       contents: write

@@ -36,6 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     outputs:
+      provider_module: ${{ github.event.inputs.providerModule }}
       release_version: ${{ steps.versions.outputs.release_version }}
       tag_prefix: ${{ steps.versions.outputs.tag_prefix }}
       api_version: ${{ steps.context.outputs.api_version }}
@@ -208,6 +209,8 @@ jobs:
     uses: ./.github/workflows/gradle-libraries-doc-hibernate.yml
     with:
       tag: ${{ needs.release.outputs.tag_prefix }}${{ needs.release.outputs.release_version }}
+      providerModule: ${{ needs.release.outputs.provider_module }}
       releasedApiVersion: ${{ needs.release.outputs.api_version }}
+    secrets: inherit
     permissions:
       contents: write
