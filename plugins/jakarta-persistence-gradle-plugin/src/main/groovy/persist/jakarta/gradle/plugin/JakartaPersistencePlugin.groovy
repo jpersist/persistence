@@ -385,21 +385,30 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.reflectConfigFile.set(project.layout.buildDirectory.file("${basePath}/reflect-config.json"))
             task.resourceConfigFile.set(project.layout.buildDirectory.file("${basePath}/resource-config.json"))
 
-            task.mappingFiles.set(project.providers.provider {
+            task.resourceFiles.set(project.providers.provider {
                 Set<String> files = new LinkedHashSet<>()
 
-                // Auto-detect implicit JPA default mapping file (META-INF/orm.xml) if physically present
-                boolean hasDefaultOrmXml = resourceSrcDirs.any { File resDir ->
-                    new File(resDir, "META-INF/orm.xml").exists()
+                // Auto-detect JPA descriptor file (META-INF/persistence.xml) if physically present
+                boolean hasPersistenceXml = !units.matching { it.enabled.getOrElse(true) }.isEmpty() || resourceSrcDirs.any { File resDir ->
+                    new File(resDir, "META-INF/persistence.xml").exists()
                 }
 
-                if (hasDefaultOrmXml) {
-                    files.add("META-INF/orm.xml")
-                }
+                if (hasPersistenceXml) {
+                    files.add("META-INF/persistence.xml")
 
-                // Append any explicit <mapping-file> paths declared on enabled persistence units
-                units.matching { it.enabled.getOrElse(true) }.each { unit ->
-                    files.addAll(unit.mappingFiles.getOrElse([]))
+                    // Auto-detect implicit JPA default mapping file (META-INF/orm.xml) if physically present
+                    boolean hasDefaultOrmXml = resourceSrcDirs.any { File resDir ->
+                        new File(resDir, "META-INF/orm.xml").exists()
+                    }
+
+                    if (hasDefaultOrmXml) {
+                        files.add("META-INF/orm.xml")
+                    }
+
+                    // Append any explicit <mapping-file> paths declared on enabled persistence units
+                    units.matching { it.enabled.getOrElse(true) }.each { unit ->
+                        files.addAll(unit.mappingFiles.getOrElse([]))
+                    }
                 }
 
                 return files
