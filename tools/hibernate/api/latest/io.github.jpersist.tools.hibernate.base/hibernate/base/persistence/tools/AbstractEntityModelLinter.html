@@ -25,7 +25,7 @@ loadScripts(document, 'script');</script>
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
-<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v1.2.0</div></div>
+<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v1.3.0</div></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
 <li><a href="../../../../../index.html">Overview</a></li>
 <li><a href="../../../../module-summary.html">Module</a></li>
@@ -93,7 +93,7 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>All Implemented Interfaces:</dt>
-<dd><code><a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link">EntityModelLinter</a></code>, <code><a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/PersistenceLinter.html" title="class or interface in persistence.tools" class="external-link">PersistenceLinter</a></code></dd>
+<dd><code><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link">EntityModelLinter</a></code>, <code><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/PersistenceLinter.html" title="class or interface in persistence.tools" class="external-link">PersistenceLinter</a></code></dd>
 </dl>
 <dl class="notes">
 <dt>Direct Known Subclasses:</dt>
@@ -102,8 +102,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public abstract class </span><span class="element-name type-name-label">AbstractEntityModelLinter</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
-implements <a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link">EntityModelLinter</a></span></div>
-<div class="block">Base template implementation of <a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link"><code>EntityModelLinter</code></a> that executes
+implements <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link">EntityModelLinter</a></span></div>
+<div class="block">Base template implementation of <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link"><code>EntityModelLinter</code></a> that executes
  namespace-agnostic Java reflection rules and delegates JPA-specific metamodel
  inspection to concrete Hibernate provider subclasses.
 
@@ -123,9 +123,9 @@ implements <a href="https://jpersist.github.io/persistence/tools/specifications/
 <dt>See Also:</dt>
 <dd>
 <ul class="tag-list">
-<li><a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link"><code>EntityModelLinter</code></a></li>
+<li><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link"><code>EntityModelLinter</code></a></li>
 <li><a href="EntityLintRule.html" title="enum class in hibernate.base.persistence.tools"><code>EntityLintRule</code></a></li>
-<li><a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a></li>
+<li><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a></li>
 </ul>
 </dd>
 </dl>
@@ -172,12 +172,12 @@ implements <a href="https://jpersist.github.io/persistence/tools/specifications/
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the unmodifiable list of fully-qualified entity class names to be inspected.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link">LintDiagnostic</a>&gt;</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link">LintDiagnostic</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#lint()" class="member-name-link">lint</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>protected abstract void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#lintEntityModel(java.lang.Class,java.util.List)" class="member-name-link">lintEntityModel</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt;&nbsp;entityClass,
- <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link">LintDiagnostic</a>&gt;&nbsp;diagnostics)</code></div>
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link">LintDiagnostic</a>&gt;&nbsp;diagnostics)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Hook for concrete Hibernate 5 (<code>javax</code>) and Hibernate ORM 6 (<code>jakarta</code>)
  implementations to inspect JPA annotations and Hibernate boot metadata.</div>
@@ -248,16 +248,16 @@ implements <a href="https://jpersist.github.io/persistence/tools/specifications/
 <li>
 <section class="detail" id="lint()">
 <h3>lint</h3>
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link">LintDiagnostic</a>&gt;</span>&nbsp;<span class="element-name">lint</span>()</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link">LintDiagnostic</a>&gt;</span>&nbsp;<span class="element-name">lint</span>()</div>
 <div class="block">
 
  <p>Executes common structural reflection checks across all configured entity classes and invokes
  <a href="#lintEntityModel(java.lang.Class,java.util.List)"><code>lintEntityModel(Class, List)</code></a> for JPA-specific inspections.</p></div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html#lint()" title="class or interface in persistence.tools" class="external-link">lint</a></code>&nbsp;in interface&nbsp;<code><a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link">EntityModelLinter</a></code></dd>
+<dd><code><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html#lint()" title="class or interface in persistence.tools" class="external-link">lint</a></code>&nbsp;in interface&nbsp;<code><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link">EntityModelLinter</a></code></dd>
 <dt>Returns:</dt>
-<dd>an unmodifiable list of discovered <a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a> findings</dd>
+<dd>an unmodifiable list of discovered <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a> findings</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if an entity class cannot be loaded by the configured class loader</dd>
 </dl>
@@ -267,13 +267,13 @@ implements <a href="https://jpersist.github.io/persistence/tools/specifications/
 <section class="detail" id="lintEntityModel(java.lang.Class,java.util.List)">
 <h3>lintEntityModel</h3>
 <div class="member-signature"><span class="modifiers">protected abstract</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">lintEntityModel</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt;&nbsp;entityClass,
- <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link">LintDiagnostic</a>&gt;&nbsp;diagnostics)</span></div>
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link">LintDiagnostic</a>&gt;&nbsp;diagnostics)</span></div>
 <div class="block">Hook for concrete Hibernate 5 (<code>javax</code>) and Hibernate ORM 6 (<code>jakarta</code>)
  implementations to inspect JPA annotations and Hibernate boot metadata.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>entityClass</code> - the loaded entity class being inspected</dd>
-<dd><code>diagnostics</code> - mutable list to collect discovered <a href="https://jpersist.github.io/persistence/tools/specifications/api/4.2.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a> findings</dd>
+<dd><code>diagnostics</code> - mutable list to collect discovered <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a> findings</dd>
 </dl>
 </section>
 </li>
