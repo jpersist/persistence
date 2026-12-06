@@ -29,6 +29,13 @@ import java.io.Writer;
  * (such as table definitions, primary keys, foreign key constraints, and indexes) or schema teardown
  * statements tailored to a configured database dialect.</p>
  *
+ * <h2>Modular Cross-Project DDL Export</h2>
+ * <p>In multi-module and cross-project architectures where entity classes in one module reference
+ * entity classes defined in another module or shared library, exporters support modular schema generation.
+ * External entity classes referenced across projects can be registered in the metamodel to resolve
+ * associations and foreign keys, while restricting generated DDL statements strictly to the target module's
+ * owned entities (excluding tables belonging to external referenced entities).</p>
+ *
  * <h2>Usage Example</h2>
  * <pre>{@code
  * SchemaExporterFactory factory = SchemaExporterFactory.newSchemaExporterFactory("3.1");
@@ -39,6 +46,17 @@ import java.io.Writer;
  *
  * // Export schema creation statements to a DDL file
  * exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/create-schema.sql"));
+ * }</pre>
+ *
+ * <h2>Modular Cross-Project Usage Example</h2>
+ * <pre>{@code
+ * SchemaExporterFactory factory = SchemaExporterFactory.newSchemaExporterFactory("3.1");
+ * SchemaExporter exporter = factory.newSchemaExporter(
+ *     List.of("com.example.order.model.Order", "com.example.order.model.OrderItem"),
+ *     List.of("com.example.customer.model.Customer"),
+ *     Map.of("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect")
+ * );
+ * exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/order-schema.sql"));
  * }</pre>
  *
  * @since 4.2.0

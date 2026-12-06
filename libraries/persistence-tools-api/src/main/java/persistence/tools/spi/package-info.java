@@ -34,7 +34,8 @@
  *   <li>{@link persistence.tools.spi.SchemaValidatorFactory} &ndash; factory SPI for creating
  *       {@link persistence.tools.SchemaValidator} instances.</li>
  *   <li>{@link persistence.tools.spi.SchemaExporterFactory} &ndash; factory SPI for creating
- *       {@link persistence.tools.SchemaExporter} instances.</li>
+ *       {@link persistence.tools.SchemaExporter} instances with support for custom settings
+ *       and modular cross-project entity references.</li>
  *   <li>{@link persistence.tools.spi.EnhancerProvider} &ndash; SPI for creating
  *       {@link persistence.tools.Enhancer} instances.</li>
  * </ul>

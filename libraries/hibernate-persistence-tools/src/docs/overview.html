@@ -23,7 +23,7 @@
     {@code "javax"} namespace) using <strong>Hibernate&nbsp;5</strong>.
 </p>
 <p>
-    This module provides build-time bytecode enhancement, entity model linting, offline DDL schema export,
+    This module provides build-time bytecode enhancement, entity model linting, modular cross-project offline DDL schema export,
     AST-based query and stored procedure validation, and JDBC database schema verification for applications
     running on Java EE / {@code javax.persistence} baselines.
 </p>
@@ -75,6 +75,12 @@
     offline database schema DDL scripts (<code>CREATE</code>, <code>DROP</code>, or <code>BOTH</code>) directly from
     Java Persistence entity mappings targeting {@link java.io.File}, {@link java.io.OutputStream}, or {@link java.io.Writer}
     destinations without requiring an active database connection.
+</p>
+<p>
+    It also supports <strong>modular cross-project DDL export</strong>: when external entity classes are passed via
+    {@code referencedEntityClassNames}, all entities are registered in the Hibernate {@link org.hibernate.boot.Metadata}
+    to resolve cross-module relationships and foreign key constraints, while an internal {@link org.hibernate.tool.schema.spi.SchemaFilterProvider}
+    restricts table creation and drop statements exclusively to owned entities (including their secondary and collection tables).
 </p>
 
 <h2>Configuration &amp; Settings Reference</h2>
@@ -247,6 +253,15 @@
         </td>
     </tr>
     <tr>
+        <td><code>hibernate.hbm2ddl.filter_provider</code></td>
+        <td>Dynamic</td>
+        <td><code>SchemaFilterProvider</code></td>
+        <td>
+            Automatically configured during modular cross-project export when external referenced
+            entities are present to restrict generated table DDL statements to owned entities.
+        </td>
+    </tr>
+    <tr>
         <td><code>hibernate.connection.provider_class</code></td>
         <td><b>Enforced</b></td>
         <td><code>...internal.NoOpConnectionProvider</code></td>
@@ -278,6 +293,7 @@
     <li>
         {@link persistence.tools.spi.SchemaExporterFactory} &mdash; implemented by
         {@link io.github.jpersist.tools.hibernate/hibernate.javax.persistence.tools.provider.HibernateSchemaExporterFactory}
+        (supporting modular cross-project DDL export)
     </li>
     <li>
         {@link persistence.tools.spi.EnhancerProvider} &mdash; implemented by
@@ -313,10 +329,10 @@ module com.example.domain {
 <h2>Package Summary</h2>
 <dl>
     <dt>{@link io.github.jpersist.tools.hibernate/hibernate.javax.persistence.tools}</dt>
-    <dd>Hibernate&nbsp;5 implementations of bytecode enhancement, entity model linting, offline schema export, query parsing, and schema validation.</dd>
+    <dd>Hibernate&nbsp;5 implementations of bytecode enhancement, entity model linting, modular cross-project offline schema export, query parsing, and schema validation.</dd>
 
     <dt>{@link io.github.jpersist.tools.hibernate/hibernate.javax.persistence.tools.provider}</dt>
-    <dd>ServiceLoader provider factories for Java Persistence tooling under Hibernate&nbsp;5.</dd>
+    <dd>ServiceLoader provider factories for Java Persistence tooling under Hibernate&nbsp;5, including modular cross-project DDL export.</dd>
 </dl>
 </body>
 </html>

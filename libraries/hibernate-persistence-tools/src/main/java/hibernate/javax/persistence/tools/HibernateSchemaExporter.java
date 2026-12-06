@@ -54,6 +54,15 @@ import java.util.Set;
  * settings provide offline dialect and formatting options, while connection invariants guarantee
  * that live database interactions remain disabled.</p>
  *
+ * <h2>Modular Cross-Project DDL Export</h2>
+ * <p>Supports modular cross-project schema export when external entity classes are provided via
+ * {@code referencedEntityClassNames}. All entity classes (both owned and referenced) are registered
+ * in the {@link org.hibernate.boot.Metadata} to correctly resolve cross-module entity relationships and foreign keys.
+ * When referenced entities are present, a schema filter (via {@link org.hibernate.tool.schema.spi.SchemaFilterProvider})
+ * is automatically registered to restrict table creation and drop statements exclusively to the tables,
+ * join tables, and collection tables owned by {@code entityClassNames}, filtering out tables belonging
+ * to external referenced entities.</p>
+ *
  * @since 1.2.0
  * @see SchemaExporter
  * @see hibernate.javax.persistence.tools.provider.HibernateSchemaExporterFactory
@@ -91,7 +100,11 @@ public class HibernateSchemaExporter implements SchemaExporter {
 
     /**
      * Creates a new {@code HibernateSchemaExporter} for the specified entity class names,
-     * configuration settings, and class loader.
+     * optional referenced entity class names, configuration settings, and class loader.
+     *
+     * <p>When {@code referencedEntityClassNames} is provided and non-empty, the exporter will register
+     * all entities to resolve relationships but will restrict DDL output to tables belonging to the
+     * owned {@code entityClassNames}.</p>
      *
      * @param entityClassNames           the list of fully-qualified entity class names to include; must not be {@code null}
      * @param referencedEntityClassNames the list of fully-qualified external entity class names referenced by owned entities; may be {@code null}
@@ -99,6 +112,7 @@ public class HibernateSchemaExporter implements SchemaExporter {
      * @param classLoader                the class loader used to load entity classes and resources; must not be {@code null}
      * @return a new {@code HibernateSchemaExporter} instance
      * @throws NullPointerException if {@code entityClassNames} or {@code classLoader} is {@code null}
+     * @since 1.3.0
      */
     public static HibernateSchemaExporter of(List<String> entityClassNames, List<String> referencedEntityClassNames, Map<String, Object> settings, ClassLoader classLoader) {
         return new HibernateSchemaExporter(entityClassNames, referencedEntityClassNames, settings, classLoader);

@@ -37,7 +37,8 @@
  *   <li>{@link persistence.tools.NamedObjectType} &ndash; enumerates the types of parsed
  *       persistence objects.</li>
  *   <li>{@link persistence.tools.SchemaExporter} &ndash; exports offline DDL scripts
- *       ({@code CREATE}, {@code DROP}, or {@code BOTH}) without a live database connection.</li>
+ *       ({@code CREATE}, {@code DROP}, or {@code BOTH}) without a live database connection,
+ *       including modular cross-project DDL export with external entity references.</li>
  *   <li>{@link persistence.tools.SchemaExporter.Action} &ndash; defines the scope of DDL
  *       statements to generate during schema export.</li>
  *   <li>{@link persistence.tools.SchemaValidator} &ndash; validates the entity metamodel

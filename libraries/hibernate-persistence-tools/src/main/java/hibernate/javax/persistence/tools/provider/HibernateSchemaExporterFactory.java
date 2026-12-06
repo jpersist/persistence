@@ -27,7 +27,9 @@ import java.util.Map;
  * Hibernate&nbsp;5 provider factory for {@link HibernateSchemaExporter}.
  *
  * <p>This factory is registered as a {@link java.util.ServiceLoader} provider and creates
- * {@link HibernateSchemaExporter} instances targeting the {@code "javax"} persistence namespace.</p>
+ * {@link HibernateSchemaExporter} instances targeting the {@code "javax"} persistence namespace.
+ * It supports modular cross-project DDL export by passing owned and referenced entity classes
+ * to the underlying schema exporter.</p>
  *
  * @since 1.2.0
  * @see HibernateSchemaExporter
@@ -43,7 +45,19 @@ public class HibernateSchemaExporterFactory extends HibernatePersistenceServiceP
         // Default no args constructor
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Creates a {@link HibernateSchemaExporter} targeting Hibernate&nbsp;5 with support for
+     * modular cross-project entity references, delegating class loading to the current thread's
+     * context class loader.</p>
+     *
+     * @param entityClassNames           fully qualified names of entity classes owned by the target module; must not be {@code null}
+     * @param referencedEntityClassNames fully qualified names of referenced external entity classes; may be {@code null}
+     * @param settings                   custom provider settings; may be {@code null}
+     * @return a new {@link SchemaExporter} instance
+     * @since 1.3.0
+     */
     @Override
     public SchemaExporter newSchemaExporter(List<String> entityClassNames, List<String> referencedEntityClassNames, Map<String, Object> settings) {
         return HibernateSchemaExporter.of(entityClassNames, referencedEntityClassNames, settings, Thread.currentThread().getContextClassLoader());

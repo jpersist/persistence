@@ -15,11 +15,11 @@ By decoupling tooling contracts from specific persistence providers, the core AP
 
 | Module | Artifact | Version | Description |
 |:---|:---|:---|:---|
-| **`persistence-tools-api`** | `io.github.jpersist.tools:persistence-tools-api` | `4.2.0` | Defines the vendor-agnostic public contracts and Service Provider Interfaces (SPIs): `PersistenceServiceProvider` (shared root), `PersistenceLinter` / `PersistenceLinterFactory` (generic linter base), `EntityModelLinter` / `EntityModelLinterFactory` (entity class linting), `NamedObjectParser` / `NamedObjectParserFactory` (named query & stored procedure validation; `AutoCloseable`), `SchemaValidator` / `SchemaValidatorFactory` (database schema validation), `SchemaExporter` / `SchemaExporterFactory` (offline DDL schema export), and `Enhancer` / `EnhancerProvider` (bytecode enhancement). Contains no vendor-specific implementation; provider modules are discovered dynamically at runtime via the Java `ServiceLoader` mechanism. |
-| **`hibernate-base-persistence-tools`** | `io.github.jpersist.tools:hibernate-base-persistence-tools` | `1.2.0` | Shared base module for Hibernate implementations. Provides base entity linting template (`AbstractEntityModelLinter`), standard linting rule catalog (`EntityLintRule`), common enhancement configuration options (`HibernateEnhancerOption`), and shared reflection, settings merging, DDL streaming, URL, and class-loading utilities (`HibernateUtil`). Transitively exposes `persistence-tools-api`. |
-| **`hibernate-orm-persistence-tools`** | `io.github.jpersist.tools:hibernate-orm-persistence-tools` | `2.2.0` | Jakarta Persistence (JPA 3.x / `jakarta.*` namespace) reference implementation. Powered by **Hibernate ORM 6** to inspect entity models for anti-patterns, export offline DDL schema scripts, compile JPQL queries into Semantic Query Model (SQM) trees, validate persistence schemas against a live database, and enhance entity bytecode. |
-| **`hibernate-persistence-tools`** | `io.github.jpersist.tools:hibernate-persistence-tools` | `1.2.0` | Legacy Java Persistence (JPA 2.x / `javax.*` namespace) reference implementation. Powered by **Hibernate 5** to inspect entity models for anti-patterns, export offline DDL schema scripts, validate JPQL queries using AST query translation, validate database schemas, and enhance entity bytecode. |
-| **`persistence-tools-bom`** | `io.github.jpersist.tools:persistence-tools-bom` | `4.2.0` | Bill of Materials (BOM) for convenient, aligned dependency management across all Persistence Tools modules. |
+| **`persistence-tools-api`** | `io.github.jpersist.tools:persistence-tools-api` | `4.3.0` | Defines the vendor-agnostic public contracts and Service Provider Interfaces (SPIs): `PersistenceServiceProvider` (shared root), `PersistenceLinter` / `PersistenceLinterFactory` (generic linter base), `EntityModelLinter` / `EntityModelLinterFactory` (entity class linting), `NamedObjectParser` / `NamedObjectParserFactory` (named query & stored procedure validation; `AutoCloseable`), `SchemaValidator` / `SchemaValidatorFactory` (database schema validation), `SchemaExporter` / `SchemaExporterFactory` (offline DDL schema export), and `Enhancer` / `EnhancerProvider` (bytecode enhancement). Contains no vendor-specific implementation; provider modules are discovered dynamically at runtime via the Java `ServiceLoader` mechanism. |
+| **`hibernate-base-persistence-tools`** | `io.github.jpersist.tools:hibernate-base-persistence-tools` | `1.3.0` | Shared base module for Hibernate implementations. Provides base entity linting template (`AbstractEntityModelLinter`), standard linting rule catalog (`EntityLintRule`), common enhancement configuration options (`HibernateEnhancerOption`), and shared reflection, settings merging, DDL streaming, URL, and class-loading utilities (`HibernateUtil`). Transitively exposes `persistence-tools-api`. |
+| **`hibernate-orm-persistence-tools`** | `io.github.jpersist.tools:hibernate-orm-persistence-tools` | `2.3.0` | Jakarta Persistence (JPA 3.x / `jakarta.*` namespace) reference implementation. Powered by **Hibernate ORM 6** to inspect entity models for anti-patterns, export offline DDL schema scripts, compile JPQL queries into Semantic Query Model (SQM) trees, validate persistence schemas against a live database, and enhance entity bytecode. |
+| **`hibernate-persistence-tools`** | `io.github.jpersist.tools:hibernate-persistence-tools` | `1.3.0` | Legacy Java Persistence (JPA 2.x / `javax.*` namespace) reference implementation. Powered by **Hibernate 5** to inspect entity models for anti-patterns, export offline DDL schema scripts, validate JPQL queries using AST query translation, validate database schemas, and enhance entity bytecode. |
+| **`persistence-tools-bom`** | `io.github.jpersist.tools:persistence-tools-bom` | `4.3.0` | Bill of Materials (BOM) for convenient, aligned dependency management across all Persistence Tools modules. |
 
 ---
 
@@ -31,7 +31,7 @@ By decoupling tooling contracts from specific persistence providers, the core AP
 
 ```groovy
 dependencies {
-    implementation platform('io.github.jpersist.tools:persistence-tools-bom:4.2.0')
+    implementation platform('io.github.jpersist.tools:persistence-tools-bom:4.3.0')
 
     // Vendor-agnostic Persistence Tools API
     implementation 'io.github.jpersist.tools:persistence-tools-api'
@@ -45,7 +45,7 @@ dependencies {
 
 ```groovy
 dependencies {
-    implementation platform('io.github.jpersist.tools:persistence-tools-bom:4.2.0')
+    implementation platform('io.github.jpersist.tools:persistence-tools-bom:4.3.0')
 
     // Vendor-agnostic Persistence Tools API
     implementation 'io.github.jpersist.tools:persistence-tools-api'
@@ -186,6 +186,35 @@ SchemaExporter exporter = factory.newSchemaExporter(entityClassNames, settings);
 // Export CREATE, DROP, or BOTH DDL statements to a File, OutputStream, or Writer
 exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/create-schema.sql"));
 exporter.export(SchemaExporter.Action.DROP, new File("build/schema/drop-schema.sql"));
+```
+
+#### Modular Cross-Project DDL Export
+
+In multi-module and cross-project architectures where entity classes in one module reference entities defined in another module or shared library, exporters support modular schema generation. Pass owned entity class names along with external referenced entity class names so that cross-module associations and foreign keys are fully resolved in the persistence metamodel, while restricting generated DDL statements strictly to the target module's owned entities (excluding tables belonging to external referenced entities):
+
+```java
+SchemaExporterFactory factory = SchemaExporterFactory.newSchemaExporterFactory("3.1");
+
+List<String> ownedEntities = List.of(
+    "com.example.order.model.Order",
+    "com.example.order.model.OrderItem"
+);
+List<String> referencedEntities = List.of(
+    "com.example.customer.model.Customer"
+);
+
+// Register both owned and referenced entities, restricting emitted DDL strictly to owned tables
+SchemaExporter exporter = factory.newSchemaExporter(
+    ownedEntities,
+    referencedEntities,
+    Map.of(
+        "hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect",
+        "hibernate.format_sql", "true"
+    )
+);
+
+// Exports DDL only for Order and OrderItem (and owned join/collection tables), excluding Customer
+exporter.export(SchemaExporter.Action.CREATE, new File("build/schema/order-schema.sql"));
 ```
 
 > **Tip:** Refer to the [Hibernate ORM 6 API Docs](https://jpersist.org/tools/hibernate-orm/api/latest/) and [Hibernate 5 API Docs](https://jpersist.org/tools/hibernate/api/latest/) for the complete configuration reference and precedence rules.
