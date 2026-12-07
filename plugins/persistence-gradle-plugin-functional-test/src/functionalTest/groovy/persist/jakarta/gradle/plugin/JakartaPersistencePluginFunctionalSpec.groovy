@@ -45,15 +45,15 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
     def "should generate a valid persistence.xml from scratch using Extension DSL"() {
         given: "a build script utilizing the persistence extension"
         def runner = createRunner()
-            .withArguments(':common-persistence-module:classes', '--stacktrace')
+            .withArguments(':basic-persistence-module:classes', '--stacktrace')
 
         when: "running the classes task"
         def result = runner.build()
 
         then: "the build succeeds and generates the correct xml file structural bindings"
-        result.task(":common-persistence-module:processPersistenceDescriptor").outcome == TaskOutcome.SUCCESS
+        result.task(":basic-persistence-module:processPersistenceDescriptor").outcome == TaskOutcome.SUCCESS
 
-        File outputFile = new File(testProjectDir.toFile(), "common-persistence-module/build/resources/main/META-INF/persistence.xml")
+        File outputFile = new File(testProjectDir.toFile(), "basic-persistence-module/build/resources/main/META-INF/persistence.xml")
         outputFile.exists()
 
         and: "the content matches the extension definitions precisely"
@@ -62,7 +62,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         root.attribute("version") == "3.0"
 
         Node unit = (Node) ((List<?>) root.get("persistence-unit"))[0]
-        unit.attribute("name") == "common-persistence-unit"
+        unit.attribute("name") == "basic-persistence-unit"
         unit.attribute("transaction-type") == "RESOURCE_LOCAL"
         // ((Node) ((List<?>) unit.get("description"))[0]).text() == "Generated unit context"
         ((Node) ((List<?>) unit.get("provider"))[0]).text() == "org.hibernate.jpa.HibernatePersistenceProvider"
@@ -70,7 +70,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         List<?> classesList = (List<?>) unit.get("class")
         classesList.size() == 1
-        ((Node) classesList.get(0)).text() == "com.example.entity.Identifiable"
+        ((Node) classesList.get(0)).text() == "com.example.model.Product"
 
         Node props = (Node) ((List<?>) unit.get("properties"))[0]
         Node prop = (Node) ((List<?>) props.get("property"))[0]
@@ -210,7 +210,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         def result = runner.build()
 
         then: "the core task and our newly introduced GraalVM task execute successfully"
-        result.task(":common-persistence-module:processPersistenceDescriptor").outcome == TaskOutcome.SUCCESS
+        result.task(":common-persistence-module:processPersistenceDescriptor").outcome == TaskOutcome.SKIPPED
         result.task(":common-persistence-module:generateJPAGraalVMMetadata").outcome == TaskOutcome.SUCCESS
 
         and: "the target reflect-config.json file is written to the correct namespaced location"
@@ -925,6 +925,103 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         def cleanReport = new JsonSlurper().parse(reportFile)
         cleanReport.errorCount == 0
+    }
+
+    def "should omit META-INF/persistence.xml from GraalVM resource-config.json for entity-only library modules without persistence context"() {
+        given: "common-persistence-module containing managed classes without any persistence.xml or persistenceUnits"
+        def runner = createRunner()
+            .withArguments(':common-persistence-module:generateJPAGraalVMMetadata', '--stacktrace')
+
+        when: "running generateJPAGraalVMMetadata"
+        def result = runner.build()
+
+        then: "the task succeeds and writes both reflect-config.json and resource-config.json"
+        result.task(":common-persistence-module:generateJPAGraalVMMetadata").outcome == TaskOutcome.SUCCESS
+
+        File resourceConfigFile = new File(
+            testProjectDir.toFile(),
+            "common-persistence-module/build/generated/graalvm-resources/main/META-INF/native-image/com/example/common-persistence-module/resource-config.json"
+        )
+        assert resourceConfigFile.exists()
+
+        def jsonSlurper = new JsonSlurper()
+        Map<String, Object> resourceConfig = (Map<String, Object>) jsonSlurper.parse(resourceConfigFile)
+        List<Map<String, String>> includes = (List<Map<String, String>>) resourceConfig.resources.includes
+        List<String> patterns = includes.collect { it.pattern }
+
+        and: "managed class bytecode resource is registered while META-INF/persistence.xml is omitted"
+        patterns.contains("\\Qcom/example/entity/Identifiable.class\\E")
+        !patterns.contains("\\QMETA-INF/persistence.xml\\E")
+    }
+
+    def "should generate cross-module offline SQL DDL scripts including foreign keys without duplicating jarFile entity tables"() {
+        given: "an isolated local build cache and offline DDL configuration on bookstore-service-module referencing bookstore-persistence-module"
+        File localBuildCacheDir = new File(testProjectDir.toFile(), "local-build-cache-cross-module-ddl")
+        new File(testProjectDir.toFile(), "settings.gradle") << """
+            buildCache {
+                local {
+                    directory = file('${localBuildCacheDir.absolutePath.replace('\\', '/')}')
+                }
+            }
+        """
+
+        File serviceBuildFile = new File(testProjectDir.toFile(), "bookstore-service-module/build.gradle")
+        serviceBuildFile << """
+
+            persistence {
+                main {
+                    ddl {
+                        dialects = ['postgres']
+                        actions {
+                            create {
+                                fileName = 'service-create.sql'
+                                setting 'hibernate.format_sql', 'true'
+                            }
+                        }
+                    }
+                }
+            }
+        """.stripIndent()
+
+        when: "running generatePersistenceDDL on bookstore-service-module with --build-cache and --configuration-cache"
+        def firstResult = createRunner()
+            .withArguments(':bookstore-service-module:generatePersistenceDDL',
+                '--build-cache',
+                '--configuration-cache',
+                '--stacktrace')
+            .build()
+
+        then: "dependent jarFile archives are built and DDL generation succeeds"
+        firstResult.task(":common-persistence-module:jar").outcome in [TaskOutcome.SUCCESS, TaskOutcome.UP_TO_DATE]
+        firstResult.task(":bookstore-persistence-module:jar").outcome in [TaskOutcome.SUCCESS, TaskOutcome.UP_TO_DATE]
+        firstResult.task(":bookstore-service-module:generatePostgresCreatePersistenceDDL").outcome == TaskOutcome.SUCCESS
+        firstResult.task(":bookstore-service-module:generatePersistenceDDL").outcome == TaskOutcome.SUCCESS
+
+        and: "generated SQL contains tables for bookstore-service-module entities and foreign keys to Book, but omits Author and Book CREATE TABLE statements"
+        File ddlFile = new File(testProjectDir.toFile(), "bookstore-service-module/build/generated/ddl/main/postgres/service-create.sql")
+        assert ddlFile.exists()
+
+        String sql = ddlFile.text.toLowerCase(Locale.ROOT)
+        sql.contains("create table")
+        // Owned entities from bookstore-service-module are emitted
+        sql.contains("customer")
+        sql.contains("order")
+        // External entities from bookstore-persistence-module are NOT duplicated as CREATE TABLE statements
+        !sql.contains("create table author")
+        !sql.contains("create table book")
+
+        when: "cleaning bookstore-service-module and re-running with --build-cache"
+        def secondResult = createRunner()
+            .withArguments(':bookstore-service-module:clean',
+                ':bookstore-service-module:generatePersistenceDDL',
+                '--build-cache',
+                '--configuration-cache',
+                '--stacktrace')
+            .build()
+
+        then: "the cross-module DDL subtask is restored directly from the build cache"
+        secondResult.task(":bookstore-service-module:generatePostgresCreatePersistenceDDL").outcome == TaskOutcome.FROM_CACHE
+        ddlFile.exists()
     }
 
     private GradleRunner createRunner() {

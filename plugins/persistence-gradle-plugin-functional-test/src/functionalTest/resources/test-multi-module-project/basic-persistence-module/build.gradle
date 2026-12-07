@@ -1,0 +1,26 @@
+plugins {
+    id 'java-library'
+    id 'io.github.jpersist.hibernate-persistence'
+}
+
+dependencies {
+    jpa platform('org.hibernate.orm:hibernate-platform:6.6.56.Final')
+    jpa 'org.hibernate.orm:hibernate-core'
+}
+
+persistence {
+    main {
+        persistenceUnits {
+            'basic-persistence-unit' {
+                provider = 'org.hibernate.jpa.HibernatePersistenceProvider'
+
+                properties {
+                    property 'hibernate.show_sql', 'true'
+                }
+            }
+        }
+        transformer {
+            outputProperty 'indent-amount', '2'
+        }
+    }
+}
