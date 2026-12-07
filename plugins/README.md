@@ -36,7 +36,7 @@
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.hibernate-persistence' version '1.10.0'
+    id 'io.github.jpersist.hibernate-persistence' version '1.11.0'
 }
 ```
 
@@ -44,7 +44,7 @@ plugins {
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.eclipse-persistence' version '1.10.0'
+    id 'io.github.jpersist.eclipse-persistence' version '1.11.0'
 }
 ```
 
@@ -52,7 +52,7 @@ plugins {
 
 ```groovy
 plugins {
-    id 'io.github.jpersist.openjpa-persistence' version '1.10.0'
+    id 'io.github.jpersist.openjpa-persistence' version '1.11.0'
 }
 ```
 
@@ -102,7 +102,7 @@ jakarta-persistence-gradle-plugin  (Core)
  └── JakartaPersistencePlugin
       ├── persistence.xml generation & merging
       ├── Schema validation (single & multi-tenant)
-      ├── Offline SQL DDL script generation (create, drop, both)
+      ├── Offline SQL DDL script generation (create, drop, both & cross-module jarFile support)
       ├── Compile-time JPA entity model linting
       ├── JPQL @NamedQuery / @NamedStoredProcedureQuery lint
       └── GraalVM native-image metadata generation (reflect-config.json & resource-config.json)

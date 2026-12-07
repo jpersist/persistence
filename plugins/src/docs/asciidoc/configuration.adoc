@@ -141,6 +141,7 @@ persistence {
 The `jarFile` dependency ensures that the entity module's JAR is resolved at build time.
 The DSL `jarFile` mapping inside `persistenceUnits` controls the exact `<jar-file>` path written to `persistence.xml`.
 See xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin] for the full documentation on the `jarFile` dependency routing and DSL jar-file mappings.
+The `jarFile` dependency ensures that the entity module's JAR is resolved at build time, and also allows `generatePersistenceDDL` to resolve cross-module foreign keys referencing entities in `:entity-module` without duplicating `:entity-module`'s tables in the service module's generated DDL scripts _(Since 1.11.0)_.
 
 [#jpa-version-selection]
 == JPA Version Selection
@@ -199,7 +200,7 @@ TIP: If a modularized persistence module applies a model generator plugin, it mu
 
 _Since 1.10.0_
 
-JPersist aligns by default with the `io.github.jpersist.tools:persistence-tools-bom` platform version `4.2.0`, which provides modular Hibernate tooling, schema exporters, and AST linters.
+JPersist aligns by default with the `io.github.jpersist.tools:persistence-tools-bom` platform version `4.3.0`, which provides modular Hibernate tooling, schema exporters, and AST linters.
 
 In enterprise or testing environments where a custom or patched Persistence Tools version is needed, you can dynamically override the tooling BOM version without modifying build scripts:
 
@@ -207,14 +208,14 @@ In enterprise or testing environments where a custom or patched Persistence Tool
 +
 [source,shell]
 ----
-./gradlew check -Pjpersist.persistence.tools.version=4.2.0
+./gradlew check -Pjpersist.persistence.tools.version=4.3.0
 ----
 
 * Via a JVM system property:
 +
 [source,shell]
 ----
-./gradlew check -Djpersist.persistence.tools.version=4.2.0
+./gradlew check -Djpersist.persistence.tools.version=4.3.0
 ----
 
 When specified, the custom version takes precedence over the version baked into the plugin JAR.

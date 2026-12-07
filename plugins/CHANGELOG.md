@@ -2,6 +2,20 @@
 
 All notable changes to the **JPersist Gradle Suite Plugins** are documented in this file.
 
+## v1.11.0 - 2026-12-07
+
+### 📦 Released Plugin Version
+* **JPersist Gradle Suite Plugins:** `1.11.0` (aligned with `persistence-tools-bom:4.3.0`)
+
+### 🚀 New Features
+* **Cross-Module Offline SQL DDL Generation (`jarFile` Dependencies):** Extended `GeneratePersistenceDDL` and `SchemaExportWorker` to scan resolved `<jar-file>` dependencies via ASM bytecode inspection and pass external referenced entity class names into `SchemaExporterFactory.newSchemaExporter(ownedEntities, referencedEntities, settings)`. Foreign key relationships targeting external persistence modules now resolve cleanly while generated DDL scripts remain strictly scoped to the target module's own tables ([#191](https://github.com/jpersist/persistence/issues/191)).
+
+### 🐛 Bug Fixes
+* **Conditional `META-INF/persistence.xml` Registration in GraalVM `resource-config.json`:** Replaced `mappingFiles` with `resourceFiles` on `GenerateJPAGraalVMMetadata` (retaining `mappingFiles` as `@Deprecated` with convention delegation) and updated `JakartaPersistencePlugin` to emit `META-INF/persistence.xml` (alongside `META-INF/orm.xml` and `<mapping-file>` entries) only when enabled persistence units are configured or a template descriptor exists on disk, preventing invalid descriptor entries in entity-only library JARs ([#191](https://github.com/jpersist/persistence/issues/191)).
+
+### 🛠️ Build, Tests & Documentation
+* **Persistence Tools `4.3.0` Alignment & Functional Test Coverage:** Upgraded the default `persistence-tools` baseline to `4.3.0` and added Spock functional tests verifying cross-module `<jar-file>` DDL script isolation, build cache restoration (`FROM-CACHE`), and GraalVM `resource-config.json` generation for entity-only library modules ([#190](https://github.com/jpersist/persistence/issues/190), ([#193](https://github.com/jpersist/persistence/issues/193))).
+
 ## v1.10.0 - 2026-12-04
 
 ### 📦 Released Plugin Version

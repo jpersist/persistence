@@ -900,7 +900,7 @@ Generates or merges the `persistence.xml` descriptor for the source set prior to
 * **Merge mode:** When a user-provided `src/main/resources/META-INF/persistence.xml` (or custom `sourceFile`) exists, the task parses it, applies extension-defined overrides (provider, data source, properties), injects resolved `<class>` and `<jar-file>` entries, and writes the result to the destination directory.
 * **Generate mode:** When no source descriptor is present, the task builds a complete `persistence.xml` from scratch using the DSL configuration.
 
-The task automatically discovers JPA entity classes annotated with `@Entity`, `@Embeddable`, `@MappedSuperclass`, or `@Converter` directly from Java source files (`sourceFiles`). _(Since 1.9.2, previously scanned compiled classes)_
+The task automatically discovers JPA entity classes annotated with `@Entity`, `@Embeddable`, `@MappedSuperclass`, or `@Converter` directly from Java source files. _(Since 1.9.2, previously scanned compiled classes)_
 The `compileJava` task is configured to depend on `processPersistenceDescriptor` and `processResources`, ensuring the descriptor is ready before compilation and annotation processor execution.
 
 [cols="2,2,2,4"]
@@ -916,11 +916,6 @@ The `compileJava` task is configured to depend on `processPersistenceDescriptor`
 | `ListProperty<PersistenceUnitExtension>`
 | _from extension_
 | The list of active (enabled) persistence unit configurations to process.
-
-| `sourceFiles`
-| `ConfigurableFileCollection`
-| _from source set_
-| The Java source files scanned for JPA entity class annotations. _(Since 1.9.2)_
 
 | `includedClasses`
 | `ListProperty<String>`
@@ -1001,11 +996,6 @@ Failures are collected across the entire tenant × unit matrix and reported in a
 | _auto-discovered_
 | Fully qualified entity class names discovered by the ASM bytecode scanner, forwarded to the SPI-loaded `SchemaValidator` for precise mapping resolution. _(Since 1.7.0)_
 
-| `sourceFiles`
-| `ConfigurableFileCollection`
-| _from source set_
-| The Java source files tracked for incremental change detection. Modified sources are mapped to their compiled class counterparts for delta analysis.
-
 | `resourcesDir`
 | `DirectoryProperty`
 | _from `processResources`_
@@ -1014,7 +1004,7 @@ Failures are collected across the entire tenant × unit matrix and reported in a
 | `validationReportFile`
 | `RegularFileProperty`
 | `build/reports/persistence/validatePersistenceSchema-report.json`
-| The output JSON file containing execution metrics (incremental flag, processed entities, skipped entities) from the validation pass. The report is written under the consolidated `reports/persistence/` directory.
+| The output JSON file containing execution metrics (`taskName`, `processedEntities`, `status`) from the validation pass. The report is written under the consolidated `reports/persistence/` directory.
 
 | `classpath`
 | `ConfigurableFileCollection`
@@ -1034,27 +1024,27 @@ TIP: The task is automatically skipped when no active persistence unit names are
 
 Generates GraalVM native image reachability metadata configuration files (`reflect-config.json` and `resource-config.json`) for discovered JPA entity classes and mapping XML files to support ahead-of-time (AOT) native compilation.
 
-The generated `reflect-config.json` registers each entity class with `allDeclaredConstructors`, `allDeclaredFields`, and `allDeclaredMethods` set to `true`.
-The generated `resource-config.json` registers `META-INF/persistence.xml` and any active persistence unit XML mapping files (such as `META-INF/orm.xml`) as resource include patterns. _(Since 1.10.0)_
+The generated `reflect-config.json` registers each managed class with `allDeclaredConstructors`, `allDeclaredFields`, and `allDeclaredMethods` set to true.
+The generated `resource-config.json` registers discovered managed entity `.class` bytecode resources as well as `META-INF/persistence.xml`, implicit `META-INF/orm.xml`, and explicit `<mapping-file>` resources whenever a persistence descriptor template exists or enabled persistence units are configured (omitting `META-INF/persistence.xml` for entity-only library modules without a persistence context). _(Since 1.10.0, refined in 1.11.0)_
 
 [cols="2,2,2,4"]
 |===
 | Property | Type | Default | Description
-
-| `sourceFiles`
-| `ConfigurableFileCollection`
-| _from source set_
-| The Java source files tracked for incremental change detection.
 
 | `includedClasses`
 | `ListProperty<String>`
 | _auto-discovered_
 | Fully qualified class names of discovered JPA entity classes.
 
+| `resourceFiles`
+| `SetProperty<String>`
+| _auto-detected from persistence units_
+| The set of classpath resource paths (such as `META-INF/persistence.xml`, `META-INF/orm.xml`, and `<mapping-file>` entries) to register in `resource-config.json` alongside discovered managed `.class` resources. _(Since 1.11.0)_
+
 | `mappingFiles`
 | `SetProperty<String>`
-| _from persistence units_
-| The set of XML mapping file paths (e.g. `META-INF/orm.xml`) to register in `resource-config.json`. _(Since 1.10.0)_
+| _convention from `resourceFiles`_
+| _(Deprecated since 1.11.0)_ Legacy alias for `resourceFiles`. Retained for backward compatibility; delegates to `resourceFiles` via Gradle conventions.
 
 | `reflectConfigFile`
 | `RegularFileProperty`
@@ -1183,11 +1173,6 @@ The task depends on `sourceSet.classesTaskName` so query AST validation executes
 | _from extension_
 | Vendor-specific configuration settings forwarded to the underlying `NamedObjectParserFactory`. _(Since 1.9.0)_
 
-| `sourceFiles`
-| `ConfigurableFileCollection`
-| _from source set_
-| The Java source files tracked for change detection.
-
 | `compiledClassesDir`
 | `DirectoryProperty`
 | _from source set output_
@@ -1201,7 +1186,7 @@ The task depends on `sourceSet.classesTaskName` so query AST validation executes
 | `lintReportFile`
 | `RegularFileProperty`
 | `build/reports/persistence/lintNamedQueries-report.json`
-| The output JSON file containing execution metrics (processed files, skipped files, error counts) from the lint analysis pass. The report is written under the consolidated `reports/persistence/` directory.
+| The output JSON file containing execution metrics (`inspectedClasses`, `inspectedQueries`, `inspectedProcedures`, `errorCount`, `warningCount`) and detailed diagnostic entries from the lint analysis pass. The report is written under the consolidated `reports/persistence/` directory.
 |===
 
 TIP: The task is automatically skipped when the linter is disabled via `persistence.main.linter.enabled = false` or when no JPA entity classes are discovered in the project. _(Since 1.9.2)_
@@ -1218,6 +1203,7 @@ Exports offline database schema SQL DDL scripts (`CREATE`, `DROP`, or `BOTH`) di
 The plugin registers a top-level lifecycle aggregator task (`generatePersistenceDDL` for `main`, or `generate<SourceSet>PersistenceDDL` for secondary source sets) and dynamically generates cacheable subtasks for each configured dialect and action pair (`generate<Dialect><Action>PersistenceDDL`, such as `generatePostgresCreatePersistenceDDL` or `generateOracleDropAndCreatePersistenceDDL`).
 DDL generation is performed by an SPI-loaded `SchemaExporter` obtained via `SchemaExporterFactory` (resolved via `PersistenceServiceResolver`) running inside an isolated Gradle worker using hybrid execution isolation (`JPMSWorkerSupport`).
 The task depends on `sourceSet.classesTaskName` so that DDL generation executes against compiled and enhanced/woven bytecode.
+When external `<jar-file>` dependencies are declared via `jarFile` (or `<sourceSet>JarFile`), the task scans those archives via ASM and passes external referenced entity classes into `SchemaExporterFactory` so cross-module foreign keys resolve cleanly without duplicating external tables in the generated DDL output. _(Since 1.11.0)_
 
 [cols="2,2,2,4"]
 |===
@@ -1252,6 +1238,11 @@ The task depends on `sourceSet.classesTaskName` so that DDL generation executes 
 | `ConfigurableFileCollection`
 | _auto-configured_
 | The runtime and compilation classpath used to resolve entity mappings and provider classes.
+
+| `jarFiles`
+| `ConfigurableFileCollection`
+| _from `jarFile` config_
+| External `<jar-file>` archives scanned for referenced JPA managed classes so cross-module foreign keys resolve without emitting DDL statements for external tables. _(Since 1.11.0)_
 
 | `outputFile`
 | `RegularFileProperty`
