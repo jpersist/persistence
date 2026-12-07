@@ -2,7 +2,7 @@ plugins {
     java
     id("org.springframework.boot") version "3.4.0"
     id("io.spring.dependency-management") version "1.1.6"
-    id("io.github.jpersist.hibernate-persistence") version "1.10.0"
+    id("io.github.jpersist.hibernate-persistence") version "1.11.0"
 }
 
 group = "com.example"
