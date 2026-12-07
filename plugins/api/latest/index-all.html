@@ -206,6 +206,11 @@ if (location.href.indexOf('is-external=true') == -1) {
  for individual JPA specification versions.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/DDLExtension.html#dialect(java.lang.String)" title="Method in DDLExtension">dialect(java.lang.String)</a></span> - Method in <a href="persist/jakarta/gradle/extension/DDLExtension.html">DDLExtension</a>
 </dt><dd> <div class="block">Convenience helper to register a single target dialect or vendor alias.</div></dd>
+<dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html#discoverJpaClassesFromJars(Set<File>, java.lang.String)" title="Method in JakartaPersistencePlugin">discoverJpaClassesFromJars(Set&lt;File&gt;, java.lang.String)</a></span> - Method in <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html">JakartaPersistencePlugin</a>
+</dt><dd> <div class="block">Scans all resolved <CODE>.jar</CODE> archives in the given file set via ASM bytecode
+ inspection and returns sorted, unique fully qualified class names annotated with
+ JPA managed-type annotations (<CODE>@Entity</CODE>, <CODE>@Embeddable</CODE>,
+ <CODE>@MappedSuperclass</CODE>, <CODE>@Converter</CODE>) matching the active JPA namespace.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/DDLExtension.Actions.html#drop(Action<? super DDLActionSpec>)" title="Method in DDLExtension.Actions">drop(Action&lt;? super DDLActionSpec&gt;)</a></span> - Method in <a href="persist/jakarta/gradle/extension/DDLExtension.Actions.html">DDLExtension.Actions</a>
 </dt><dd> <div class="block">Registers (or retrieves) and configures the <CODE>drop</CODE> DDL action specification.</div></dd>
 </dl>
@@ -553,6 +558,10 @@ if (location.href.indexOf('is-external=true') == -1) {
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html#getJarFileNames()" title="Method in ProcessPersistenceDescriptor">getJarFileNames()</a></span> - Method in <a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html">ProcessPersistenceDescriptor</a>
 </dt><dd> <div class="block">Resolved JAR file names from the <CODE>jarFile</CODE> configuration to inject
  as <CODE>&lt;jar-file&gt;</CODE> elements.</div></dd>
+<dt><span class="strong"><a href="persist/jakarta/gradle/task/GeneratePersistenceDDL.html#getJarFiles()" title="Method in GeneratePersistenceDDL">getJarFiles()</a></span> - Method in <a href="persist/jakarta/gradle/task/GeneratePersistenceDDL.html">GeneratePersistenceDDL</a>
+</dt><dd> <div class="block">External <CODE>&lt;jar-file&gt;</CODE> archives whose JPA managed classes must be loaded
+ into the persistence metamodel to resolve foreign keys without emitting DDL
+ statements for their tables.</div></dd>
 <dt><span class="strong"><a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html#getJpaVersion()" title="Method in EnhancementWorker.Parameters">getJpaVersion()</a></span> - Method in <a href="persist/hibernate/gradle/worker/EnhancementWorker.Parameters.html">EnhancementWorker.Parameters</a>
 </dt><dd> <div class="block">The JPA specification version for selecting the correct SPI provider.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/worker/EntityModelLintParameters.html#getJpaVersion()" title="Method in EntityModelLintParameters">getJpaVersion()</a></span> - Method in <a href="persist/jakarta/gradle/worker/EntityModelLintParameters.html">EntityModelLintParameters</a>
@@ -643,6 +652,8 @@ if (location.href.indexOf('is-external=true') == -1) {
  <CODE>&lt;properties&gt;</CODE> block of the persistence unit.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/PersistenceUnitExtension.html#getProvider()" title="Method in PersistenceUnitExtension">getProvider()</a></span> - Method in <a href="persist/jakarta/gradle/extension/PersistenceUnitExtension.html">PersistenceUnitExtension</a>
 </dt><dd> <div class="block">The fully qualified class name of the JPA persistence provider.</div></dd>
+<dt><span class="strong"><a href="persist/jakarta/gradle/worker/SchemaExportParameters.html#getReferencedEntityClasses()" title="Method in SchemaExportParameters">getReferencedEntityClasses()</a></span> - Method in <a href="persist/jakarta/gradle/worker/SchemaExportParameters.html">SchemaExportParameters</a>
+</dt><dd> <div class="block">The list of external referenced entity class names discovered from <CODE>&lt;jar-file&gt;</CODE> dependencies.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html#getReflectConfigFile()" title="Method in GenerateJPAGraalVMMetadata">getReflectConfigFile()</a></span> - Method in <a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html">GenerateJPAGraalVMMetadata</a>
 </dt><dd> <div class="block">The location where the final <CODE>reflect-config.json</CODE> will be written.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/extension/DDLExtension.Actions.html#getRegisteredSpecs()" title="Method in DDLExtension.Actions">getRegisteredSpecs()</a></span> - Method in <a href="persist/jakarta/gradle/extension/DDLExtension.Actions.html">DDLExtension.Actions</a>
@@ -650,6 +661,8 @@ if (location.href.indexOf('is-external=true') == -1) {
  <CODE>"create"</CODE>, <CODE>"drop"</CODE>, or <CODE>"both"</CODE>.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html#getResourceConfigFile()" title="Method in GenerateJPAGraalVMMetadata">getResourceConfigFile()</a></span> - Method in <a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html">GenerateJPAGraalVMMetadata</a>
 </dt><dd> <div class="block">The location where the final <CODE>resource-config.json</CODE> will be written.</div></dd>
+<dt><span class="strong"><a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html#getResourceFiles()" title="Method in GenerateJPAGraalVMMetadata">getResourceFiles()</a></span> - Method in <a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html">GenerateJPAGraalVMMetadata</a>
+</dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/eclipse/gradle/action/EclipseWeaveAction.html#getResourcesDir()" title="Method in EclipseWeaveAction">getResourcesDir()</a></span> - Method in <a href="persist/eclipse/gradle/action/EclipseWeaveAction.html">EclipseWeaveAction</a>
 </dt><dd> <div class="block">The processed resources directory containing <CODE>META-INF/persistence.xml</CODE>.</div></dd>
 <dt><span class="strong"><a href="persist/eclipse/gradle/task/EclipseWeaveTask.html#getResourcesDir()" title="Method in EclipseWeaveTask">getResourcesDir()</a></span> - Method in <a href="persist/eclipse/gradle/task/EclipseWeaveTask.html">EclipseWeaveTask</a>
@@ -830,6 +843,10 @@ if (location.href.indexOf('is-external=true') == -1) {
 
 <dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html" title="Class in persist.jakarta.gradle.plugin">JakartaPersistencePlugin</a></span> - Class in <a href="./persist/jakarta/gradle/plugin/package-summary.html">persist.jakarta.gradle.plugin</a>
 </dt><dd><div class="block">Gradle plugin that manages Jakarta Persistence (JPA) descriptor generation.</div></dd>
+<dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.1.html" title="Class in persist.jakarta.gradle.plugin.JakartaPersistencePlugin">JakartaPersistencePlugin.1</a></span> - Class in <a href="./persist/jakarta/gradle/plugin/package-summary.html">persist.jakarta.gradle.plugin</a>
+</dt><dd><div class="block"></div></dd>
+<dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.1.html#JakartaPersistencePlugin.1()" title="Constructor in JakartaPersistencePlugin.1">JakartaPersistencePlugin.1()</a></span> - Constructor in <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.1.html">JakartaPersistencePlugin.1</a>
+</dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html#JakartaPersistencePlugin()" title="Constructor in JakartaPersistencePlugin">JakartaPersistencePlugin()</a></span> - Constructor in <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html">JakartaPersistencePlugin</a>
 </dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html#JAR_LOCATION_ATTRIBUTE" title="Property in JakartaPersistencePlugin">JAR_LOCATION_ATTRIBUTE</a></span> - Property in <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html">JakartaPersistencePlugin</a>
@@ -1140,6 +1157,8 @@ if (location.href.indexOf('is-external=true') == -1) {
 <dt><span class="strong"><a href="persist/jakarta/gradle/task/registry/JPAVersionStrategyRegistry.html#version" title="Property in JPAVersionStrategyRegistry">version</a></span> - Property in <a href="persist/jakarta/gradle/task/registry/JPAVersionStrategyRegistry.html">JPAVersionStrategyRegistry</a>
 </dt><dd> <div class="block">The XML version for the <CODE>&lt;persistence&gt;</CODE> root element.</div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/worker/LintNamedQueriesWorker.StoredProcedureDataExtractor.1.1.html#visit(java.lang.String, java.lang.Object)" title="Method in LintNamedQueriesWorker.StoredProcedureDataExtractor.1.1">visit(java.lang.String, java.lang.Object)</a></span> - Method in <a href="persist/jakarta/gradle/worker/LintNamedQueriesWorker.StoredProcedureDataExtractor.1.1.html">LintNamedQueriesWorker.StoredProcedureDataExtractor.1.1</a>
+</dt><dd> <div class="block"></div></dd>
+<dt><span class="strong"><a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.1.html#visitAnnotation(java.lang.String, boolean)" title="Method in JakartaPersistencePlugin.1">visitAnnotation(java.lang.String, boolean)</a></span> - Method in <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.1.html">JakartaPersistencePlugin.1</a>
 </dt><dd> <div class="block"></div></dd>
 <dt><span class="strong"><a href="persist/jakarta/gradle/worker/LintNamedQueriesWorker.StoredProcedureDataExtractor.1.html#visitAnnotation(java.lang.String, java.lang.String)" title="Method in LintNamedQueriesWorker.StoredProcedureDataExtractor.1">visitAnnotation(java.lang.String, java.lang.String)</a></span> - Method in <a href="persist/jakarta/gradle/worker/LintNamedQueriesWorker.StoredProcedureDataExtractor.1.html">LintNamedQueriesWorker.StoredProcedureDataExtractor.1</a>
 </dt><dd> <div class="block"></div></dd>

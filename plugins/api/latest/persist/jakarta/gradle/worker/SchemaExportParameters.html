@@ -169,6 +169,12 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkPa
                         
                         <tr class="altColor">
                             <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/ListProperty.html' title='ListProperty'>ListProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt;</code></td>
+                            <td class="colLast"><code><strong><a href="#getReferencedEntityClasses()">getReferencedEntityClasses</a></strong>()</code><br>The list of external referenced entity class names discovered from <CODE>&lt;jar-file&gt;</CODE> dependencies.</td>
+                        </tr>
+                        
+                        <tr class="rowColor">
+                            <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/MapProperty.html' title='MapProperty'>MapProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>, <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html' title='Object'>Object</a>&gt;</code></td>
                             <td class="colLast"><code><strong><a href="#getSettings()">getSettings</a></strong>()</code><br>Vendor-specific exporter configuration settings.</td>
                         </tr>
@@ -234,6 +240,14 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkPa
                             <li class="blockList">
                                 <h4>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a> <strong>getOutputFile</strong>()</h4>
                                 <p> The target file where the generated DDL script will be written. <DL><DT><B>Returns:</B></DT><DD>The file property tracking the destination DDL script file.</DD></DL></p>
+                            </li>
+                        </ul>
+                    
+                        <a name="getReferencedEntityClasses()"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/ListProperty.html' title='ListProperty'>ListProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt; <strong>getReferencedEntityClasses</strong>()</h4>
+                                <p> The list of external referenced entity class names discovered from <CODE>&lt;jar-file&gt;</CODE> dependencies. <DL><DT><B>Returns:</B></DT><DD>The list property tracking external referenced entity class names.</DD></DL><DL><DT><B>Since:</B></DT><DD>1.11.0</DD></DL></p>
                             </li>
                         </ul>
                     

@@ -225,6 +225,12 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                             <td class="colLast"><code><strong><a href="#getResourceConfigFile()">getResourceConfigFile</a></strong>()</code><br>The location where the final <CODE>resource-config.json</CODE> will be written.</td>
                         </tr>
                         
+                        <tr class="altColor">
+                            <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/SetProperty.html' title='SetProperty'>SetProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt;</code></td>
+                            <td class="colLast"><code><strong><a href="#getResourceFiles()">getResourceFiles</a></strong>()</code><br></td>
+                        </tr>
+                        
                     </table>
                    </ul>
               </li>
@@ -320,7 +326,7 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         <a name="getMappingFiles()"><!-- --></a>
                         <ul class="blockListLast">
                             <li class="blockList">
-                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Optional.html' title='Optional'>Optional</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Input.html' title='Input'>Input</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/SetProperty.html' title='SetProperty'>SetProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt; <strong>getMappingFiles</strong>()</h4>
+                                <h4>@<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Deprecated.html' title='Deprecated'>Deprecated</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Optional.html' title='Optional'>Optional</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Input.html' title='Input'>Input</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/SetProperty.html' title='SetProperty'>SetProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt; <strong>getMappingFiles</strong>()</h4>
                                 <p> The set of XML mapping file paths (e.g. <CODE>META-INF/orm.xml</CODE>) to register in <CODE>resource-config.json</CODE>. <DL><DT><B>Returns:</B></DT><DD>The lazy set property tracking mapping file paths.</DD></DL><DL><DT><B>Since:</B></DT><DD>1.10.0</DD></DL></p>
                             </li>
                         </ul>
@@ -350,6 +356,14 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                             <li class="blockList">
                                 <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/OutputFile.html' title='OutputFile'>OutputFile</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a> <strong>getResourceConfigFile</strong>()</h4>
                                 <p> The location where the final <CODE>resource-config.json</CODE> will be written. <DL><DT><B>Returns:</B></DT><DD>The lazy file property tracking the resource configuration output file location.</DD></DL><DL><DT><B>Since:</B></DT><DD>1.10.0</DD></DL></p>
+                            </li>
+                        </ul>
+                    
+                        <a name="getResourceFiles()"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Optional.html' title='Optional'>Optional</a><br>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Input.html' title='Input'>Input</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/SetProperty.html' title='SetProperty'>SetProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt; <strong>getResourceFiles</strong>()</h4>
+                                <p></p>
                             </li>
                         </ul>
                     

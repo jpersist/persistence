@@ -220,23 +220,31 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                         
                         <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
+                            <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a></code></td>
+                            <td class="colLast"><code><strong><a href="#getJarFiles()">getJarFiles</a></strong>()</code><br>External <CODE>&lt;jar-file&gt;</CODE> archives whose JPA managed classes must be loaded
+ into the persistence metamodel to resolve foreign keys without emitting DDL
+ statements for their tables.</td>
+                        </tr>
+                        
+                        <tr class="altColor">
+                            <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/Property.html' title='Property'>Property</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt;</code></td>
                             <td class="colLast"><code><strong><a href="#getJpaVersion()">getJpaVersion</a></strong>()</code><br>The active JPA specification version (e.g., <CODE>"2.2"</CODE> or <CODE>"3.1"</CODE>).</td>
                         </tr>
                         
-                        <tr class="altColor">
+                        <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/RegularFileProperty.html' title='RegularFileProperty'>RegularFileProperty</a></code></td>
                             <td class="colLast"><code><strong><a href="#getOutputFile()">getOutputFile</a></strong>()</code><br>The destination file where the generated SQL DDL script is written.</td>
                         </tr>
                         
-                        <tr class="rowColor">
+                        <tr class="altColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/MapProperty.html' title='MapProperty'>MapProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>, <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html' title='Object'>Object</a>&gt;</code></td>
                             <td class="colLast"><code><strong><a href="#getSettings()">getSettings</a></strong>()</code><br>Vendor-specific exporter settings (e.g., <CODE>hibernate.dialect</CODE>).</td>
                         </tr>
                         
-                        <tr class="altColor">
+                        <tr class="rowColor">
                             <td class="colFirst"><code></code></td>
                             <td class="colLast"><code>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html' title='WorkerExecutor'>WorkerExecutor</a></code></td>
                             <td class="colLast"><code><strong><a href="#getWorkerExecutor()">getWorkerExecutor</a></strong>()</code><br>The injected Gradle worker executor used to dispatch isolated DDL export work.</td>
@@ -348,6 +356,16 @@ extends <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/DefaultTas
                             <li class="blockList">
                                 <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Input.html' title='Input'>Input</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/provider/ListProperty.html' title='ListProperty'>ListProperty</a>&lt;<a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html' title='String'>String</a>&gt; <strong>getDiscoveredEntityClasses</strong>()</h4>
                                 <p> The list of discovered JPA entity class names to include in DDL script generation. <DL><DT><B>Returns:</B></DT><DD>The lazy list property tracking discovered entity class names.</DD></DL></p>
+                            </li>
+                        </ul>
+                    
+                        <a name="getJarFiles()"><!-- --></a>
+                        <ul class="blockListLast">
+                            <li class="blockList">
+                                <h4>@<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/tasks/Classpath.html' title='Classpath'>Classpath</a><br>abstract&nbsp;<a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/api/file/ConfigurableFileCollection.html' title='ConfigurableFileCollection'>ConfigurableFileCollection</a> <strong>getJarFiles</strong>()</h4>
+                                <p> External <CODE>&lt;jar-file&gt;</CODE> archives whose JPA managed classes must be loaded
+ into the persistence metamodel to resolve foreign keys without emitting DDL
+ statements for their tables. <DL><DT><B>Returns:</B></DT><DD>The configurable file collection tracking external <CODE>&lt;jar-file&gt;</CODE> archives.</DD></DL><DL><DT><B>Since:</B></DT><DD>1.11.0</DD></DL></p>
                             </li>
                         </ul>
                     

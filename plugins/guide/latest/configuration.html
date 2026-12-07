@@ -605,7 +605,7 @@ $(addBlockSwitches);
 <div id="header">
 <h1>Configuration</h1>
 <div class="details">
-<span id="revnumber">version 1.10.0</span>
+<span id="revnumber">version 1.11.0</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -647,7 +647,7 @@ Use the <code>jarFile</code> dependency configuration together with DSL jar-file
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
     id <span class="string"><span class="delimiter">'</span><span class="content">base</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span> apply <span class="predefined-constant">false</span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span> apply <span class="predefined-constant">false</span>
 }
 
 subprojects {
@@ -662,7 +662,7 @@ subprojects {
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
     base
-    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.10.0&quot; apply false
+    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.11.0&quot; apply false
 }
 
 subprojects {
@@ -783,7 +783,8 @@ persistence {
 <div class="paragraph">
 <p>The <code>jarFile</code> dependency ensures that the entity module&#8217;s JAR is resolved at build time.
 The DSL <code>jarFile</code> mapping inside <code>persistenceUnits</code> controls the exact <code>&lt;jar-file&gt;</code> path written to <code>persistence.xml</code>.
-See <a href="jakarta-plugin.html#jakarta-persistence-plugin">Jakarta Persistence Plugin</a> for the full documentation on the <code>jarFile</code> dependency routing and DSL jar-file mappings.</p>
+See <a href="jakarta-plugin.html#jakarta-persistence-plugin">Jakarta Persistence Plugin</a> for the full documentation on the <code>jarFile</code> dependency routing and DSL jar-file mappings.
+The <code>jarFile</code> dependency ensures that the entity module&#8217;s JAR is resolved at build time, and also allows <code>generatePersistenceDDL</code> to resolve cross-module foreign keys referencing entities in <code>:entity-module</code> without duplicating `:entity-module&#8217;s tables in the service module&#8217;s generated DDL scripts <em>(Since 1.11.0)</em>.</p>
 </div>
 </div>
 </div>
@@ -885,7 +886,7 @@ If a modularized persistence module applies a model generator plugin, it must ei
 <p><em>Since 1.10.0</em></p>
 </div>
 <div class="paragraph">
-<p>JPersist aligns by default with the <code>io.github.jpersist.tools:persistence-tools-bom</code> platform version <code>4.2.0</code>, which provides modular Hibernate tooling, schema exporters, and AST linters.</p>
+<p>JPersist aligns by default with the <code>io.github.jpersist.tools:persistence-tools-bom</code> platform version <code>4.3.0</code>, which provides modular Hibernate tooling, schema exporters, and AST linters.</p>
 </div>
 <div class="paragraph">
 <p>In enterprise or testing environments where a custom or patched Persistence Tools version is needed, you can dynamically override the tooling BOM version without modifying build scripts:</p>
@@ -896,7 +897,7 @@ If a modularized persistence module applies a model generator plugin, it must ei
 <p>Via a Gradle project property (command line or <code>gradle.properties</code>):</p>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="shell">./gradlew check -Pjpersist.persistence.tools.version=4.2.0</code></pre>
+<pre class="CodeRay highlight"><code data-lang="shell">./gradlew check -Pjpersist.persistence.tools.version=4.3.0</code></pre>
 </div>
 </div>
 </li>
@@ -904,7 +905,7 @@ If a modularized persistence module applies a model generator plugin, it must ei
 <p>Via a JVM system property:</p>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="shell">./gradlew check -Djpersist.persistence.tools.version=4.2.0</code></pre>
+<pre class="CodeRay highlight"><code data-lang="shell">./gradlew check -Djpersist.persistence.tools.version=4.3.0</code></pre>
 </div>
 </div>
 </li>
@@ -936,8 +937,8 @@ Generated source directories for metamodel classes are registered as source root
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 1.10.0<br>
-Last updated 2026-12-04 20:23:02 UTC
+Version 1.11.0<br>
+Last updated 2026-12-07 19:41:53 UTC
 </div>
 </div>
 </body>

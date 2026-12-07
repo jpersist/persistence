@@ -608,8 +608,8 @@ $(addBlockSwitches);
 <h1>JPersist User Guide</h1>
 <div class="details">
 <span id="author" class="author">Yannick Ebongue</span><br>
-<span id="revnumber">version 1.10.0,</span>
-<span id="revdate">2026-12-04</span>
+<span id="revnumber">version 1.11.0,</span>
+<span id="revdate">2026-12-07</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -888,7 +888,7 @@ The provider-specific plugins (<code>hibernate-persistence</code>, <code>eclipse
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -896,7 +896,7 @@ The provider-specific plugins (<code>hibernate-persistence</code>, <code>eclipse
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.11.0&quot;
 }</code></pre>
 </div>
 </div>
@@ -907,7 +907,7 @@ The provider-specific plugins (<code>hibernate-persistence</code>, <code>eclipse
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -915,7 +915,7 @@ The provider-specific plugins (<code>hibernate-persistence</code>, <code>eclipse
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.eclipse-persistence&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.eclipse-persistence&quot;) version &quot;1.11.0&quot;
 }</code></pre>
 </div>
 </div>
@@ -926,7 +926,7 @@ The provider-specific plugins (<code>hibernate-persistence</code>, <code>eclipse
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -934,7 +934,7 @@ The provider-specific plugins (<code>hibernate-persistence</code>, <code>eclipse
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.openjpa-persistence&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.openjpa-persistence&quot;) version &quot;1.11.0&quot;
 }</code></pre>
 </div>
 </div>
@@ -1039,7 +1039,7 @@ It automatically applies the <code>java</code> plugin, registers a <code>persist
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -1047,7 +1047,7 @@ It automatically applies the <code>java</code> plugin, registers a <code>persist
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.11.0&quot;
 }</code></pre>
 </div>
 </div>
@@ -2157,7 +2157,7 @@ No additional configuration is needed — the plugin detects the legacy version 
 </ul>
 </div>
 <div class="paragraph">
-<p>The task automatically discovers JPA entity classes annotated with <code>@Entity</code>, <code>@Embeddable</code>, <code>@MappedSuperclass</code>, or <code>@Converter</code> directly from Java source files (<code>sourceFiles</code>). <em>(Since 1.9.2, previously scanned compiled classes)</em>
+<p>The task automatically discovers JPA entity classes annotated with <code>@Entity</code>, <code>@Embeddable</code>, <code>@MappedSuperclass</code>, or <code>@Converter</code> directly from Java source files. <em>(Since 1.9.2, previously scanned compiled classes)</em>
 The <code>compileJava</code> task is configured to depend on <code>processPersistenceDescriptor</code> and <code>processResources</code>, ensuring the descriptor is ready before compilation and annotation processor execution.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -2187,12 +2187,6 @@ The <code>compileJava</code> task is configured to depend on <code>processPersis
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ListProperty&lt;PersistenceUnitExtension&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>from extension</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The list of active (enabled) persistence unit configurations to process.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sourceFiles</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ConfigurableFileCollection</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from source set</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The Java source files scanned for JPA entity class annotations. <em>(Since 1.9.2)</em></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>includedClasses</code></p></td>
@@ -2311,12 +2305,6 @@ Failures are collected across the entire tenant × unit matrix and reported in a
 <td class="tableblock halign-left valign-top"><p class="tableblock">Fully qualified entity class names discovered by the ASM bytecode scanner, forwarded to the SPI-loaded <code>SchemaValidator</code> for precise mapping resolution. <em>(Since 1.7.0)</em></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sourceFiles</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ConfigurableFileCollection</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from source set</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The Java source files tracked for incremental change detection. Modified sources are mapped to their compiled class counterparts for delta analysis.</p></td>
-</tr>
-<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>resourcesDir</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>DirectoryProperty</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>from `processResources`</em></p></td>
@@ -2326,7 +2314,7 @@ Failures are collected across the entire tenant × unit matrix and reported in a
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>validationReportFile</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>RegularFileProperty</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>build/reports/persistence/validatePersistenceSchema-report.json</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The output JSON file containing execution metrics (incremental flag, processed entities, skipped entities) from the validation pass. The report is written under the consolidated <code>reports/persistence/</code> directory.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The output JSON file containing execution metrics (<code>taskName</code>, <code>processedEntities</code>, <code>status</code>) from the validation pass. The report is written under the consolidated <code>reports/persistence/</code> directory.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>classpath</code></p></td>
@@ -2371,8 +2359,8 @@ The task is automatically skipped when no active persistence unit names are pres
 <p>Generates GraalVM native image reachability metadata configuration files (<code>reflect-config.json</code> and <code>resource-config.json</code>) for discovered JPA entity classes and mapping XML files to support ahead-of-time (AOT) native compilation.</p>
 </div>
 <div class="paragraph">
-<p>The generated <code>reflect-config.json</code> registers each entity class with <code>allDeclaredConstructors</code>, <code>allDeclaredFields</code>, and <code>allDeclaredMethods</code> set to <code>true</code>.
-The generated <code>resource-config.json</code> registers <code>META-INF/persistence.xml</code> and any active persistence unit XML mapping files (such as <code>META-INF/orm.xml</code>) as resource include patterns. <em>(Since 1.10.0)</em></p>
+<p>The generated <code>reflect-config.json</code> registers each managed class with <code>allDeclaredConstructors</code>, <code>allDeclaredFields</code>, and <code>allDeclaredMethods</code> set to true.
+The generated <code>resource-config.json</code> registers discovered managed entity <code>.class</code> bytecode resources as well as <code>META-INF/persistence.xml</code>, implicit <code>META-INF/orm.xml</code>, and explicit <code>&lt;mapping-file&gt;</code> resources whenever a persistence descriptor template exists or enabled persistence units are configured (omitting <code>META-INF/persistence.xml</code> for entity-only library modules without a persistence context). <em>(Since 1.10.0, refined in 1.11.0)</em></p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -2391,22 +2379,22 @@ The generated <code>resource-config.json</code> registers <code>META-INF/persist
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sourceFiles</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ConfigurableFileCollection</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from source set</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The Java source files tracked for incremental change detection.</p></td>
-</tr>
-<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>includedClasses</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ListProperty&lt;String&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>auto-discovered</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Fully qualified class names of discovered JPA entity classes.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>resourceFiles</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SetProperty&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>auto-detected from persistence units</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The set of classpath resource paths (such as <code>META-INF/persistence.xml</code>, <code>META-INF/orm.xml</code>, and <code>&lt;mapping-file&gt;</code> entries) to register in <code>resource-config.json</code> alongside discovered managed <code>.class</code> resources. <em>(Since 1.11.0)</em></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>mappingFiles</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>SetProperty&lt;String&gt;</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from persistence units</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The set of XML mapping file paths (e.g. <code>META-INF/orm.xml</code>) to register in <code>resource-config.json</code>. <em>(Since 1.10.0)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>convention from `resourceFiles`</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>(Deprecated since 1.11.0)</em> Legacy alias for <code>resourceFiles</code>. Retained for backward compatibility; delegates to <code>resourceFiles</code> via Gradle conventions.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>reflectConfigFile</code></p></td>
@@ -2606,12 +2594,6 @@ The task depends on <code>sourceSet.classesTaskName</code> so query AST validati
 <td class="tableblock halign-left valign-top"><p class="tableblock">Vendor-specific configuration settings forwarded to the underlying <code>NamedObjectParserFactory</code>. <em>(Since 1.9.0)</em></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sourceFiles</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ConfigurableFileCollection</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from source set</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The Java source files tracked for change detection.</p></td>
-</tr>
-<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>compiledClassesDir</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>DirectoryProperty</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>from source set output</em></p></td>
@@ -2627,7 +2609,7 @@ The task depends on <code>sourceSet.classesTaskName</code> so query AST validati
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>lintReportFile</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>RegularFileProperty</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>build/reports/persistence/lintNamedQueries-report.json</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The output JSON file containing execution metrics (processed files, skipped files, error counts) from the lint analysis pass. The report is written under the consolidated <code>reports/persistence/</code> directory.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The output JSON file containing execution metrics (<code>inspectedClasses</code>, <code>inspectedQueries</code>, <code>inspectedProcedures</code>, <code>errorCount</code>, <code>warningCount</code>) and detailed diagnostic entries from the lint analysis pass. The report is written under the consolidated <code>reports/persistence/</code> directory.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2657,7 +2639,8 @@ The task is automatically skipped when the linter is disabled via <code>persiste
 <p>Exports offline database schema SQL DDL scripts (<code>CREATE</code>, <code>DROP</code>, or <code>BOTH</code>) directly from compiled JPA entities without requiring a live database server connection.
 The plugin registers a top-level lifecycle aggregator task (<code>generatePersistenceDDL</code> for <code>main</code>, or <code>generate&lt;SourceSet&gt;PersistenceDDL</code> for secondary source sets) and dynamically generates cacheable subtasks for each configured dialect and action pair (<code>generate&lt;Dialect&gt;&lt;Action&gt;PersistenceDDL</code>, such as <code>generatePostgresCreatePersistenceDDL</code> or <code>generateOracleDropAndCreatePersistenceDDL</code>).
 DDL generation is performed by an SPI-loaded <code>SchemaExporter</code> obtained via <code>SchemaExporterFactory</code> (resolved via <code>PersistenceServiceResolver</code>) running inside an isolated Gradle worker using hybrid execution isolation (<code>JPMSWorkerSupport</code>).
-The task depends on <code>sourceSet.classesTaskName</code> so that DDL generation executes against compiled and enhanced/woven bytecode.</p>
+The task depends on <code>sourceSet.classesTaskName</code> so that DDL generation executes against compiled and enhanced/woven bytecode.
+When external <code>&lt;jar-file&gt;</code> dependencies are declared via <code>jarFile</code> (or <code>&lt;sourceSet&gt;JarFile</code>), the task scans those archives via ASM and passes external referenced entity classes into <code>SchemaExporterFactory</code> so cross-module foreign keys resolve cleanly without duplicating external tables in the generated DDL output. <em>(Since 1.11.0)</em></p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -2710,6 +2693,12 @@ The task depends on <code>sourceSet.classesTaskName</code> so that DDL generatio
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ConfigurableFileCollection</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>auto-configured</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The runtime and compilation classpath used to resolve entity mappings and provider classes.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>jarFiles</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ConfigurableFileCollection</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from <code>jarFile</code> config</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">External <code>&lt;jar-file&gt;</code> archives scanned for referenced JPA managed classes so cross-module foreign keys resolve without emitting DDL statements for external tables. <em>(Since 1.11.0)</em></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>outputFile</code></p></td>
@@ -2790,7 +2779,7 @@ It automatically applies the core <code>io.github.jpersist.jpa</code> plugin (se
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
 }
 
 dependencies {
@@ -2804,7 +2793,7 @@ dependencies {
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.11.0&quot;
 }
 
 dependencies {
@@ -2866,7 +2855,7 @@ Use it to declare a Hibernate platform BOM so that all Hibernate module versions
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-enhancement</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-enhancement</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -2874,7 +2863,7 @@ Use it to declare a Hibernate platform BOM so that all Hibernate module versions
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.hibernate-enhancement&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.hibernate-enhancement&quot;) version &quot;1.11.0&quot;
 }</code></pre>
 </div>
 </div>
@@ -3217,7 +3206,7 @@ It automatically applies the core <code>io.github.jpersist.jpa</code> plugin (se
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
 }
 
 dependencies {
@@ -3232,7 +3221,7 @@ dependencies {
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.eclipse-persistence&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.eclipse-persistence&quot;) version &quot;1.11.0&quot;
 }
 
 dependencies {
@@ -3295,7 +3284,7 @@ Use it to declare an EclipseLink platform BOM so that all EclipseLink module ver
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-static-weave</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-static-weave</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -3303,7 +3292,7 @@ Use it to declare an EclipseLink platform BOM so that all EclipseLink module ver
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.eclipse-static-weave&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.eclipse-static-weave&quot;) version &quot;1.11.0&quot;
 }</code></pre>
 </div>
 </div>
@@ -3709,7 +3698,7 @@ It automatically applies the core <code>io.github.jpersist.jpa</code> plugin (se
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
 }
 
 dependencies {
@@ -3723,7 +3712,7 @@ dependencies {
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.openjpa-persistence&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.openjpa-persistence&quot;) version &quot;1.11.0&quot;
 }
 
 dependencies {
@@ -3785,7 +3774,7 @@ Use it to declare an OpenJPA platform BOM so that all OpenJPA module versions ar
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-enhancement</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.openjpa-enhancement</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -3793,7 +3782,7 @@ Use it to declare an OpenJPA platform BOM so that all OpenJPA module versions ar
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.openjpa-enhancement&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.openjpa-enhancement&quot;) version &quot;1.11.0&quot;
 }</code></pre>
 </div>
 </div>
@@ -4236,7 +4225,7 @@ Use the <code>jarFile</code> dependency configuration together with DSL jar-file
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
     id <span class="string"><span class="delimiter">'</span><span class="content">base</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span> apply <span class="predefined-constant">false</span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span> apply <span class="predefined-constant">false</span>
 }
 
 subprojects {
@@ -4251,7 +4240,7 @@ subprojects {
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
     base
-    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.10.0&quot; apply false
+    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.11.0&quot; apply false
 }
 
 subprojects {
@@ -4372,7 +4361,8 @@ persistence {
 <div class="paragraph">
 <p>The <code>jarFile</code> dependency ensures that the entity module&#8217;s JAR is resolved at build time.
 The DSL <code>jarFile</code> mapping inside <code>persistenceUnits</code> controls the exact <code>&lt;jar-file&gt;</code> path written to <code>persistence.xml</code>.
-See <a href="#jakarta-persistence-plugin">Jakarta Persistence Plugin</a> for the full documentation on the <code>jarFile</code> dependency routing and DSL jar-file mappings.</p>
+See <a href="#jakarta-persistence-plugin">Jakarta Persistence Plugin</a> for the full documentation on the <code>jarFile</code> dependency routing and DSL jar-file mappings.
+The <code>jarFile</code> dependency ensures that the entity module&#8217;s JAR is resolved at build time, and also allows <code>generatePersistenceDDL</code> to resolve cross-module foreign keys referencing entities in <code>:entity-module</code> without duplicating `:entity-module&#8217;s tables in the service module&#8217;s generated DDL scripts <em>(Since 1.11.0)</em>.</p>
 </div>
 </div>
 </div>
@@ -4468,7 +4458,7 @@ If a modularized persistence module applies a model generator plugin, it must ei
 <p><em>Since 1.10.0</em></p>
 </div>
 <div class="paragraph">
-<p>JPersist aligns by default with the <code>io.github.jpersist.tools:persistence-tools-bom</code> platform version <code>4.2.0</code>, which provides modular Hibernate tooling, schema exporters, and AST linters.</p>
+<p>JPersist aligns by default with the <code>io.github.jpersist.tools:persistence-tools-bom</code> platform version <code>4.3.0</code>, which provides modular Hibernate tooling, schema exporters, and AST linters.</p>
 </div>
 <div class="paragraph">
 <p>In enterprise or testing environments where a custom or patched Persistence Tools version is needed, you can dynamically override the tooling BOM version without modifying build scripts:</p>
@@ -4479,7 +4469,7 @@ If a modularized persistence module applies a model generator plugin, it must ei
 <p>Via a Gradle project property (command line or <code>gradle.properties</code>):</p>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="shell">./gradlew check -Pjpersist.persistence.tools.version=4.2.0</code></pre>
+<pre class="CodeRay highlight"><code data-lang="shell">./gradlew check -Pjpersist.persistence.tools.version=4.3.0</code></pre>
 </div>
 </div>
 </li>
@@ -4487,7 +4477,7 @@ If a modularized persistence module applies a model generator plugin, it must ei
 <p>Via a JVM system property:</p>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="shell">./gradlew check -Djpersist.persistence.tools.version=4.2.0</code></pre>
+<pre class="CodeRay highlight"><code data-lang="shell">./gradlew check -Djpersist.persistence.tools.version=4.3.0</code></pre>
 </div>
 </div>
 </li>
@@ -4623,7 +4613,7 @@ These real-world projects demonstrate how the JPersist Gradle Suite integrates s
     java
     id(&quot;org.springframework.boot&quot;) version &quot;3.4.0&quot;
     id(&quot;io.spring.dependency-management&quot;) version &quot;1.1.6&quot;
-    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.11.0&quot;
 }
 
 group = &quot;com.example&quot;
@@ -4842,7 +4832,7 @@ tasks.named&lt;Test&gt;(&quot;test&quot;) {
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
     java
     id(&quot;io.quarkus&quot;) version &quot;3.27.0&quot;
-    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.11.0&quot;
 }
 
 group = &quot;com.example&quot;
@@ -5158,7 +5148,7 @@ quarkus.native.additional-build-args=\
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
     java
     id(&quot;io.quarkus&quot;) version &quot;3.27.0&quot;
-    id(&quot;io.github.jpersist.eclipse-persistence&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.eclipse-persistence&quot;) version &quot;1.11.0&quot;
 }
 
 group = &quot;com.example&quot;
@@ -5510,9 +5500,9 @@ For example, instead of applying one of the aggregator plugins (<code>io.github.
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-jpamodelgen</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-static-weave</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.10.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-jpamodelgen</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.eclipse-static-weave</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -5520,9 +5510,9 @@ For example, instead of applying one of the aggregator plugins (<code>io.github.
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.10.0&quot;
-    id(&quot;io.github.jpersist.hibernate-jpamodelgen&quot;) version &quot;1.10.0&quot;
-    id(&quot;io.github.jpersist.eclipse-static-weave&quot;) version &quot;1.10.0&quot;
+    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.11.0&quot;
+    id(&quot;io.github.jpersist.hibernate-jpamodelgen&quot;) version &quot;1.11.0&quot;
+    id(&quot;io.github.jpersist.eclipse-static-weave&quot;) version &quot;1.11.0&quot;
 }</code></pre>
 </div>
 </div>
@@ -5589,8 +5579,8 @@ The User Guide is available at <a href="https://jpersist.org/plugins/guide/lates
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 1.10.0<br>
-Last updated 2026-12-04 20:23:02 UTC
+Version 1.11.0<br>
+Last updated 2026-12-07 19:41:53 UTC
 </div>
 </div>
 </body>
