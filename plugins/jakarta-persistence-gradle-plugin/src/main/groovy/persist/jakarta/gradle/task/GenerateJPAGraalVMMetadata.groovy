@@ -32,12 +32,17 @@ abstract class GenerateJPAGraalVMMetadata extends DefaultTask {
     @Input
     abstract ListProperty<String> getIncludedClasses()
 
+    @Optional
+    @Input
+    abstract SetProperty<String> getResourceFiles()
+
     /**
      * The set of XML mapping file paths (e.g. {@code META-INF/orm.xml}) to register in {@code resource-config.json}.
      *
      * @return The lazy set property tracking mapping file paths.
      * @since 1.10.0
      */
+    @Deprecated
     @Optional
     @Input
     abstract SetProperty<String> getMappingFiles()
@@ -80,6 +85,7 @@ abstract class GenerateJPAGraalVMMetadata extends DefaultTask {
     @Inject
     GenerateJPAGraalVMMetadata() {
         getReflectConfigFile().convention(getOutputFile())
+        getResourceFiles().convention(getMappingFiles())
     }
 
     /**
@@ -99,13 +105,13 @@ abstract class GenerateJPAGraalVMMetadata extends DefaultTask {
         File resourceFile = resourceConfigFile.get().asFile
 
         List<String> activeClasses = includedClasses.get()
-        Set<String> mappingFilePaths = mappingFiles.getOrElse([] as Set<String>)
+        Set<String> resourceFilePaths = this.resourceFiles.getOrElse([] as Set<String>)
 
         // Register active entity classes in reflect-config.json
         registerEntityClasses(activeClasses, reflectFile)
 
         // Register 'persistence.xml', mapping files (e.g. 'orm.xml'), and managed entity .class resources
-        registerResources(activeClasses, mappingFilePaths, resourceFile)
+        registerResources(activeClasses, resourceFilePaths, resourceFile)
     }
 
     /**
@@ -128,15 +134,14 @@ abstract class GenerateJPAGraalVMMetadata extends DefaultTask {
      * entity {@code .class} resource patterns in the GraalVM resource configuration file.
      *
      * @param activeClasses The list of discovered JPA managed class names.
-     * @param mappingFiles  The set of configured mapping file resource paths.
+     * @param resourceFiles The set of resource file paths.
      * @param outputFile    The target resource configuration JSON file.
      */
-    private static void registerResources(List<String> activeClasses, Set<String> mappingFiles, File outputFile) {
+    private static void registerResources(List<String> activeClasses, Set<String> resourceFiles, File outputFile) {
         Set<String> resourcePaths = new LinkedHashSet<>()
-        resourcePaths.add("META-INF/persistence.xml")
 
         // Include any custom mapping files (e.g. META-INF/orm.xml) configured on persistence units
-        mappingFiles.each { String path ->
+        resourceFiles.each { String path ->
             if (path != null && !path.trim().isEmpty()) {
                 resourcePaths.add(path.trim())
             }

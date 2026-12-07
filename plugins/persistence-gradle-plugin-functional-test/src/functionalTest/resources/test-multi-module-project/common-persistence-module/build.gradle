@@ -6,20 +6,3 @@ plugins {
 dependencies {
     compileOnly libs.jakarta.persistence.api
 }
-
-persistence {
-    main {
-        persistenceUnits {
-            'common-persistence-unit' {
-                provider = 'org.hibernate.jpa.HibernatePersistenceProvider'
-
-                properties {
-                    property 'hibernate.show_sql', 'true'
-                }
-            }
-        }
-        transformer {
-            outputProperty 'indent-amount', '2'
-        }
-    }
-}

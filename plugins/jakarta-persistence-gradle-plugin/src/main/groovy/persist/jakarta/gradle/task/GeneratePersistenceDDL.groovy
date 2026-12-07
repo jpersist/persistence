@@ -33,6 +33,7 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.workers.WorkerExecutor
+import persist.jakarta.gradle.plugin.JakartaPersistencePlugin
 import persist.jakarta.gradle.util.JPMSWorkerSupport
 import persist.jakarta.gradle.worker.SchemaExportParameters
 import persist.jakarta.gradle.worker.SchemaExportWorker
@@ -100,6 +101,17 @@ abstract class GeneratePersistenceDDL extends DefaultTask {
     abstract ConfigurableFileCollection getClasspath()
 
     /**
+     * External {@code <jar-file>} archives whose JPA managed classes must be loaded
+     * into the persistence metamodel to resolve foreign keys without emitting DDL
+     * statements for their tables.
+     *
+     * @return The configurable file collection tracking external {@code <jar-file>} archives.
+     * @since 1.11.0
+     */
+    @Classpath
+    abstract ConfigurableFileCollection getJarFiles()
+
+    /**
      * The destination file where the generated SQL DDL script is written.
      *
      * @return The lazy file property tracking the destination DDL script file.
@@ -124,6 +136,7 @@ abstract class GeneratePersistenceDDL extends DefaultTask {
         def version = getJpaVersion().get()
         def actionName = getAction().get().name()
         def entities = getDiscoveredEntityClasses().getOrElse([])
+        def referencedEntities = discoverReferencedEntities(getJarFiles().getFiles(), version)
         def settingsMap = getSettings().getOrElse([:])
         def file = getOutputFile().get().asFile
 
@@ -139,9 +152,14 @@ abstract class GeneratePersistenceDDL extends DefaultTask {
             params.jpaVersion.set(version)
             params.action.set(actionName)
             params.discoveredEntityClasses.set(entities)
+            params.referencedEntityClasses.set(referencedEntities)
             params.settings.set(settingsMap)
             params.outputFile.set(file)
         }
     }
 
+    private static List<String> discoverReferencedEntities(Set<File> jarFiles, String jpaVersion) {
+        def namespacePrefix = JakartaPersistencePlugin.isLegacyJpaVersion(jpaVersion) ? 'javax' : 'jakarta'
+        return JakartaPersistencePlugin.discoverJpaClassesFromJars(jarFiles, namespacePrefix)
+    }
 }

@@ -1,7 +1,6 @@
 package persist.jakarta.gradle.plugin
 
 import groovy.xml.XmlParser
-import org.gradle.api.NamedDomainObjectProvider
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.artifacts.component.ModuleComponentSelector
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
@@ -20,6 +19,11 @@ import org.gradle.api.plugins.JavaPlugin
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.language.jvm.tasks.ProcessResources
+import org.objectweb.asm.AnnotationVisitor
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import persist.jakarta.gradle.extension.DDLActionSpec
 import persist.jakarta.gradle.extension.PersistenceExtension
 import persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata
@@ -29,6 +33,9 @@ import persist.jakarta.gradle.task.LintNamedQueries
 import persist.jakarta.gradle.task.ProcessPersistenceDescriptor
 import persist.jakarta.gradle.task.ValidatePersistenceSchema
 import persistence.tools.SchemaExporter
+
+import java.util.jar.JarEntry
+import java.util.jar.JarFile
 
 /**
  * Gradle plugin that manages Jakarta Persistence (JPA) descriptor generation.
@@ -256,7 +263,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
                 configureLintNamedQueriesTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
 
-                configureGeneratePersistenceDDLTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
+                configureGeneratePersistenceDDLTask(project, sourceSet, extension, discoveredClassesProvider, jarFileConfigProvider, persistenceToolsFilesProvider)
 
                 configureValidatePersistenceSchemaTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
             }
@@ -278,7 +285,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                                                                   SourceSet sourceSet,
                                                                   PersistenceExtension extension,
                                                                   Provider<List<String>> discoveredClassesProvider,
-                                                                  NamedDomainObjectProvider<Configuration> jarFileConfigProvider) {
+                                                                  Provider<Configuration> jarFileConfigProvider) {
         // Register standard descriptors processor task
         def processTaskName = sourceSet.getTaskName('process', 'PersistenceDescriptor')
         def processTaskProvider = project.tasks.register(processTaskName, ProcessPersistenceDescriptor) { task ->
@@ -379,21 +386,30 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.reflectConfigFile.set(project.layout.buildDirectory.file("${basePath}/reflect-config.json"))
             task.resourceConfigFile.set(project.layout.buildDirectory.file("${basePath}/resource-config.json"))
 
-            task.mappingFiles.set(project.providers.provider {
+            task.resourceFiles.set(project.providers.provider {
                 Set<String> files = new LinkedHashSet<>()
 
-                // Auto-detect implicit JPA default mapping file (META-INF/orm.xml) if physically present
-                boolean hasDefaultOrmXml = resourceSrcDirs.any { File resDir ->
-                    new File(resDir, "META-INF/orm.xml").exists()
+                // Auto-detect JPA descriptor file (META-INF/persistence.xml) if physically present
+                boolean hasPersistenceXml = !units.matching { it.enabled.getOrElse(true) }.isEmpty() || resourceSrcDirs.any { File resDir ->
+                    new File(resDir, "META-INF/persistence.xml").exists()
                 }
 
-                if (hasDefaultOrmXml) {
-                    files.add("META-INF/orm.xml")
-                }
+                if (hasPersistenceXml) {
+                    files.add("META-INF/persistence.xml")
 
-                // Append any explicit <mapping-file> paths declared on enabled persistence units
-                units.matching { it.enabled.getOrElse(true) }.each { unit ->
-                    files.addAll(unit.mappingFiles.getOrElse([]))
+                    // Auto-detect implicit JPA default mapping file (META-INF/orm.xml) if physically present
+                    boolean hasDefaultOrmXml = resourceSrcDirs.any { File resDir ->
+                        new File(resDir, "META-INF/orm.xml").exists()
+                    }
+
+                    if (hasDefaultOrmXml) {
+                        files.add("META-INF/orm.xml")
+                    }
+
+                    // Append any explicit <mapping-file> paths declared on enabled persistence units
+                    units.matching { it.enabled.getOrElse(true) }.each { unit ->
+                        files.addAll(unit.mappingFiles.getOrElse([]))
+                    }
                 }
 
                 return files
@@ -572,6 +588,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * @param sourceSet                     The Java source set being configured.
      * @param extension                     The persistence extension holding the {@code ddl} configuration.
      * @param discoveredClassesProvider     Lazy provider emitting discovered JPA entity class names.
+     * @param jarFileConfigProvider         Lazy provider for the jar-file dependency configuration.
      * @param persistenceToolsFilesProvider Lazy provider emitting the resolved Persistence Tools classpath.
      * @since 1.10.0
      */
@@ -580,6 +597,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         SourceSet sourceSet,
         PersistenceExtension extension,
         Provider<List<String>> discoveredClassesProvider,
+        Provider<Configuration> jarFileConfigProvider,
         Provider<Configuration> persistenceToolsFilesProvider
     ) {
         String aggregatorTaskName = sourceSet.getTaskName('generate', 'PersistenceDDL')
@@ -695,6 +713,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                         task.classpath.from(project.configurations.named(sourceSet.compileClasspathConfigurationName))
                         task.classpath.from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
                         task.classpath.from(persistenceToolsFilesProvider)
+
+                        task.jarFiles.from(jarFileConfigProvider)
                     }
 
                     // 4. Wire the subtask into the lifecycle aggregator task
@@ -932,6 +952,69 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         }
 
         return new ArrayList<>(discoveredClasses)
+    }
+
+    /**
+     * Scans all resolved {@code .jar} archives in the given file set via ASM bytecode
+     * inspection and returns sorted, unique fully qualified class names annotated with
+     * JPA managed-type annotations ({@code @Entity}, {@code @Embeddable},
+     * {@code @MappedSuperclass}, {@code @Converter}) matching the active JPA namespace.
+     *
+     * @param jarFiles        The set of resolved {@code jarFile} archive files to inspect.
+     * @param namespacePrefix The persistence namespace prefix ({@code "jakarta"} or {@code "javax"}).
+     * @return A sorted list of discovered external JPA managed class names.
+     * @since 1.11.0
+     */
+    static List<String> discoverJpaClassesFromJars(Set<File> jarFiles, String namespacePrefix) {
+        if (jarFiles == null || jarFiles.isEmpty()) {
+            return []
+        }
+
+        Set<String> targetDescriptors = [
+            "L${namespacePrefix}/persistence/Entity;",
+            "L${namespacePrefix}/persistence/Embeddable;",
+            "L${namespacePrefix}/persistence/MappedSuperclass;",
+            "L${namespacePrefix}/persistence/Converter;"
+        ].collect { it.toString() } as Set<String>
+
+        Set<String> discovered = new TreeSet<>()
+        jarFiles.each { File file ->
+            if (file.isFile() && file.name.endsWith('.jar')) {
+                new JarFile(file).withCloseable { JarFile jar ->
+                    jar.stream().forEach { JarEntry entry ->
+                        if (!entry.directory && entry.name.endsWith('.class') && entry.name != 'module-info.class') {
+                            jar.getInputStream(entry).withCloseable { InputStream is ->
+                                inspectClassBytecode(is, targetDescriptors, discovered)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return new ArrayList<>(discovered)
+    }
+
+    /**
+     * Inspects a single compiled {@code .class} stream via ASM and adds its fully
+     * qualified class name to {@code discovered} if any class-level annotation matches
+     * {@code targetDescriptors}.
+     *
+     * @param is                The input stream of the {@code .class} bytecode entry.
+     * @param targetDescriptors The set of JVM type descriptors for target JPA annotations.
+     * @param discovered        The mutable target set accumulating discovered class names.
+     */
+    private static void inspectClassBytecode(InputStream is, Set<String> targetDescriptors, Set<String> discovered) {
+        ClassReader reader = new ClassReader(is)
+        String binaryName = reader.className
+        reader.accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            AnnotationVisitor visitAnnotation(String desc, boolean visible) {
+                if (targetDescriptors.contains(desc)) {
+                    discovered.add(Type.getObjectType(binaryName).className)
+                }
+                return null
+            }
+        }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES)
     }
 
     /**

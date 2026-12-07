@@ -1,7 +1,7 @@
 plugins {
     java
     id("io.quarkus") version "3.27.0"
-    id("io.github.jpersist.jpa") version "1.10.0"
+    id("io.github.jpersist.jpa") version "1.11.0"
 }
 
 group = "com.example"
