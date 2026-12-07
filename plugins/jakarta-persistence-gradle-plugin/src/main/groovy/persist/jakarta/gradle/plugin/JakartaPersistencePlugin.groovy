@@ -23,6 +23,7 @@ import org.objectweb.asm.AnnotationVisitor
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassVisitor
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import persist.jakarta.gradle.extension.DDLActionSpec
 import persist.jakarta.gradle.extension.PersistenceExtension
 import persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata
@@ -608,11 +609,6 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         def dialectsProp = extension.ddl.dialects
         def registeredSpecs = extension.ddl.actions.registeredSpecs
 
-        def referencedClassesProvider = jarFileConfigProvider.zip(extension.version) { Configuration jarConfig, String activeVersion ->
-            def namespacePrefix = isLegacyJpaVersion(activeVersion) ? 'javax' : 'jakarta'
-            return discoverJpaClassesFromJars(jarConfig, namespacePrefix)
-        }
-
         // 1. Register the top-level lifecycle aggregator task upfront so it is always visible
         //    in './gradlew tasks' and can be wired into custom build pipelines before afterEvaluate.
         def aggregatorProvider = project.tasks.register(aggregatorTaskName) { task ->
@@ -708,7 +704,6 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                         task.jpaVersion.set(extension.version)
                         task.action.set(actionSpec.exportAction)
                         task.discoveredEntityClasses.set(discoveredClassesProvider)
-                        task.referencedEntityClasses.set(referencedClassesProvider)
                         task.settings.set(mergedSettingsProvider)
                         task.classesDir.set(sourceSet.java.destinationDirectory)
                         task.outputFile.set(outputFileProvider)
@@ -717,8 +712,9 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                         task.classpath.from(sourceSet.output.classesDirs)
                         task.classpath.from(project.configurations.named(sourceSet.compileClasspathConfigurationName))
                         task.classpath.from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
-                        task.classpath.from(jarFileConfigProvider)
                         task.classpath.from(persistenceToolsFilesProvider)
+
+                        task.jarFiles.from(jarFileConfigProvider)
                     }
 
                     // 4. Wire the subtask into the lifecycle aggregator task
@@ -959,18 +955,18 @@ class JakartaPersistencePlugin implements Plugin<Project> {
     }
 
     /**
-     * Scans all resolved {@code .jar} archives in the given {@code jarFile} configuration
-     * via ASM bytecode inspection and returns sorted, unique fully qualified class names
-     * annotated with JPA managed-type annotations ({@code @Entity}, {@code @Embeddable},
+     * Scans all resolved {@code .jar} archives in the given file set via ASM bytecode
+     * inspection and returns sorted, unique fully qualified class names annotated with
+     * JPA managed-type annotations ({@code @Entity}, {@code @Embeddable},
      * {@code @MappedSuperclass}, {@code @Converter}) matching the active JPA namespace.
      *
-     * @param jarFileConfig   The resolved {@code jarFile} dependency configuration.
+     * @param jarFiles        The set of resolved {@code jarFile} archive files to inspect.
      * @param namespacePrefix The persistence namespace prefix ({@code "jakarta"} or {@code "javax"}).
      * @return A sorted list of discovered external JPA managed class names.
      * @since 1.11.0
      */
-    private static List<String> discoverJpaClassesFromJars(Configuration jarFileConfig, String namespacePrefix) {
-        if (jarFileConfig == null || jarFileConfig.isEmpty()) {
+    static List<String> discoverJpaClassesFromJars(Set<File> jarFiles, String namespacePrefix) {
+        if (jarFiles == null || jarFiles.isEmpty()) {
             return []
         }
 
@@ -979,26 +975,16 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             "L${namespacePrefix}/persistence/Embeddable;",
             "L${namespacePrefix}/persistence/MappedSuperclass;",
             "L${namespacePrefix}/persistence/Converter;"
-        ] as Set<String>
+        ].collect { it.toString() } as Set<String>
 
         Set<String> discovered = new TreeSet<>()
-        jarFileConfig.files.each { File file ->
-            if (file.exists() && file.name.endsWith('.jar')) {
+        jarFiles.each { File file ->
+            if (file.isFile() && file.name.endsWith('.jar')) {
                 new JarFile(file).withCloseable { JarFile jar ->
-                    jar.entries().each { JarEntry entry ->
+                    jar.stream().forEach { JarEntry entry ->
                         if (!entry.directory && entry.name.endsWith('.class') && entry.name != 'module-info.class') {
                             jar.getInputStream(entry).withCloseable { InputStream is ->
-                                ClassReader reader = new ClassReader(is)
-                                String binaryName = reader.className
-                                reader.accept(new ClassVisitor(Opcodes.ASM9) {
-                                    @Override
-                                    AnnotationVisitor visitAnnotation(String desc, boolean visible) {
-                                        if (targetDescriptors.contains(desc)) {
-                                            discovered.add(binaryName.replace('/', '.'))
-                                        }
-                                        return null
-                                    }
-                                }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES)
+                                inspectClassBytecode(is, targetDescriptors, discovered)
                             }
                         }
                     }
@@ -1006,6 +992,29 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             }
         }
         return new ArrayList<>(discovered)
+    }
+
+    /**
+     * Inspects a single compiled {@code .class} stream via ASM and adds its fully
+     * qualified class name to {@code discovered} if any class-level annotation matches
+     * {@code targetDescriptors}.
+     *
+     * @param is                The input stream of the {@code .class} bytecode entry.
+     * @param targetDescriptors The set of JVM type descriptors for target JPA annotations.
+     * @param discovered        The mutable target set accumulating discovered class names.
+     */
+    private static void inspectClassBytecode(InputStream is, Set<String> targetDescriptors, Set<String> discovered) {
+        ClassReader reader = new ClassReader(is)
+        String binaryName = reader.className
+        reader.accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            AnnotationVisitor visitAnnotation(String desc, boolean visible) {
+                if (targetDescriptors.contains(desc)) {
+                    discovered.add(Type.getObjectType(binaryName).className)
+                }
+                return null
+            }
+        }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES)
     }
 
     /**
