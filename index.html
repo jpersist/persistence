@@ -15,177 +15,375 @@
   -->
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>JPersist — Build-Time Governance & Automation for Jakarta Persistence (JPA)</title>
-    <meta name="description" content="Zero-config Gradle plugins and vendor-agnostic SPI libraries for Jakarta Persistence (JPA), Hibernate, EclipseLink, OpenJPA, JPMS, and GraalVM." />
-    <meta name="theme-color" content="#2E3E54" />
-    <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-    <style>
-        :root {
-            --bg: #2E3E54;
-            --surface: #233042;
-            --surface-hover: #29384D;
-            --border: #3E526E;
-            --text: #F8FAFC;
-            --muted: #B8C7D9;
-            --emerald: #2BC47D;
-            --emerald-hover: #39D98A;
-            --teal: #1CC4B8;
+    <title>JPersist — Zero-Config JPA Automation for Modern Gradle Builds</title>
+    <meta name="description" content="Configuration Cache-compliant Gradle plugins for Jakarta Persistence (Hibernate, EclipseLink, OpenJPA). Automate persistence.xml, bytecode enhancement, JPQL linting, GraalVM metadata, and JPMS isolation." />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @custom-variant dark (&:where(.dark, .dark *));
+        @theme {
+            --color-brand-emerald: #2CC576;
+            --color-brand-turquoise: #18C8BA;
+            --color-brand-navy: #1B2638;
+            --color-brand-slate: #2C3B51;
+            --color-brand-border: #3B4D68;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
-            background: radial-gradient(circle at top center, #364963 0%, var(--bg) 65%);
-            color: var(--text);
-            line-height: 1.6;
-            padding: 2.5rem 1.25rem;
-            min-height: 100vh;
-        }
-        .container { max-width: 980px; margin: 0 auto; }
-        header { text-align: center; padding: 2rem 0 2.5rem; }
-        .logo {
-            width: 112px;
-            height: 112px;
-            border-radius: 22px;
-            margin-bottom: 1.25rem;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
-        }
-        h1 {
-            font-size: 2.85rem;
-            letter-spacing: -0.02em;
-            margin-bottom: 0.75rem;
-            background: linear-gradient(135deg, var(--emerald-hover), var(--teal));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .subtitle {
-            font-size: 1.15rem;
-            color: var(--muted);
-            max-width: 680px;
-            margin: 0 auto 2rem;
-        }
-        .cta-group { display: flex; flex-wrap: wrap; gap: 0.85rem; justify-content: center; }
-        .btn {
-            display: inline-block;
-            padding: 0.75rem 1.4rem;
-            border-radius: 8px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.15s ease;
-        }
-        .btn-primary {
-            background: linear-gradient(135deg, var(--emerald), var(--teal));
-            color: #162230;
-        }
-        .btn-primary:hover {
-            background: linear-gradient(135deg, var(--emerald-hover), var(--teal));
-            transform: translateY(-1px);
-        }
-        .btn-secondary {
-            background: var(--surface);
-            color: var(--text);
-            border: 1px solid var(--border);
-        }
-        .btn-secondary:hover {
-            border-color: var(--teal);
-            background: var(--surface-hover);
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.35rem;
-            margin: 2.5rem 0;
-        }
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.6rem;
-            transition: border-color 0.15s ease, transform 0.15s ease;
-        }
-        .card:hover {
-            border-color: var(--teal);
-            transform: translateY(-2px);
-        }
-        .card h2 {
-            font-size: 1.2rem;
-            margin-bottom: 0.6rem;
-            color: var(--emerald-hover);
-        }
-        .card p {
-            color: var(--muted);
-            font-size: 0.95rem;
-            margin-bottom: 1.15rem;
-        }
-        .card a {
-            display: inline-block;
-            color: var(--teal);
-            font-weight: 600;
-            text-decoration: none;
-            font-size: 0.92rem;
-            margin-top: 0.25rem;
-        }
-        .card a:hover { color: var(--emerald-hover); }
-        footer {
-            text-align: center;
-            margin-top: 3.5rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 0.9rem;
-        }
-        footer a { color: var(--teal); text-decoration: none; }
-        footer a:hover { color: var(--emerald-hover); }
     </style>
+    <style>
+        html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+        body { background-color: #1B2638; color: #F8FAFC; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; transition: background-color 0.25s, color 0.25s; }
+        .brand-gradient-text { background: linear-gradient(135deg, #2CC576 0%, #18C8BA 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .brand-gradient-bg { background: linear-gradient(135deg, #2CC576 0%, #18C8BA 100%); }
+        .glow-box { box-shadow: 0 0 40px -10px rgba(44, 197, 118, 0.25); }
+
+        /* Light Mode Overrides */
+        html:not(.dark) body { background-color: #F8FAFC; color: #0F172A; }
+        html:not(.dark) header { background-color: rgba(248, 250, 252, 0.9); border-color: #CBD5E1; }
+        html:not(.dark) .text-white { color: #0F172A !important; }
+        html:not(.dark) .text-slate-200 { color: #1E293B !important; }
+        html:not(.dark) .text-slate-300 { color: #334155 !important; }
+        html:not(.dark) .text-slate-400 { color: #64748B !important; }
+        html:not(.dark) .bg-brand-navy, html:not(.dark) .bg-brand-navy\/80 { background-color: #FFFFFF !important; }
+        html:not(.dark) .bg-brand-slate, html:not(.dark) .bg-brand-slate\/30, html:not(.dark) .bg-brand-slate\/40, html:not(.dark) .bg-brand-slate\/60, html:not(.dark) .bg-brand-slate\/70 { background-color: #F1F5F9 !important; }
+        html:not(.dark) .border-brand-border, html:not(.dark) .border-brand-border\/60 { border-color: #CBD5E1 !important; }
+        html:not(.dark) .from-brand-slate { --tw-gradient-from: #F1F5F9 !important; }
+        html:not(.dark) .to-brand-navy { --tw-gradient-to: #FFFFFF !important; }
+        /* Keep Code Block Dark in Both Themes for Readability */
+        html:not(.dark) #code-kotlin, html:not(.dark) #code-groovy, html:not(.dark) #code-kotlin .text-slate-200, html:not(.dark) #code-groovy .text-slate-200 { color: #E2E8F0 !important; }
+        html:not(.dark) #code-kotlin .text-slate-400, html:not(.dark) #code-groovy .text-slate-400 { color: #94A3B8 !important; }
+    </style>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+
+    <!-- OpenGraph / LinkedIn / Slack / Discord -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="JPersist" />
+    <meta property="og:url" content="https://jpersist.org" />
+    <meta property="og:title" content="JPersist — Zero-Config JPA Automation for Modern Gradle Builds" />
+    <meta property="og:description" content="Configuration Cache-compliant Gradle plugins for Hibernate, EclipseLink, and OpenJPA. Automate persistence.xml, bytecode enhancement, JPQL linting, GraalVM metadata, and JPMS isolation." />
+    <meta property="og:image" content="https://jpersist.org/assets/og-cover.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JPersist — Zero-Config JPA Automation for Modern Gradle Builds" />
+    <meta name="twitter:description" content="Configuration Cache-compliant Gradle plugins for Hibernate, EclipseLink, and OpenJPA. Automate persistence.xml, bytecode enhancement, JPQL linting, and GraalVM metadata." />
+    <meta name="twitter:image" content="https://jpersist.org/assets/og-cover.jpg" />
 </head>
-<body>
-<div class="container">
-    <header>
-        <img class="logo" src="assets/logo.jpg" alt="JPersist Logo" />
-        <h1>JPersist</h1>
-        <p class="subtitle">
-            Zero-config Gradle plugins and vendor-agnostic SPI libraries for Jakarta Persistence (JPA) —
-            automating descriptor generation, schema validation, query linting, bytecode enhancement, JPMS isolation, and GraalVM metadata.
-        </p>
-        <div class="cta-group">
-            <a class="btn btn-primary" href="plugins/guide/latest/">Plugins User Guide</a>
-            <a class="btn btn-secondary" href="https://github.com/jpersist/persistence">GitHub Repository</a>
-            <a class="btn btn-secondary" href="https://github.com/sponsors/jpersist">Sponsor JPersist</a>
-        </div>
-    </header>
+<body class="antialiased selection:bg-brand-emerald selection:text-brand-navy">
 
-    <section class="grid">
-        <div class="card">
-            <h2>Gradle Plugin Suite</h2>
-            <p>Configuration Cache-compliant plugins for descriptor merging, schema validation, query linting, and in-place bytecode enhancement.</p>
-            <a href="plugins/guide/latest/">Read User Guide &rarr;</a><br/>
-            <a href="plugins/api/latest/">Browse Groovydoc API &rarr;</a>
+<!-- Navbar -->
+<header class="sticky top-0 z-50 border-b border-brand-border/60 bg-brand-navy/90 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <a href="#" class="flex items-center gap-3">
+            <img src="assets/logo.svg" alt="JPersist Logo" class="h-9 w-9 object-contain" />
+            <span class="text-xl font-bold tracking-tight text-white">JPersist</span>
+            <span class="jpersist-version rounded-full bg-brand-slate px-2.5 py-0.5 text-xs font-semibold text-brand-turquoise border border-brand-turquoise/30">v1.11.0</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+            <a href="#comparison" class="hover:text-brand-emerald transition">Why JPersist</a>
+            <a href="#examples" class="hover:text-brand-emerald transition">Examples</a>
+            <a href="https://jpersist.org/plugins/guide/latest/" class="hover:text-brand-emerald transition">User Guide</a>
+            <a href="https://jpersist.org/plugins/api/latest/" class="hover:text-brand-emerald transition">API Docs</a>
+            <a href="#enterprise" class="hover:text-brand-emerald transition">Enterprise & Sponsor</a>
+        </nav>
+        <div class="flex items-center gap-3">
+            <a href="https://github.com/jpersist/persistence" target="_blank" class="rounded-lg border border-brand-border bg-brand-slate/70 px-3.5 py-2 text-sm font-medium text-white hover:border-brand-emerald transition">
+                GitHub ★
+            </a>
+            <button id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Dark/Light Theme" class="rounded-lg border border-brand-border bg-brand-slate/70 p-2 text-sm text-slate-300 hover:border-brand-emerald transition" title="Toggle theme">
+                <span id="theme-icon">☀️</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Hero Section -->
+<section class="relative overflow-hidden py-16 md:py-24">
+    <div class="mx-auto max-w-6xl px-6">
+        <div class="grid gap-12 lg:grid-cols-12 lg:items-center">
+            <!-- Left Copy -->
+            <div class="lg:col-span-6 space-y-6">
+                <div class="inline-flex items-center gap-2 rounded-full border border-brand-emerald/30 bg-brand-slate/70 px-3.5 py-1 text-xs font-medium text-brand-emerald">
+                    <span>●</span> Gradle Configuration Cache &amp; JPMS Ready
+                </div>
+                <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl leading-tight">
+                    Zero-Config <span class="brand-gradient-text">JPA Automation</span> for Modern Gradle Builds.
+                </h1>
+                <p class="text-lg text-slate-300 leading-relaxed">
+                    Automate <code class="text-brand-turquoise">persistence.xml</code>, compile-time bytecode enhancement, JPQL &amp; entity linting, offline DDL export, and GraalVM Native Image metadata across <strong>Hibernate</strong>, <strong>EclipseLink</strong>, and <strong>OpenJPA</strong>.
+                </p>
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <a href="https://jpersist.org/plugins/guide/latest/#getting-started" class="brand-gradient-bg rounded-lg px-6 py-3 text-sm font-bold text-brand-navy shadow-lg hover:opacity-95 transition">
+                        Get Started (30s) →
+                    </a>
+                    <a href="https://github.com/jpersist/persistence/tree/main/examples" target="_blank" class="rounded-lg border border-brand-border bg-brand-slate/60 px-6 py-3 text-sm font-semibold text-white hover:border-brand-turquoise transition">
+                        Explore Runnable Examples
+                    </a>
+                </div>
+                <p class="text-xs text-slate-400">
+                    Apache License 2.0 · Supports Java 17–25 &amp; JPA 2.0–3.2 (<code class="text-slate-300">javax</code> &amp; <code class="text-slate-300">jakarta</code>)
+                </p>
+            </div>
+
+            <!-- Right Interactive Quickstart Code Card -->
+            <div class="lg:col-span-6">
+                <div class="rounded-2xl border border-brand-border bg-[#131C2A] shadow-2xl glow-box overflow-hidden">
+                    <div class="flex items-center justify-between border-b border-brand-border/70 bg-brand-slate/60 px-4 py-3">
+                        <div class="flex gap-2">
+                            <button id="tab-kotlin" onclick="switchTab('kotlin')" class="rounded-md bg-brand-emerald px-3 py-1 text-xs font-bold text-brand-navy transition">build.gradle.kts</button>
+                            <button id="tab-groovy" onclick="switchTab('groovy')" class="rounded-md px-3 py-1 text-xs font-medium text-slate-300 hover:text-white transition">build.gradle</button>
+                        </div>
+                        <button id="copy-btn" onclick="copyCode()" class="rounded border border-brand-border bg-brand-navy px-2.5 py-1 text-xs text-slate-300 hover:border-brand-turquoise hover:text-white transition">
+                            Copy
+                        </button>
+                    </div>
+                    <pre id="code-kotlin" class="p-5 text-sm leading-relaxed text-slate-200 overflow-x-auto"><code><span class="text-brand-turquoise">plugins</span> {
+    id(<span class="text-brand-emerald">"io.github.jpersist.hibernate-persistence"</span>) version <span class="text-brand-emerald">"<span class="jpersist-version-raw">1.11.0</span>"</span>
+}
+
+<span class="text-brand-turquoise">dependencies</span> {
+    jpa(platform(<span class="text-brand-emerald">"org.hibernate.orm:hibernate-platform:6.6.56.Final"</span>))
+    implementation(<span class="text-brand-emerald">"org.hibernate.orm:hibernate-core"</span>)
+}
+
+<span class="text-slate-400">// Automatically configures:</span>
+<span class="text-slate-400">// ✓ persistence.xml generation &amp; multi-module &lt;jar-file&gt;</span>
+<span class="text-slate-400">// ✓ In-place compile-time bytecode enhancement</span>
+<span class="text-slate-400">// ✓ Compile-time @NamedQuery &amp; entity model linting</span>
+<span class="text-slate-400">// ✓ GraalVM reflect-config.json &amp; resource-config.json</span></code></pre>
+                    <pre id="code-groovy" class="hidden p-5 text-sm leading-relaxed text-slate-200 overflow-x-auto"><code><span class="text-brand-turquoise">plugins</span> {
+    id <span class="text-brand-emerald">'io.github.jpersist.hibernate-persistence'</span> version <span class="text-brand-emerald">'<span class="jpersist-version-raw">1.11.0</span>'</span>
+}
+
+<span class="text-brand-turquoise">dependencies</span> {
+    jpa platform(<span class="text-brand-emerald">'org.hibernate.orm:hibernate-platform:6.6.56.Final'</span>)
+    implementation <span class="text-brand-emerald">'org.hibernate.orm:hibernate-core'</span>
+}
+
+<span class="text-slate-400">// Automatically configures:</span>
+<span class="text-slate-400">// ✓ persistence.xml generation &amp; multi-module &lt;jar-file&gt;</span>
+<span class="text-slate-400">// ✓ In-place compile-time bytecode enhancement</span>
+<span class="text-slate-400">// ✓ Compile-time @NamedQuery &amp; entity model linting</span>
+<span class="text-slate-400">// ✓ GraalVM reflect-config.json &amp; resource-config.json</span></code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Credibility / Ecosystem Strip -->
+<section class="border-y border-brand-border/60 bg-brand-slate/40 py-6">
+    <div class="mx-auto max-w-6xl px-6 flex flex-wrap items-center justify-center gap-8 md:justify-between text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <a href="https://plugins.gradle.org/u/jpersist" target="_blank" class="inline-flex items-center gap-2 hover:text-brand-emerald transition">
+            <svg class="h-4 w-4 text-brand-emerald shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6m0 0 3-3m-3 3-3-3"/><path d="M19 13v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6"/><path d="M9 13h6v4H9z"/></svg>
+            10 Plugins on Gradle Plugin Portal
+        </a>
+        <a href="https://central.sonatype.com/namespace/io.github.jpersist.tools" target="_blank" class="inline-flex items-center gap-2 hover:text-brand-turquoise transition">
+            <svg class="h-4 w-4 text-brand-turquoise shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            SPI Packages on Maven Central
+        </a>
+        <a href="https://foojay.io/today/author/yannick-ebongue/" target="_blank" class="inline-flex items-center gap-2 hover:text-brand-emerald transition">
+            <svg class="h-4 w-4 text-brand-emerald shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+            Featured on Foojay.io
+        </a>
+        <a href="https://www.javadistrict.eu/passion-project-contest/" target="_blank" class="inline-flex items-center gap-2 hover:text-brand-turquoise transition">
+            <svg class="h-4 w-4 text-brand-turquoise shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            Java District Contest 2026
+        </a>
+    </div>
+</section>
+
+<!-- Before vs After Comparison -->
+<section id="comparison" class="py-20">
+    <div class="mx-auto max-w-6xl px-6">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+            <h2 class="text-3xl font-bold text-white">Stop Debugging Persistence at Runtime</h2>
+            <p class="mt-3 text-slate-300">Shift reflection metadata, query validation, and module encapsulation checks left into Gradle's build lifecycle.</p>
         </div>
 
-        <div class="card">
-            <h2>Persistence Tools SPI</h2>
-            <p>Vendor-agnostic Java SPI bridging legacy <code>javax.persistence</code> and modern <code>jakarta.persistence</code> across ClassLoader and JPMS layers.</p>
-            <a href="tools/specifications/api/latest/">API Javadoc &rarr;</a><br/>
-            <a href="tools/hibernate-orm/api/latest/">Hibernate ORM 6 Provider &rarr;</a>
+        <div class="overflow-x-auto rounded-2xl border border-brand-border bg-brand-slate/40">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                <tr class="border-b border-brand-border bg-brand-slate text-xs uppercase tracking-wider text-slate-300">
+                    <th class="p-4 md:p-5">Challenge</th>
+                    <th class="p-4 md:p-5">Without JPersist</th>
+                    <th class="p-4 md:p-5 text-brand-emerald">With JPersist (<span class="jpersist-version-raw">1.11.0</span>)</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-brand-border/60 text-sm">
+                <tr>
+                    <td class="p-4 md:p-5 font-semibold text-white">GraalVM Native Image</td>
+                    <td class="p-4 md:p-5 text-slate-300">Hand-maintaining <code class="text-slate-200">reflect-config.json</code> &amp; <code class="text-slate-200">resource-config.json</code> for every entity and XML descriptor.</td>
+                    <td class="p-4 md:p-5 text-slate-200">Auto-generated under <code class="text-brand-turquoise">META-INF/native-image/</code> on every build—including <strong>EclipseLink 4 on Quarkus</strong>.</td>
+                </tr>
+                <tr>
+                    <td class="p-4 md:p-5 font-semibold text-white">JPMS (<code class="text-brand-turquoise">module-info.java</code>)</td>
+                    <td class="p-4 md:p-5 text-slate-300"><code class="text-slate-200">InaccessibleObjectException</code> during enhancement, forcing production <code class="text-slate-200">opens</code> directives.</td>
+                    <td class="p-4 md:p-5 text-slate-200">Hybrid worker isolation inspects <code class="text-brand-turquoise">module-info.class</code> and injects <code class="text-brand-turquoise">--add-opens</code> at build time only.</td>
+                </tr>
+                <tr>
+                    <td class="p-4 md:p-5 font-semibold text-white">JPQL &amp; Entity Anti-Patterns</td>
+                    <td class="p-4 md:p-5 text-slate-300">Broken <code class="text-slate-200">@NamedQuery</code> strings or bad cascades fail silently until staging or production.</td>
+                    <td class="p-4 md:p-5 text-slate-200">Static SQM/AST query linting &amp; rules <code class="text-brand-turquoise">JPA001–JPA007</code> fail <code class="text-brand-turquoise">./gradlew check</code> immediately.</td>
+                </tr>
+                <tr>
+                    <td class="p-4 md:p-5 font-semibold text-white">Multi-Module JPA</td>
+                    <td class="p-4 md:p-5 text-slate-300">Repetitive <code class="text-slate-200">persistence.xml</code> edits and brittle <code class="text-slate-200">&lt;jar-file&gt;</code> path workarounds across subprojects.</td>
+                    <td class="p-4 md:p-5 text-slate-200">Auto-discovered entities + declarative <code class="text-brand-turquoise">jarFile</code> dependency routing without repackaging JARs.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Runnable Examples -->
+<section id="examples" class="py-16 bg-brand-slate/30 border-y border-brand-border/60">
+    <div class="mx-auto max-w-6xl px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+            <div>
+                <h2 class="text-3xl font-bold text-white">Runnable Reference Architectures</h2>
+                <p class="mt-2 text-slate-300">Clone and verify end-to-end builds with <code class="text-brand-turquoise">--configuration-cache</code> in seconds.</p>
+            </div>
+            <a href="https://github.com/jpersist/persistence/tree/main/examples" target="_blank" class="mt-4 md:mt-0 text-sm font-semibold text-brand-turquoise hover:underline">
+                View all examples on GitHub →
+            </a>
         </div>
 
-        <div class="card">
-            <h2>Enterprise &amp; Support</h2>
-            <p>Built for regulated enterprise workloads. Back the project or access priority triage, architectural Q&amp;A, and migration support.</p>
-            <a href="https://github.com/sponsors/jpersist">GitHub Sponsors &rarr;</a><br/>
-            <a href="mailto:support@jpersist.org">support@jpersist.org &rarr;</a>
-        </div>
-    </section>
+        <div class="grid gap-6 md:grid-cols-3">
+            <!-- Card 1 -->
+            <div class="rounded-xl border border-brand-border bg-brand-navy p-6 flex flex-col justify-between hover:border-brand-emerald transition">
+                <div>
+                    <span class="inline-block rounded bg-brand-emerald/15 px-2.5 py-1 text-xs font-semibold text-brand-emerald">Spring Boot 3.4 + Hibernate 6</span>
+                    <h3 class="mt-4 text-lg font-bold text-white">spring-boot-hibernate</h3>
+                    <p class="mt-2 text-sm text-slate-300">In-place lazy/dirty bytecode enhancement, automated <code class="text-brand-turquoise">persistence.xml</code>, and compile-time <code class="text-brand-turquoise">@NamedQuery</code> linting.</p>
+                </div>
+                <a href="https://github.com/jpersist/persistence/tree/main/examples" target="_blank" class="mt-6 inline-block text-sm font-semibold text-brand-turquoise hover:text-brand-emerald">
+                    Inspect Example →
+                </a>
+            </div>
 
-    <footer>
-        Released under the Apache License 2.0 &middot;
-        <a href="https://github.com/jpersist/persistence">GitHub</a> &middot;
-        <a href="https://plugins.gradle.org/u/jpersist">Gradle Plugin Portal</a> &middot;
-        <a href="mailto:support@jpersist.org">Contact</a>
-    </footer>
-</div>
+            <!-- Card 2 -->
+            <div class="rounded-xl border border-brand-border bg-brand-navy p-6 flex flex-col justify-between hover:border-brand-emerald transition">
+                <div>
+                    <span class="inline-block rounded bg-brand-turquoise/15 px-2.5 py-1 text-xs font-semibold text-brand-turquoise">Quarkus 3.27 + Native Image</span>
+                    <h3 class="mt-4 text-lg font-bold text-white">quarkus-hibernate-native</h3>
+                    <p class="mt-2 text-sm text-slate-300">Offline multi-dialect DDL export (Postgres, Oracle, H2), schema validation, and GraalVM reachability metadata.</p>
+                </div>
+                <a href="https://github.com/jpersist/persistence/tree/main/examples" target="_blank" class="mt-6 inline-block text-sm font-semibold text-brand-turquoise hover:text-brand-emerald">
+                    Inspect Example →
+                </a>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="rounded-xl border border-brand-border bg-brand-navy p-6 flex flex-col justify-between hover:border-brand-emerald transition">
+                <div>
+                    <span class="inline-block rounded bg-brand-emerald/15 px-2.5 py-1 text-xs font-semibold text-brand-emerald">Quarkus 3.27 + EclipseLink 4</span>
+                    <h3 class="mt-4 text-lg font-bold text-white">quarkus-eclipselink-native</h3>
+                    <p class="mt-2 text-sm text-slate-300">Run EclipseLink 4 inside GraalVM Native Image with zero runtime <code class="text-brand-turquoise">-javaagent</code> via in-place static weaving.</p>
+                </div>
+                <a href="https://github.com/jpersist/persistence/tree/main/examples" target="_blank" class="mt-6 inline-block text-sm font-semibold text-brand-turquoise hover:text-brand-emerald">
+                    Inspect Example →
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Enterprise & Sponsorship -->
+<section id="enterprise" class="py-20">
+    <div class="mx-auto max-w-5xl px-6">
+        <div class="rounded-2xl border border-brand-emerald/40 bg-gradient-to-br from-brand-slate to-brand-navy p-8 md:p-12 shadow-xl">
+            <div class="grid gap-8 md:grid-cols-12 md:items-center">
+                <div class="md:col-span-8 space-y-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-brand-emerald">Regulated Enterprise &amp; Open Source Sustainability</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white">Built for Mission-Critical &amp; Legacy Migration Workloads</h2>
+                    <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                        Navigating a large <code class="text-brand-turquoise">javax.persistence</code> to <code class="text-brand-turquoise">jakarta.persistence</code> migration or adopting GraalVM Native Image in regulated environments? Support ongoing open-source development or get direct architectural guidance.
+                    </p>
+                </div>
+                <div class="md:col-span-4 flex flex-col gap-3">
+                    <a href="https://github.com/sponsors/jpersist" target="_blank" class="brand-gradient-bg text-center rounded-lg px-5 py-3 text-sm font-bold text-brand-navy hover:opacity-95 transition">
+                        Sponsor on GitHub ♥
+                    </a>
+                    <a href="mailto:support@jpersist.org?subject=JPersist%20Enterprise%20Inquiry" class="text-center rounded-lg border border-brand-border bg-brand-navy/80 px-5 py-3 text-sm font-semibold text-white hover:border-brand-turquoise transition">
+                        Contact for Enterprise Support
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="border-t border-brand-border/60 py-10 text-center text-xs text-slate-400">
+    <div class="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+            <img src="assets/logo.svg" alt="JPersist" class="h-5 w-5" />
+            <span>© 2026 JPersist Project · Released under Apache License 2.0</span>
+        </div>
+        <div class="flex gap-6">
+            <a href="https://jpersist.org/plugins/guide/latest/" class="hover:text-white">User Guide</a>
+            <a href="https://plugins.gradle.org/u/jpersist" class="hover:text-white">Gradle Portal</a>
+            <a href="https://github.com/jpersist/persistence" class="hover:text-white">GitHub</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    let currentTab = 'kotlin';
+    function switchTab(lang) {
+        currentTab = lang;
+        document.getElementById('code-kotlin').classList.toggle('hidden', lang !== 'kotlin');
+        document.getElementById('code-groovy').classList.toggle('hidden', lang !== 'groovy');
+        document.getElementById('tab-kotlin').className = lang === 'kotlin'
+            ? 'rounded-md bg-brand-emerald px-3 py-1 text-xs font-bold text-brand-navy transition'
+            : 'rounded-md px-3 py-1 text-xs font-medium text-slate-300 hover:text-white transition';
+        document.getElementById('tab-groovy').className = lang === 'groovy'
+            ? 'rounded-md bg-brand-emerald px-3 py-1 text-xs font-bold text-brand-navy transition'
+            : 'rounded-md px-3 py-1 text-xs font-medium text-slate-300 hover:text-white transition';
+    }
+    function copyCode() {
+        const text = document.getElementById('code-' + currentTab).innerText;
+        navigator.clipboard.writeText(text);
+        const btn = document.getElementById('copy-btn');
+        btn.innerText = 'Copied!';
+        setTimeout(() => btn.innerText = 'Copy', 1800);
+    }
+    function toggleTheme() {
+        const html = document.documentElement;
+        const isDark = html.classList.toggle('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        document.getElementById('theme-icon').innerText = isDark ? '☀️' : '🌙';
+    }
+    if (localStorage.getItem('theme') === 'light') {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('theme-icon').innerText = '🌙';
+    }
+    (async function syncLatestVersion() {
+        const applyVersion = (raw) => {
+            const clean = raw.replace(/^v/i, '');
+            document.querySelectorAll('.jpersist-version').forEach(el => el.textContent = 'v' + clean);
+            document.querySelectorAll('.jpersist-version-raw').forEach(el => el.textContent = clean);
+        };
+        const cached = sessionStorage.getItem('jpersist_ver');
+        if (cached) applyVersion(cached);
+        try {
+            const res = await fetch('https://img.shields.io/gradle-plugin-portal/v/io.github.jpersist.jpa.json');
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.value) {
+                sessionStorage.setItem('jpersist_ver', data.value);
+                applyVersion(data.value);
+            }
+        } catch (_) {}
+    })();
+</script>
 </body>
 </html>
