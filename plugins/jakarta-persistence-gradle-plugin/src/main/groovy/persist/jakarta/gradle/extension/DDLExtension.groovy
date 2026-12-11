@@ -65,6 +65,30 @@ abstract class DDLExtension {
     abstract Property<String> getBaseDir()
 
     /**
+     * Optional SQL statement delimiter (e.g., {@code ';'}, {@code '/'}, or {@code 'GO'}).
+     * <p>
+     * Can be overridden per action via {@link DDLActionSpec#getDelimiter()}.
+     * </p>
+     *
+     * @return The lazy property tracking the SQL statement delimiter.
+     * @since 1.12.0
+     */
+    abstract Property<String> getDelimiter()
+
+    /**
+     * Optional SQL header comment prepended to generated DDL scripts.
+     * <p>
+     * Multi-line strings are automatically prefixed with {@code "-- "} per line
+     * unless already formatted as SQL comments. Can be overridden per action
+     * via {@link DDLActionSpec#getHeaderComment()}.
+     * </p>
+     *
+     * @return The lazy property tracking the optional SQL header comment.
+     * @since 1.12.0
+     */
+    abstract Property<String> getHeaderComment()
+
+    /**
      * Global vendor-specific configuration settings forwarded to {@link persistence.tools.spi.SchemaExporterFactory}
      * (merged with per-action overrides).
      *

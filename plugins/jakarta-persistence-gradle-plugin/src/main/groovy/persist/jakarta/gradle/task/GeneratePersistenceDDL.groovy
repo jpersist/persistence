@@ -156,6 +156,9 @@ abstract class GeneratePersistenceDDL extends DefaultTask {
             params.settings.set(settingsMap)
             params.outputFile.set(file)
         }
+
+        // Ensure that `doLast` actions are executed after output file generation
+        workQueue.await()
     }
 
     private static List<String> discoverReferencedEntities(Set<File> jarFiles, String jpaVersion) {

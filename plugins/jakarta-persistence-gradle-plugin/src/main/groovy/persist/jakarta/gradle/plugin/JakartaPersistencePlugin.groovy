@@ -40,6 +40,7 @@ import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassVisitor
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
+import persist.jakarta.gradle.action.PersistenceDDLPostProcessAction
 import persist.jakarta.gradle.extension.DDLActionSpec
 import persist.jakarta.gradle.extension.PersistenceExtension
 import persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata
@@ -686,6 +687,9 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                     }
                     def outputFileProvider = extension.ddl.outputDir.file(relativeFilePathProvider)
 
+                    def resolvedDelimiterProvider = actionSpec.delimiter.orElse(extension.ddl.delimiter)
+                    def resolvedHeaderProvider = actionSpec.headerComment.orElse(extension.ddl.headerComment)
+
                     // Merge provider settings in strict precedence order:
                     // 1. Inferred 'hibernate.dialect' from the target dialect token
                     // 2. Global settings from persistence.<sourceSet>.ddl.settings
@@ -716,7 +720,12 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                         return combined
                     }
 
-                    // 3. Register the dedicated cacheable subtask for this (dialect, action) pair
+                    // 4. Define Persistence DDL post processing action
+                    def postProcessAction = it.objects.newInstance(PersistenceDDLPostProcessAction)
+                    postProcessAction.delimiter.set(resolvedDelimiterProvider)
+                    postProcessAction.headerComment.set(resolvedHeaderProvider)
+
+                    // 5. Register the dedicated cacheable subtask for this (dialect, action) pair
                     def subTaskProvider = project.tasks.register(subTaskName, GeneratePersistenceDDL) { task ->
                         task.group = 'jakarta persistence'
                         task.description = "Generates ${actionKey} SQL DDL script for dialect '${dialectToken}' (${sourceSet.name})."
@@ -742,6 +751,12 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                         task.classpath.from(persistenceToolsFilesProvider)
 
                         task.jarFiles.from(jarFileConfigProvider)
+
+                        // Register delimiter & header comment inputs for accurate caching
+                        task.inputs.property('persistenceDDLDelimiter', resolvedDelimiterProvider).optional(true)
+                        task.inputs.property('persistenceDDLHeaderComment', resolvedHeaderProvider).optional(true)
+
+                        task.doLast('persistenceDDLPostProcess', postProcessAction)
                     }
 
                     // 4. Wire the subtask into the lifecycle aggregator task

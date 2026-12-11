@@ -18,6 +18,8 @@ package persist.jakarta.gradle.extension
 
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.Optional
 import persistence.tools.SchemaExporter
 
 import javax.inject.Inject
@@ -41,6 +43,33 @@ abstract class DDLActionSpec {
      */
     abstract Property<String> getFileName()
 
+    /**
+     * Optional SQL statement delimiter (e.g., {@code ';'}, {@code '/'}, or {@code 'GO'}).
+     * <p>
+     * Can be overridden per action via {@link DDLActionSpec#getDelimiter()}.
+     * </p>
+     *
+     * @return The lazy property tracking the SQL statement delimiter.
+     * @since 1.12.0
+     */
+    @Input
+    @Optional
+    abstract Property<String> getDelimiter()
+
+    /**
+     * Optional SQL header comment prepended to generated DDL scripts.
+     * <p>
+     * Multi-line strings are automatically prefixed with {@code "-- "} per line
+     * unless already formatted as SQL comments. Can be overridden per action
+     * via {@link DDLActionSpec#getHeaderComment()}.
+     * </p>
+     *
+     * @return The lazy property tracking the optional SQL header comment.
+     * @since 1.12.0
+     */
+    @Input
+    @Optional
+    abstract Property<String> getHeaderComment()
     /**
      * Action-specific vendor settings forwarded to {@link persistence.tools.spi.SchemaExporterFactory}
      * (overriding global {@code ddl.settings}).
