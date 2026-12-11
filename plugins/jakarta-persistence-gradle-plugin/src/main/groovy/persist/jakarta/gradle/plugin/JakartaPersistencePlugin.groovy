@@ -1,3 +1,19 @@
+/*
+ * Copyright 2024-2026 JPersist
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package persist.jakarta.gradle.plugin
 
 import groovy.xml.XmlParser
@@ -26,7 +42,6 @@ import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import persist.jakarta.gradle.extension.DDLActionSpec
 import persist.jakarta.gradle.extension.PersistenceExtension
-import persist.jakarta.gradle.extension.PersistenceUnitExtension
 import persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata
 import persist.jakarta.gradle.task.GeneratePersistenceDDL
 import persist.jakarta.gradle.task.LintEntityModel
@@ -619,7 +634,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         extension.ddl.outputDir.convention(defaultOutputDir)
 
         def dialectsProp = extension.ddl.dialects
-        def registeredSpecs = extension.ddl.actions.registeredSpecs
+        def registeredSpecs = extension.ddl.registeredSpecs
 
         // 1. Register the top-level lifecycle aggregator task upfront so it is always visible
         //    in './gradlew tasks' and can be wired into custom build pipelines before afterEvaluate.
@@ -639,7 +654,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         //    DSL declarations inside persistence.<sourceSet>.ddl { dialects = ...; actions { ... } } are populated.
         project.afterEvaluate {
             Set<String> configuredDialects = dialectsProp.getOrElse([] as Set<String>)
-            Map<String, DDLActionSpec> actionSpecs = extension.ddl.actions.registeredSpecs
+            Map<String, DDLActionSpec> actionSpecs = extension.ddl.registeredSpecs
 
             // Short-circuit task registration if the user did not configure both dialects and actions
             if (configuredDialects.isEmpty() || actionSpecs.isEmpty()) {

@@ -18,12 +18,12 @@ package persist.jakarta.gradle.extension
 
 import groovy.transform.PackageScope
 import org.gradle.api.Action
-import org.gradle.api.InvalidUserDataException
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
+import org.gradle.api.tasks.Internal
 import persistence.tools.SchemaExporter
 
 import javax.inject.Inject
@@ -65,17 +65,15 @@ abstract class DDLExtension {
     abstract Property<String> getBaseDir()
 
     /**
-     * Per-action output configuration ({@code create}, {@code drop}, {@code both}).
-     */
-    final Actions actions
-
-    /**
      * Global vendor-specific configuration settings forwarded to {@link persistence.tools.spi.SchemaExporterFactory}
      * (merged with per-action overrides).
      *
      * @return The lazy map property tracking global vendor-specific exporter settings.
      */
     abstract MapProperty<String, Object> getSettings()
+
+    private final ObjectFactory objects
+    private final Map<String, DDLActionSpec> actionSpecs = new LinkedHashMap<>()
 
     /**
      * Creates a new instance of {@link DDLExtension} with default convention values.
@@ -84,9 +82,30 @@ abstract class DDLExtension {
      */
     @Inject
     DDLExtension(ObjectFactory objects) {
+        this.objects = objects
         this.dialects.convention([] as Set<String>)
-        this.actions = objects.newInstance(Actions)
         this.settings.convention([:])
+    }
+
+    /**
+     * Returns an unmodifiable view of all registered DDL action specifications,
+     * keyed by action identifier ({@code "create"}, {@code "drop"}, or {@code "both"}).
+     *
+     * @return An unmodifiable map of registered {@link DDLActionSpec} instances.
+     * @since 1.12.0
+     */
+    @Internal
+    Map<String, DDLActionSpec> getRegisteredSpecs() {
+        return Collections.unmodifiableMap(actionSpecs)
+    }
+
+    /**
+     * Configures the DDL export actions using a nested {@code actions { ... }} DSL block.
+     *
+     * @param action The configuration action receiving the {@link DDLActionContainer} DSL builder.
+     */
+    void actions(Action<? super DDLActionContainer> action) {
+        action.execute(objects.newInstance(DDLActionContainer, this))
     }
 
     /**
@@ -101,12 +120,14 @@ abstract class DDLExtension {
     }
 
     /**
-     * Configures per-action DDL script options ({@code create}, {@code drop}, {@code both}).
+     * Convenience DSL helper to add multiple dialect tokens to {@link #getDialects()}.
      *
-     * @param action The configuration action to configure {@link Actions}.
+     * @param dialects One or more dialect aliases or fully-qualified class names.
      */
-    void actions(Action<? super Actions> action) {
-        action.execute(actions)
+    void dialects(String... dialects) {
+        if (dialects != null && dialects.length > 0) {
+            dialects.each { dialect(it) }
+        }
     }
 
     /**
@@ -120,106 +141,18 @@ abstract class DDLExtension {
     }
 
     /**
-     * Container block configuring per-action DDL script outputs and optional base subdirectory.
+     * Registers or retrieves the {@link DDLActionSpec} associated with the given
+     * action key and export action type.
      *
-     * @since 1.10.0
+     * @param key          The action identifier key ({@code "create"}, {@code "drop"}, or {@code "both"}).
+     * @param exportAction The {@link SchemaExporter.Action} enum value corresponding to the action.
+     * @return The existing or newly instantiated {@link DDLActionSpec}.
+     * @since 1.12.0
      */
-    abstract static class Actions {
-
-        /**
-         * Mapping of supported action names to their corresponding {@link SchemaExporter.Action} enum values.
-         */
-        private static final Map<String, SchemaExporter.Action> SUPPORTED_ACTIONS = [
-            create: SchemaExporter.Action.CREATE,
-            drop  : SchemaExporter.Action.DROP,
-            both  : SchemaExporter.Action.BOTH
-        ]
-
-        /**
-         * The injected Gradle object factory.
-         *
-         * @return The injected object factory.
-         */
-        @Inject
-        abstract ObjectFactory getObjects()
-
-        /**
-         * Internal map storing registered action specifications keyed by normalized action name.
-         */
-        private final Map<String, DDLActionSpec> specs = new LinkedHashMap<>()
-
-        /**
-         * Registers (or retrieves) and configures the {@code create} DDL action specification.
-         *
-         * @param action The configuration action for the {@code create} action specification.
-         */
-        void create(Action<? super DDLActionSpec> action) {
-            configureAction('create', action)
-        }
-
-        /**
-         * Registers (or retrieves) and configures the {@code drop} DDL action specification.
-         *
-         * @param action The configuration action for the {@code drop} action specification.
-         */
-        void drop(Action<? super DDLActionSpec> action) {
-            configureAction('drop', action)
-        }
-
-        /**
-         * Registers (or retrieves) and configures the {@code both} ({@code drop-and-create}) DDL action specification.
-         *
-         * @param action The configuration action for the {@code both} action specification.
-         */
-        void both(Action<? super DDLActionSpec> action) {
-            configureAction('both', action)
-        }
-
-        /**
-         * Registers (or retrieves) an action specification by key ({@code "create"}, {@code "drop"}, or {@code "both"})
-         * without requiring a configuration closure.
-         *
-         * @param key The action key ({@code "create"}, {@code "drop"}, or {@code "both"}).
-         * @return The registered or existing {@link DDLActionSpec}.
-         * @throws InvalidUserDataException If the action key is not supported.
-         */
-        DDLActionSpec register(String key) {
-            String normalized = key?.trim()?.toLowerCase(Locale.ROOT)
-            SchemaExporter.Action resolved = SUPPORTED_ACTIONS.get(normalized)
-            if (resolved == null) {
-                throw new InvalidUserDataException(
-                    "Unsupported DDL action '${key}'. Supported actions are: ${SUPPORTED_ACTIONS.keySet().join(', ')}."
-                )
-            }
-            return specs.computeIfAbsent(normalized) {
-                objects.newInstance(DDLActionSpec, resolved)
-            }
-        }
-
-        /**
-         * Configures an action specification by key.
-         *
-         * @param key    The action key.
-         * @param action The configuration action.
-         */
-        @PackageScope
-        void configureAction(String key, Action<? super DDLActionSpec> action) {
-            DDLActionSpec spec = register(key)
-            if (action != null) {
-                action.execute(spec)
-            }
-        }
-
-        /**
-         * Returns an unmodifiable view of the explicitly registered action specifications keyed by
-         * {@code "create"}, {@code "drop"}, or {@code "both"}.
-         *
-         * @return An unmodifiable map of registered {@link DDLActionSpec} instances keyed by action name.
-         */
-        Map<String, DDLActionSpec> getRegisteredSpecs() {
-            return Collections.unmodifiableMap(specs)
-        }
-
+    @PackageScope
+    DDLActionSpec registerAction(String key, SchemaExporter.Action exportAction) {
+        def objects = this.objects
+        return actionSpecs.computeIfAbsent(key) { objects.newInstance(DDLActionSpec, exportAction) }
     }
 
 }
