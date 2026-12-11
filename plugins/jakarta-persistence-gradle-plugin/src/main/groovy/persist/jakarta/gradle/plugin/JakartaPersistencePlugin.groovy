@@ -26,6 +26,7 @@ import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import persist.jakarta.gradle.extension.DDLActionSpec
 import persist.jakarta.gradle.extension.PersistenceExtension
+import persist.jakarta.gradle.extension.PersistenceUnitExtension
 import persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata
 import persist.jakarta.gradle.task.GeneratePersistenceDDL
 import persist.jakarta.gradle.task.LintEntityModel
@@ -286,6 +287,17 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                                                                   PersistenceExtension extension,
                                                                   Provider<List<String>> discoveredClassesProvider,
                                                                   Provider<Configuration> jarFileConfigProvider) {
+        def configuredUnits = extension.persistenceUnits.matching { it.enabled.getOrElse(true) }
+
+        // Aggregate custom jarFileMappings lazily across all enabled persistence units
+        Provider<Map<String, String>> customJarFileMappingsProvider = project.providers.provider {
+            Map<String, String> aggregated = [:]
+            configuredUnits.collectEntries {
+                aggregated.putAll(it.jarFileMappings.getOrElse([:]))
+            }
+            return aggregated
+        }
+
         // Register standard descriptors processor task
         def processTaskName = sourceSet.getTaskName('process', 'PersistenceDescriptor')
         def processTaskProvider = project.tasks.register(processTaskName, ProcessPersistenceDescriptor) { task ->
@@ -298,7 +310,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.transformerSettings.set(extension.outputProperties)
 
             // Lazily filter out disabled units or clear out the list if the root extension is disabled
-            task.units.set(extension.persistenceUnits.matching { it.enabled.getOrElse(true)})
+            task.units.set(configuredUnits)
 
             // Natively skip task execution when the units collection list evaluates to empty
             task.onlyIf {
@@ -310,8 +322,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.includedClasses.set(discoveredClassesProvider)
 
             // Resolve first level declared jars
-            task.jarFileNames.set(jarFileConfigProvider.map { config ->
-                resolveFirstLevelJarFileNames(config, task)
+            task.jarFileNames.set(jarFileConfigProvider.zip(customJarFileMappingsProvider) { config, customMappings ->
+                resolveFirstLevelJarFileNames(config, customMappings)
             })
 
             // Safe input lookup tracking direct source files — only set when the file exists
@@ -1020,15 +1032,15 @@ class JakartaPersistencePlugin implements Plugin<Project> {
     /**
      * Resolves the first-level JAR file dependency names from the given
      * configuration, applying custom location overrides from both the
-     * {@link #JAR_LOCATION_ATTRIBUTE} variant attribute and the per-unit
+     * {@link #JAR_LOCATION_ATTRIBUTE} variant attribute and the aggregated
      * {@link persist.jakarta.gradle.extension.PersistenceUnitExtension#getJarFileMappings() jarFileMappings} DSL map.
      *
-     * @param jarFileConfig The jar-file dependency configuration.
-     * @param processTask   The descriptor processor task carrying unit configurations.
+     * @param jarFileConfig         The jar-file dependency configuration.
+     * @param customJarFileMappings The aggregated map of custom project/module JAR path overrides.
      * @return A list of resolved JAR file name strings (possibly with custom path prefixes).
      */
     private static List<String> resolveFirstLevelJarFileNames(Configuration jarFileConfig,
-                                                              ProcessPersistenceDescriptor processTask) {
+                                                              Map<String, String> customJarFileMappings) {
         if (jarFileConfig.isEmpty()) return []
 
         // 1. Build a robust path map using the unified component selection graph
@@ -1055,12 +1067,6 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                     }
                 }
             }
-        }
-
-        // Aggregate unique mappings across all active persistence units configured for the task
-        Map<String, String> customJarFileMappings = [:]
-        processTask.units.get().each { unit ->
-            customJarFileMappings.putAll(unit.jarFileMappings.getOrElse([:]))
         }
 
         // 2. Loop over resolved artifacts and apply matching path configurations

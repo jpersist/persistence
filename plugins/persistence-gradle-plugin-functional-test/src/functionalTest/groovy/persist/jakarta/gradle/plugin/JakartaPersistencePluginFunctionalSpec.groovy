@@ -63,7 +63,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         Node unit = (Node) ((List<?>) root.get("persistence-unit"))[0]
         unit.attribute("name") == "basic-persistence-unit"
-        unit.attribute("transaction-type") == "RESOURCE_LOCAL"
+        unit.attribute("transaction-type") == null
         // ((Node) ((List<?>) unit.get("description"))[0]).text() == "Generated unit context"
         ((Node) ((List<?>) unit.get("provider"))[0]).text() == "org.hibernate.jpa.HibernatePersistenceProvider"
         // ((Node) ((List<?>) unit.get("non-jta-data-source"))[0]).text() == "jdbc/testDb"
@@ -199,6 +199,15 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         ((Node) jarFilesList.get(0)).text() == "lib/common-persistence-module-0.1-SNAPSHOT.jar"
         ((Node) jarFilesList.get(1)).text() == "lib/bookstore-persistence-module-0.1-SNAPSHOT.jar"
+
+        and: "the explicit external class and discovered entities are merged and sorted alphabetically"
+        List<?> classesList = (List<?>) unit.get("class")
+        classesList.collect { ((Node) it).text() } == [
+            "com.example.bookstore.entity.Customer",
+            "com.example.bookstore.entity.Order",
+            "com.example.bookstore.entity.OrderItem",
+            "com.example.entity.Identifiable"
+        ]
     }
 
     def "should automatically generate a valid GraalVM reflect-config.json metadata file"() {

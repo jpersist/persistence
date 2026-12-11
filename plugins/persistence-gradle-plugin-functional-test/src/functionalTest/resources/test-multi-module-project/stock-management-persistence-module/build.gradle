@@ -16,6 +16,7 @@ persistence {
         version = '2.2'
         persistenceUnits {
             'stock-management-persistence-unit' {
+                transactionType = 'RESOURCE_LOCAL'
                 provider = 'org.hibernate.jpa.HibernatePersistenceProvider'
 
                 properties {
