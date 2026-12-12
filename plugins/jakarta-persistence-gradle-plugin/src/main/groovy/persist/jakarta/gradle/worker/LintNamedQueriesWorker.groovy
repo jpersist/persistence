@@ -15,6 +15,7 @@ import org.objectweb.asm.AnnotationVisitor
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassVisitor
 import org.objectweb.asm.Opcodes
+import persist.jakarta.gradle.util.LintSarifSupport
 import persist.jakarta.gradle.util.PersistenceServiceResolver
 import persistence.tools.NamedObjectDescriptor
 import persistence.tools.NamedObjectParser
@@ -67,6 +68,8 @@ interface LintNamedQueriesParameters extends WorkParameters {
      */
     MapProperty<String, Object> getSettings()
 
+    MapProperty<String, String> getSeverityOverrides()
+
     /**
      * The directory containing compiled {@code .class} files to scan.
      *
@@ -80,6 +83,8 @@ interface LintNamedQueriesParameters extends WorkParameters {
      * @return The file property tracking the JSON report output location.
      */
     RegularFileProperty getLintReportFile()
+
+    RegularFileProperty getSarifReportFile()
 
 }
 
@@ -122,17 +127,21 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
         boolean failOnError = parameters.failOnError.get()
         boolean ignoreWarnings = parameters.ignoreWarnings.get()
         Map<String, Object> providerSettings = parameters.settings.getOrElse([:])
+        Map<String, String> overriddenSeverities = parameters.severityOverrides.getOrElse([:])
         File reportFile = parameters.lintReportFile.get().asFile
+        File sarifFile = parameters.sarifReportFile.getOrNull()?.asFile
 
         Map<String, String> discoveredQueries = [:]
+        Map<String, String> queryDeclaringClasses = [:]
         Map<String, Map<String, Set<String>>> discoveredProcedures = [:]
+        Map<String, String> procedureDeclaringClasses = [:]
         List<String> discoveredClasses = []
         List<Map<String, Object>> diagnostics = []
 
         // 1. ASM Bytecode Sweep Channel
         log.lifecycle("⏳ Performing complete structural sweep linter pass over: ${classesDir.name}...")
         classesDir.traverse(type: FileType.FILES, nameFilter: ~/.*\.class$/) { File classFile ->
-            Helper.sweepClassFile(log, classFile, discoveredQueries, discoveredProcedures, discoveredClasses)
+            Helper.sweepClassFile(log, classFile, discoveredQueries, queryDeclaringClasses, discoveredProcedures, procedureDeclaringClasses, discoveredClasses)
         }
 
         int totalObjects = discoveredQueries.size() + discoveredProcedures.size()
@@ -140,6 +149,9 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
         if (totalObjects == 0) {
             log.lifecycle("✅ No named metadata configurations declared in this source set. Pass complete.")
             writeReport(reportFile, taskName, discoveredClasses.size(), 0, 0, 0, 0, diagnostics)
+            sarifFile?.with { file ->
+                LintSarifSupport.writeSarifReport(file, 'JPersist NamedQueryLinter', diagnostics)
+            }
             return
         }
 
@@ -156,18 +168,21 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
                 log.lifecycle("✅ In-memory verification metamodel generated successfully.")
 
                 // 3a. Validate @NamedQuery definitions
-                int[] queryCounts = Helper.validateDiscoveredQueries(log, namedObjectParser, discoveredQueries, ignoreWarnings, diagnostics)
+                int[] queryCounts = Helper.validateDiscoveredQueries(log, namedObjectParser, discoveredQueries, queryDeclaringClasses, ignoreWarnings, diagnostics, overriddenSeverities)
                 errorCount += queryCounts[0]
                 warningCount += queryCounts[1]
 
                 // 3b. Validate @NamedStoredProcedureQuery definitions
-                int[] procCounts = Helper.validateDiscoveredStoredProcedures(log, namedObjectParser, discoveredProcedures, ignoreWarnings, diagnostics)
+                int[] procCounts = Helper.validateDiscoveredStoredProcedures(log, namedObjectParser, discoveredProcedures, procedureDeclaringClasses, ignoreWarnings, diagnostics, overriddenSeverities)
                 errorCount += procCounts[0]
                 warningCount += procCounts[1]
             }
         } catch (Exception e) {
             log.error("❌ Critical: Metamodel initialization crash: " + e.getMessage())
             writeReport(reportFile, taskName, discoveredClasses.size(), discoveredQueries.size(), discoveredProcedures.size(), 1, warningCount, diagnostics)
+            sarifFile?.with { file ->
+                LintSarifSupport.writeSarifReport(file, 'JPersist NamedQueryLinter', diagnostics)
+            }
             if (failOnError) {
                 throw new GradleException("JPersist Linter failed on setup configuration.", e)
             }
@@ -185,6 +200,9 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
             warningCount,
             diagnostics
         )
+        sarifFile?.with { file ->
+            LintSarifSupport.writeSarifReport(file, 'JPersist NamedQueryLinter', diagnostics)
+        }
 
         if (errorCount > 0) {
             String summary = "JPersist Static Linter found ${errorCount} structural metadata error(s) and ${warningCount} warning(s)."
@@ -252,8 +270,12 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
         /** Collected named query definitions keyed by query name. */
         private final Map<String, String> queries
 
+        private final Map<String, String> queryDeclaringClasses
+
         /** Collected stored procedure definitions keyed by procedure annotation name. */
         private final Map<String, Map<String, Set<String>>> procedures
+
+        private final Map<String, String> procedureDeclaringClasses
 
         /** Collected fully qualified entity class names discovered during the scan. */
         private final List<String> classes
@@ -268,11 +290,15 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
          * @param classes    The mutable list to populate with discovered class names.
          */
         ComprehensiveMetadataScanner(Map<String, String> queries,
+                                     Map<String, String> queryDeclaringClasses,
                                      Map<String, Map<String, Set<String>>> procedures,
+                                     Map<String, String> procedureDeclaringClasses,
                                      List<String> classes) {
             super(Opcodes.ASM9)
             this.queries = queries
+            this.queryDeclaringClasses = queryDeclaringClasses
             this.procedures = procedures
+            this.procedureDeclaringClasses = procedureDeclaringClasses
             this.classes = classes
         }
 
@@ -290,10 +316,42 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
                 classes.add(currentClassName)
             }
             if (descriptor in ['Ljakarta/persistence/NamedQuery;', 'Ljavax/persistence/NamedQuery;']) {
-                return new NamedQueryDataExtractor(queries)
+                return new NamedQueryDataExtractor(queries, queryDeclaringClasses, currentClassName)
+            }
+            if (descriptor in ['Ljakarta/persistence/NamedQueries;', 'Ljavax/persistence/NamedQueries;']) {
+                return new AnnotationVisitor(Opcodes.ASM9) {
+                    @Override
+                    AnnotationVisitor visitArray(String arrayName) {
+                        if (arrayName == 'value') {
+                            return new AnnotationVisitor(Opcodes.ASM9) {
+                                @Override
+                                AnnotationVisitor visitAnnotation(String unnamed, String nestedDesc) {
+                                    return new NamedQueryDataExtractor(queries, queryDeclaringClasses, currentClassName)
+                                }
+                            }
+                        }
+                        return null
+                    }
+                }
             }
             if (descriptor in ['Ljakarta/persistence/NamedStoredProcedureQuery;', 'Ljavax/persistence/NamedStoredProcedureQuery;']) {
-                return new StoredProcedureDataExtractor(procedures)
+                return new StoredProcedureDataExtractor(procedures, procedureDeclaringClasses, currentClassName)
+            }
+            if (descriptor in ['Ljakarta/persistence/NamedStoredProcedureQueries;', 'Ljavax/persistence/NamedStoredProcedureQueries;']) {
+                return new AnnotationVisitor(Opcodes.ASM9) {
+                    @Override
+                    AnnotationVisitor visitArray(String arrayName) {
+                        if (arrayName == 'value') {
+                            return new AnnotationVisitor(Opcodes.ASM9) {
+                                @Override
+                                AnnotationVisitor visitAnnotation(String unnamed, String nestedDesc) {
+                                    return new StoredProcedureDataExtractor(procedures, procedureDeclaringClasses, currentClassName)
+                                }
+                            }
+                        }
+                        return null
+                    }
+                }
             }
             return null
         }
@@ -309,6 +367,10 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
         /** The target map where the extracted query name and JPQL string are stored. */
         private final Map<String, String> registry
 
+        private final Map<String, String> declaringClasses
+
+        private final String declaringClassName
+
         /** The annotation's {@code name} attribute value. */
         private String name = ""
 
@@ -320,9 +382,13 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
          *
          * @param registry The mutable map to populate with the extracted query entry.
          */
-        NamedQueryDataExtractor(Map<String, String> registry) {
+        NamedQueryDataExtractor(Map<String, String> registry,
+                                Map<String, String> declaringClasses,
+                                String declaringClassName) {
             super(Opcodes.ASM9)
             this.registry = registry
+            this.declaringClasses = declaringClasses
+            this.declaringClassName = declaringClassName
         }
 
         /** {@inheritDoc} */
@@ -335,7 +401,12 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
         /** {@inheritDoc} */
         @Override
         void visitEnd() {
-            if (name && query) registry.put(name, query)
+            if (name && query) {
+                registry.put(name, query)
+                if (declaringClassName) {
+                    declaringClasses.put(name, declaringClassName)
+                }
+            }
         }
 
     }
@@ -349,6 +420,10 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
 
         /** The target map where extracted procedure metadata is stored. */
         private final Map<String, Map<String, Set<String>>> registry
+
+        private final Map<String, String> declaringClasses
+
+        private final String declaringClassName
 
         /** The annotation's {@code name} attribute value. */
         private String name = ""
@@ -364,9 +439,13 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
          *
          * @param registry The mutable map to populate with the extracted procedure entry.
          */
-        StoredProcedureDataExtractor(Map<String, Map<String, Set<String>>> registry) {
+        StoredProcedureDataExtractor(Map<String, Map<String, Set<String>>> registry,
+                                     Map<String, String> declaringClasses,
+                                     String declaringClassName) {
             super(Opcodes.ASM9)
             this.registry = registry
+            this.declaringClasses = declaringClasses
+            this.declaringClassName = declaringClassName
         }
 
         /** {@inheritDoc} */
@@ -400,6 +479,9 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
         void visitEnd() {
             if (name && procedureName) {
                 registry.put(name, [(procedureName): parameterNames])
+                if (declaringClassName) {
+                    declaringClasses.put(name, declaringClassName)
+                }
             }
         }
 
@@ -435,14 +517,17 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
         private static int[] validateDiscoveredQueries(Logger log,
                                                        NamedObjectParser parser,
                                                        Map<String, String> discoveredQueries,
+                                                       Map<String, String> queryDeclaringClasses,
                                                        boolean ignoreWarnings,
-                                                       List<Map<String, Object>> diagnostics) {
+                                                       List<Map<String, Object>> diagnostics,
+                                                       Map<String, String> severityOverrides) {
             int errorCount = 0
             int warningCount = 0
 
             if (!discoveredQueries.isEmpty()) {
                 log.lifecycle("⏳ Driving native ANTLR4 query semantic validation sweep...")
                 discoveredQueries.each { String name, String queryString ->
+                    String declaringClass = queryDeclaringClasses.get(name)
                     try {
                         NamedObjectDescriptor descriptor = parser.parseQuery(name, queryString)
                         log.lifecycle("   ✅ Query '${name}' passed semantic compilation checks.")
@@ -450,31 +535,51 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
                         if (!ignoreWarnings && descriptor.namedParameters() != null) {
                             descriptor.namedParameters().each { String param ->
                                 if (!isCamelCase(param)) {
-                                    warningCount++
                                     String msg = "Parameter ':${param}' breaks strict camelCase style conventions."
-                                    log.warn("      ⚠️ LINTER STYLE WARNING [${name}]: ${msg}")
+                                    String ruleId = 'JPA-Q002'
+                                    String effectiveSeverity = LintSarifSupport.resolveEffectiveSeverity(ruleId, 'WARNING', severityOverrides)
                                     diagnostics.add([
-                                        severity : 'WARNING',
-                                        ruleId   : 'JPA-Q002',
+                                        severity : effectiveSeverity,
+                                        ruleId   : ruleId,
+                                        className: declaringClass,
                                         target   : name,
                                         parameter: param,
                                         message  : msg
                                     ])
+                                    if (effectiveSeverity == 'ERROR') {
+                                        errorCount++
+                                        log.error("      ❌ LINTER ERROR [${name}]: ${msg}")
+                                    } else if (effectiveSeverity == 'WARNING') {
+                                        warningCount++
+                                        log.warn("      ⚠️ LINTER STYLE WARNING [${name}]: ${msg}")
+                                    } else {
+                                        log.info("      ℹ️ LINTER INFO [${name}]: ${msg}")
+                                    }
                                 }
                             }
                         }
                     } catch (Exception e) {
-                        errorCount++
                         Throwable cause = e.getCause() ?: e
                         String msg = cause.getMessage() ?: cause.toString()
-                        log.error("   ❌ LINT ERROR in Query [${name}]: ${msg}")
+                        String ruleId = 'JPA-Q001'
+                        String effectiveSeverity = LintSarifSupport.resolveEffectiveSeverity(ruleId, 'ERROR', severityOverrides)
                         diagnostics.add([
-                            severity : 'ERROR',
-                            ruleId   : 'JPA-Q001',
+                            severity : effectiveSeverity,
+                            ruleId   : ruleId,
+                            className: declaringClass,
                             target   : name,
                             parameter: null,
                             message  : msg
                         ])
+                        if (effectiveSeverity == 'ERROR') {
+                            errorCount++
+                            log.error("   ❌ LINT ERROR in Query [${name}]: ${msg}")
+                        } else if (effectiveSeverity == 'WARNING') {
+                            warningCount++
+                            log.warn("   ⚠️ LINT WARNING in Query [${name}]: ${msg}")
+                        } else {
+                            log.info("   ℹ️ LINT INFO in Query [${name}]: ${msg}")
+                        }
                     }
                 }
             }
@@ -496,14 +601,17 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
         private static int[] validateDiscoveredStoredProcedures(Logger log,
                                                                 NamedObjectParser parser,
                                                                 Map<String, Map<String, Set<String>>> discoveredProcedures,
+                                                                Map<String, String> procedureDeclaringClasses,
                                                                 boolean ignoreWarnings,
-                                                                List<Map<String, Object>> diagnostics) {
+                                                                List<Map<String, Object>> diagnostics,
+                                                                Map<String, String> severityOverrides) {
             int errorCount = 0
             int warningCount = 0
 
             if (!discoveredProcedures.isEmpty()) {
                 log.lifecycle("⏳ Running parameters governance lint checks over named stored procedures...")
                 discoveredProcedures.each { String name, Map<String, Set<String>> procedureMap ->
+                    String declaringClass = procedureDeclaringClasses.get(name)
                     procedureMap.each { String procedureName, Set<String> asmCapturedParams ->
                         try {
                             parser.parseStoredProcedure(name, procedureName, asmCapturedParams)
@@ -513,30 +621,50 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
                             if (!ignoreWarnings && !verifiedAsmParams.isEmpty()) {
                                 verifiedAsmParams.each { String param ->
                                     if (!isCamelCase(param)) {
-                                        warningCount++
                                         String msg = "Parameter ':${param}' breaks strict camelCase style conventions."
-                                        log.warn("      ⚠️ LINTER STYLE WARNING [${name}]: ${msg}")
+                                        String ruleId = 'JPA-Q002'
+                                        String effectiveSeverity = LintSarifSupport.resolveEffectiveSeverity(ruleId, 'WARNING', severityOverrides)
                                         diagnostics.add([
-                                            severity : 'WARNING',
-                                            ruleId   : 'JPA-Q002',
+                                            severity : effectiveSeverity,
+                                            ruleId   : ruleId,
+                                            className: declaringClass,
                                             target   : name,
                                             parameter: param,
                                             message  : msg
                                         ])
+                                        if (effectiveSeverity == 'ERROR') {
+                                            errorCount++
+                                            log.error("      ❌ LINTER ERROR [${name}]: ${msg}")
+                                        } else if (effectiveSeverity == 'WARNING') {
+                                            warningCount++
+                                            log.warn("      ⚠️ LINTER STYLE WARNING [${name}]: ${msg}")
+                                        } else {
+                                            log.info("      ℹ️ LINTER INFO [${name}]: ${msg}")
+                                        }
                                     }
                                 }
                             }
                         } catch (Exception e) {
-                            errorCount++
                             String msg = e.getMessage() ?: e.toString()
-                            log.error("   ❌ LINT ERROR in Stored Procedure [${name}]: ${msg}")
+                            String ruleId = 'JPA-Q001'
+                            String effectiveSeverity = LintSarifSupport.resolveEffectiveSeverity(ruleId, 'ERROR', severityOverrides)
                             diagnostics.add([
-                                severity : 'ERROR',
-                                ruleId   : 'JPA-Q001',
+                                severity : effectiveSeverity,
+                                ruleId   : ruleId,
+                                className: declaringClass,
                                 target   : name,
                                 parameter: null,
                                 message  : msg
                             ])
+                            if (effectiveSeverity == 'ERROR') {
+                                errorCount++
+                                log.error("   ❌ LINT ERROR in Stored Procedure [${name}]: ${msg}")
+                            } else if (effectiveSeverity == 'WARNING') {
+                                warningCount++
+                                log.warn("   ⚠️ LINT WARNING in Stored Procedure [${name}]: ${msg}")
+                            } else {
+                                log.info("   ℹ️ LINT INFO in Stored Procedure [${name}]: ${msg}")
+                            }
                         }
                     }
                 }
@@ -558,12 +686,14 @@ abstract class LintNamedQueriesWorker implements WorkAction<LintNamedQueriesPara
         private static void sweepClassFile(Logger log,
                                            File classFile,
                                            Map<String, String> queries,
+                                           Map<String, String> queryDeclaringClasses,
                                            Map<String, Map<String, Set<String>>> procedures,
+                                           Map<String, String> procedureDeclaringClasses,
                                            List<String> classes) {
             classFile.withInputStream { is ->
                 try {
                     ClassReader reader = new ClassReader(is)
-                    reader.accept(new ComprehensiveMetadataScanner(queries, procedures, classes),
+                    reader.accept(new ComprehensiveMetadataScanner(queries, queryDeclaringClasses, procedures, procedureDeclaringClasses, classes),
                         ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES)
                 } catch (Exception e) {
                     log.warn("⚠️ Warning: Failed to sweep class file metrics for ${classFile.name}: ${e.message}")

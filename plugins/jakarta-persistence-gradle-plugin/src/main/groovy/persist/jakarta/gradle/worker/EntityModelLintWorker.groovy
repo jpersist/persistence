@@ -27,6 +27,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
 import org.gradle.workers.WorkAction
 import org.gradle.workers.WorkParameters
+import persist.jakarta.gradle.util.LintSarifSupport
 import persist.jakarta.gradle.util.PersistenceServiceResolver
 import persistence.tools.EntityModelLinter
 import persistence.tools.LintDiagnostic
@@ -97,12 +98,16 @@ interface EntityModelLintParameters extends WorkParameters {
      */
     MapProperty<String, Object> getSettings()
 
+    MapProperty<String, String> getSeverityOverrides()
+
     /**
      * The destination file where the structured JSON diagnostic report is written.
      *
      * @return The file property tracking the JSON report destination.
      */
     RegularFileProperty getLintReportFile()
+
+    RegularFileProperty getSarifReportFile()
 
 }
 
@@ -140,7 +145,9 @@ abstract class EntityModelLintWorker implements WorkAction<EntityModelLintParame
             .collect { it.trim().toUpperCase(Locale.ROOT) } as Set<String>
         List<String> entityClasses = parameters.discoveredEntityClasses.get()
         Map<String, Object> rawSettings = parameters.settings.getOrElse([:])
+        Map<String, String> overriddenSeverities = parameters.severityOverrides.getOrElse([:])
         File reportFile = parameters.lintReportFile.get().asFile
+        File sarifFile = parameters.sarifReportFile.getOrNull()?.asFile
 
         // Convert Map<String, Object> to Map<String, String> required by EntityModelLinterFactory
         Map<String, String> stringSettings = new LinkedHashMap<>()
@@ -152,6 +159,7 @@ abstract class EntityModelLintWorker implements WorkAction<EntityModelLintParame
 
         log.lifecycle("🔍 Auditing ${entityClasses.size()} JPA entity classes for mapping and performance anti-patterns...")
 
+        List<Map<String, Object>> diagnostics = []
         List<LintDiagnostic> allDiagnostics
         try {
             EntityModelLinterFactory factory = Helper.resolveLinterFactory(jpaVersion)
@@ -182,7 +190,15 @@ abstract class EntityModelLintWorker implements WorkAction<EntityModelLintParame
 
         filteredDiagnostics.each { LintDiagnostic d ->
             String location = d.attributeName() ? "${d.className()}#${d.attributeName()}" : d.className()
-            switch (d.severity()) {
+            String effectiveSeverity = LintSarifSupport.resolveEffectiveSeverity(d.ruleId(), d.severity().name(), overriddenSeverities)
+            diagnostics.add([
+                severity     : effectiveSeverity,
+                ruleId       : d.ruleId(),
+                className    : d.className(),
+                attributeName: d.attributeName(),
+                message      : d.message()
+            ])
+            switch (LintSeverity.valueOf(effectiveSeverity)) {
                 case LintSeverity.ERROR:
                     errorCount++
                     log.error("   ❌ [${d.ruleId()}] ${location}: ${d.message()}")
@@ -205,18 +221,14 @@ abstract class EntityModelLintWorker implements WorkAction<EntityModelLintParame
             errorCount      : errorCount,
             warningCount    : warningCount,
             infoCount       : infoCount,
-            diagnostics     : filteredDiagnostics.collect { LintDiagnostic d ->
-                [
-                    severity     : d.severity().name(),
-                    ruleId       : d.ruleId(),
-                    className    : d.className(),
-                    attributeName: d.attributeName(),
-                    message      : d.message()
-                ]
-            }
+            diagnostics     : diagnostics
         ]
         reportFile.parentFile?.mkdirs()
         reportFile.setText(JsonOutput.prettyPrint(JsonOutput.toJson(reportPayload)), 'UTF-8')
+
+        sarifFile?.with { file ->
+            LintSarifSupport.writeSarifReport(file, 'JPersist EntityModelLinter', diagnostics)
+        }
 
         if (errorCount > 0) {
             String summary = "JPersist Entity Model Linter detected ${errorCount} error(s) and ${warningCount} warning(s)."

@@ -1,6 +1,5 @@
 package persist.jakarta.gradle.task
 
-import groovy.json.JsonOutput
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
@@ -63,6 +62,10 @@ abstract class LintNamedQueries extends DefaultTask {
     @Optional
     abstract MapProperty<String, Object> getSettings()
 
+    @Optional
+    @Input
+    abstract MapProperty<String, String> getSeverityOverrides()
+
     /**
      * The input source directory holding the compiled Java class files to be scanned via ASM.
      *
@@ -90,6 +93,10 @@ abstract class LintNamedQueries extends DefaultTask {
     @OutputFile
     abstract RegularFileProperty getLintReportFile()
 
+    @Optional
+    @OutputFile
+    abstract RegularFileProperty getSarifReportFile()
+
     /** The Gradle worker executor used to submit isolated linter work actions. */
     @Inject
     abstract WorkerExecutor getWorkerExecutor()
@@ -103,11 +110,13 @@ abstract class LintNamedQueries extends DefaultTask {
         File classesFolder = compiledClassesDir.get().asFile
         Set<File> runtimeClasspathFiles = classpath.getFiles()
 
+        Map<String, String> overriddenSeverities = severityOverrides.getOrElse([:])
         Map<String, Object> providerSettings = settings.getOrElse([:])
         boolean failOnValidationError = failOnError.get()
         boolean skipWarnings = ignoreWarnings.get()
         String version = jpaVersion.get()
-        File reportOutput = getLintReportFile().get().asFile
+        File reportOutput = lintReportFile.get().asFile
+        File sarifOutput = sarifReportFile.getOrNull()?.asFile
 
         // Submit execution payload via JPMS process isolation or standard ClassLoader isolation
         def workQueue = JPMSWorkerSupport.createWorkQueue(
@@ -124,8 +133,10 @@ abstract class LintNamedQueries extends DefaultTask {
             params.failOnError.set(failOnValidationError)
             params.ignoreWarnings.set(skipWarnings)
             params.settings.set(providerSettings)
+            params.severityOverrides.set(overriddenSeverities)
             params.jpaVersion.set(version)
             params.lintReportFile.set(reportOutput)
+            params.sarifReportFile.set(sarifOutput)
         }
     }
 

@@ -370,6 +370,15 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         and: "the output console logs explicitly flag the snake_case token parameter style warning"
         assert result.output.contains("⏳ Driving native ANTLR4 query semantic validation sweep...")
         assert result.output.contains("⚠️ LINTER STYLE WARNING [InventoryItem.findByCodeStyleViolation]: Parameter ':item_code' breaks strict camelCase style conventions.")
+
+        File sarifFile = new File(testProjectDir.toFile(), "test-lint-persistence-module/build/reports/persistence/lintNamedQueries.sarif")
+        assert sarifFile.exists()
+
+        def sarif = new JsonSlurper().parse(sarifFile)
+        sarif.version == "2.1.0"
+        sarif.runs.size() == 1
+        sarif.runs[0].tool.driver.name == "JPersist NamedQueryLinter"
+        sarif.runs[0].results.any { it.ruleId == "JPA-Q002" && it.level == "warning" }
     }
 
     def "should execute lintNamedQueries and emit style warnings when named stored procedure parameters violate camelCase conventions"() {
@@ -882,17 +891,25 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
             import jakarta.persistence.Entity;
             import jakarta.persistence.Id;
+            import jakarta.persistence.ManyToMany;
+
+            import java.util.List;
 
             @Entity
             public final class BrokenFinalEntity {
                 @Id
                 private Long id;
 
-                public BrokenFinalEntity(Long id) {
+                @ManyToMany
+                private List<Product> relatedProducts;
+
+                public BrokenFinalEntity(Long id, List<Product> relatedProducts) {
                     this.id = id;
+                    this.relatedProducts = relatedProducts;
                 }
 
                 public Long getId() { return id; }
+                public List<Product> getRelatedProducts() { return relatedProducts; }
             }
         """.stripIndent()
 
@@ -909,11 +926,24 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         def jsonReport = new JsonSlurper().parse(reportFile)
         jsonReport.errorCount > 0
-        List<String> detectedRuleIds = jsonReport.diagnostics.collect { it.ruleId as String }.unique()
-        !detectedRuleIds.isEmpty()
+        List<String> detectedErrorRuleIds = jsonReport.diagnostics
+            .findAll { it.severity == 'ERROR' }
+            .collect { it.ruleId as String }
+            .unique()
+        !detectedErrorRuleIds.isEmpty()
+
+        File sarifFile = new File(testProjectDir.toFile(), "test-lint-valid-persistence-module/build/reports/persistence/lintEntityModel.sarif")
+        assert sarifFile.exists()
+
+        def sarif = new JsonSlurper().parse(sarifFile)
+        sarif.version == "2.1.0"
+        sarif.runs.size() == 1
+        sarif.runs[0].tool.driver.name == "JPersist EntityModelLinter"
+        sarif.runs[0].results.any { it.ruleId == "JPA001" && it.level == "error" }
+        sarif.runs[0].results.any { it.ruleId == "JPA007" && it.level == "warning" }
 
         when: "suppressing all detected rule IDs via persistence.main.linter.ignoredRules"
-        String formattedRules = detectedRuleIds.collect { "'${it}'" }.join(', ')
+        String formattedRules = detectedErrorRuleIds.collect { "'${it}'" }.join(', ')
         new File(moduleDir, "build.gradle") << """
 
             persistence {
@@ -934,6 +964,28 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         def cleanReport = new JsonSlurper().parse(reportFile)
         cleanReport.errorCount == 0
+
+        when: "promoting JPA007 warning to ERROR via linter.severity('JPA007', 'ERROR')"
+        File moduleBuildFile = new File(testProjectDir.toFile(), "test-lint-valid-persistence-module/build.gradle")
+        moduleBuildFile << """
+
+        persistence {
+            main {
+                linter {
+                    severity 'JPA007', 'ERROR'
+                }
+            }
+        }
+        """.stripIndent()
+
+        def promotedResult = createRunner()
+            .withArguments(':test-lint-valid-persistence-module:lintEntityModel', '--stacktrace')
+            .buildAndFail()
+
+        then: "lintEntityModel fails because JPA007 was promoted to ERROR and SARIF reflects level 'error'"
+        promotedResult.task(":test-lint-valid-persistence-module:lintEntityModel").outcome == TaskOutcome.FAILED
+        def promotedSarif = new JsonSlurper().parse(sarifFile)
+        promotedSarif.runs[0].results.any { it.ruleId == "JPA007" && it.level == "error" }
     }
 
     def "should omit META-INF/persistence.xml from GraalVM resource-config.json for entity-only library modules without persistence context"() {

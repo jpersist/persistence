@@ -579,6 +579,10 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.failOnError.set(extension.linter.failOnError)
             task.ignoreWarnings.set(extension.linter.ignoreWarnings)
             task.settings.set(extension.linter.settings)
+            task.severityOverrides.set(extension.linter.severityOverrides)
+            task.sarifReportFile.set(extension.linter.sarifEnabled.map { enabled ->
+                enabled ? project.layout.buildDirectory.file("reports/persistence/${linterTaskName}.sarif").get() : null
+            })
 
             // Target the sourceSet's standard compiled classes output directory (post-weaving/enhancement)
             task.compiledClassesDir.set(sourceSet.java.destinationDirectory)
@@ -813,6 +817,10 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.settings.set(extension.linter.settings)
             task.classesDir.set(sourceSet.java.destinationDirectory)
             task.lintReportFile.set(project.layout.buildDirectory.file("reports/persistence/${taskName}-report.json"))
+            task.severityOverrides.set(extension.linter.severityOverrides)
+            task.sarifReportFile.set(extension.linter.sarifEnabled.map { enabled ->
+                enabled ? project.layout.buildDirectory.file("reports/persistence/${taskName}.sarif").get() : null
+            })
 
             task.classpath.from(sourceSet.output.classesDirs)
             task.classpath.from(project.configurations.named(sourceSet.compileClasspathConfigurationName))

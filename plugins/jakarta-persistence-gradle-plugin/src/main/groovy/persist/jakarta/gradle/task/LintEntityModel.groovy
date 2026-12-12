@@ -113,6 +113,14 @@ abstract class LintEntityModel extends DefaultTask {
     @Input
     abstract MapProperty<String, Object> getSettings()
 
+    @Optional
+    @Input
+    abstract MapProperty<String, String> getSeverityOverrides()
+
+    @Optional
+    @OutputFile
+    abstract RegularFileProperty getSarifReportFile()
+
     /**
      * The input source directory holding the compiled Java entity class files.
      *
@@ -164,7 +172,9 @@ abstract class LintEntityModel extends DefaultTask {
         Set<String> suppressedRules = getExcludedRules().getOrElse([] as Set<String>)
         List<String> entities = getDiscoveredEntityClasses().getOrElse([])
         Map<String, Object> providerSettings = getSettings().getOrElse([:])
+        Map<String, String> overriddenSeverities = getSeverityOverrides().getOrElse([:])
         File reportOutput = getLintReportFile().get().asFile
+        File sarifFile = getSarifReportFile().getOrNull()?.asFile
 
         def workQueue = JPMSWorkerSupport.createWorkQueue(
             getWorkerExecutor(),
@@ -183,7 +193,9 @@ abstract class LintEntityModel extends DefaultTask {
             params.excludedRules.set(suppressedRules)
             params.discoveredEntityClasses.set(entities)
             params.settings.set(providerSettings)
+            params.severityOverrides.set(overriddenSeverities)
             params.lintReportFile.set(reportOutput)
+            params.sarifReportFile.set(sarifFile)
         }
     }
 

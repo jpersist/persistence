@@ -148,12 +148,6 @@ abstract class PersistenceExtension {
 
         // Initialize the linter configuration container and map its conventions safely
         this.linter = objects.newInstance(LinterExtension)
-        this.linter.enabled.convention(true)
-        this.linter.failOnError.convention(true)
-        this.linter.ignoreWarnings.convention(false)
-        this.linter.includedRules.convention([])
-        this.linter.excludedRules.convention([])
-        this.linter.settings.convention([:])
 
         this.ddl = objects.newInstance(DDLExtension)
     }
