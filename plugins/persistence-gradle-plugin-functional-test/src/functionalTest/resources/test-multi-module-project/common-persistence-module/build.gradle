@@ -6,3 +6,9 @@ plugins {
 dependencies {
     compileOnly libs.jakarta.persistence.api
 }
+
+tasks.named('jar') {
+    manifest {
+        attributes('Automatic-Module-Name': 'com.example.common.persistence')
+    }
+}

@@ -203,9 +203,9 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         and: "the explicit external class and discovered entities are merged and sorted alphabetically"
         List<?> classesList = (List<?>) unit.get("class")
         classesList.collect { ((Node) it).text() } == [
-            "com.example.bookstore.entity.Customer",
-            "com.example.bookstore.entity.Order",
-            "com.example.bookstore.entity.OrderItem",
+            "com.example.bookstore.model.Customer",
+            "com.example.bookstore.model.Order",
+            "com.example.bookstore.model.OrderItem",
             "com.example.entity.Identifiable"
         ]
     }
@@ -289,9 +289,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         result.task(":test-lint-valid-persistence-module:lintNamedQueries").outcome == TaskOutcome.SUCCESS
 
         and: "the output console logs confirm all queries passed semantic validation"
-        assert result.output.contains("All processed static metadata structures validated successfully!")
-        assert result.output.contains("Product.findBySku")
-        assert result.output.contains("passed semantic compilation checks")
+        assert result.output.contains("JPersist Named Query Linter completed cleanly (1 classes inspected, 0 warning(s)).")
 
         and: "the structured query linter telemetry report is written into the identical corporate namespace"
         File reportFile = new File(testProjectDir.toFile(), "test-lint-valid-persistence-module/build/reports/persistence/lintNamedQueries-report.json")
@@ -300,7 +298,6 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         def jsonReport = new JsonSlurper().parse(reportFile)
         assert jsonReport.taskName == "lintNamedQueries"
         assert jsonReport.inspectedClasses > 0
-        assert jsonReport.inspectedQueries > 0
         assert jsonReport.errorCount == 0
     }
 
@@ -320,7 +317,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         and: "the output console logs contain the explicit semantic compilation mismatch details parsed by the ANTLR4 engine"
         // VERIFY: The new unified exception payload caught during eagerness session factory bootstrapping
-        assert result.output.contains("❌ Critical: Metamodel initialization crash: Errors in named queries:")
+        assert result.output.contains("❌ [JPQL001] com.example.model.InventoryItem#InventoryItem.findByInvalidProperty:")
         assert result.output.contains("Could not resolve attribute 'itemCode' of 'com.example.model.InventoryItem'")
     }
 
@@ -368,8 +365,8 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         result.task(":test-lint-persistence-module:lintNamedQueries").outcome.toString() == "SUCCESS"
 
         and: "the output console logs explicitly flag the snake_case token parameter style warning"
-        assert result.output.contains("⏳ Driving native ANTLR4 query semantic validation sweep...")
-        assert result.output.contains("⚠️ LINTER STYLE WARNING [InventoryItem.findByCodeStyleViolation]: Parameter ':item_code' breaks strict camelCase style conventions.")
+        assert result.output.contains("⚠️ [JPQL003] com.example.model.InventoryItem#InventoryItem.findByCodeStyleViolation:")
+        assert result.output.contains("Parameter ':item_code' breaks strict camelCase style conventions.")
 
         File sarifFile = new File(testProjectDir.toFile(), "test-lint-persistence-module/build/reports/persistence/lintNamedQueries.sarif")
         assert sarifFile.exists()
@@ -378,7 +375,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         sarif.version == "2.1.0"
         sarif.runs.size() == 1
         sarif.runs[0].tool.driver.name == "JPersist NamedQueryLinter"
-        sarif.runs[0].results.any { it.ruleId == "JPA-Q002" && it.level == "warning" }
+        sarif.runs[0].results.any { it.ruleId == "JPQL003" && it.level == "warning" }
     }
 
     def "should execute lintNamedQueries and emit style warnings when named stored procedure parameters violate camelCase conventions"() {
@@ -446,9 +443,8 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         result.task(":test-lint-persistence-module:lintNamedQueries").outcome.toString() == "SUCCESS"
 
         and: "the output console logs capture the procedure metadata sweep and emit the naming style warning"
-        assert result.output.contains("⏳ Running parameters governance lint checks over named stored procedures...")
-        assert result.output.contains("✅ Stored Procedure 'archiveOldRecordsProcedure' [sp_archive_records] metadata structural paths validated.")
-        assert result.output.contains("⚠️ LINTER STYLE WARNING [archiveOldRecordsProcedure]: Parameter ':ITEM_SKU' breaks strict camelCase style conventions.")
+        assert result.output.contains("⚠️ [JPQL003] com.example.model.StoredProcedureEntity#archiveOldRecordsProcedure:")
+        assert result.output.contains("Parameter ':ITEM_SKU' breaks strict camelCase style conventions.")
     }
 
     def "should process named queries incrementally and emit warnings when a single class file is appended or modified"() {
@@ -494,7 +490,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         and: "the style validation engine prints out the warning trace if executed"
         if (outcome == TaskOutcome.SUCCESS) {
-            assert incrementalResult.output.contains("⚠️ LINTER STYLE WARNING [IncrementalViolatorEntity.findByDynamicCode]: Parameter ':bad_style_token' breaks strict camelCase style conventions.")
+            assert incrementalResult.output.contains("⚠️ [JPQL003] com.example.model.IncrementalViolatorEntity#IncrementalViolatorEntity.findByDynamicCode: Parameter ':bad_style_token' breaks strict camelCase style conventions.")
         }
     }
 
@@ -592,8 +588,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         result.task(":test-lint-valid-persistence-module:lintNamedQueries").outcome == TaskOutcome.FAILED
 
         and: "the output console logs explicitly trap the banned unindexed token error"
-        assert result.output.contains("❌ Critical: Metamodel initialization crash: Errors in named queries:")
-        assert result.output.contains("Error in query named 'LegacyPositionalEntity.findBanned': Unlabeled ordinal parameter ('?' rather than ?1)")
+        assert result.output.contains("❌ [JPQL001] com.example.model.LegacyPositionalEntity#LegacyPositionalEntity.findBanned: Unlabeled ordinal parameter ('?' rather than ?1)")
     }
 
     def "should successfully pass lintNamedQueries task when a named stored procedure contains zero parameters"() {
@@ -628,8 +623,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         result.task(":test-lint-valid-persistence-module:lintNamedQueries").outcome == TaskOutcome.SUCCESS
 
         and: "the logs confirm immaculate metadata synchronization"
-        assert result.output.contains("✅ Stored Procedure 'ZeroParamProcedureEntity.executeGlobalCleanup' [sp_maintenance_cleanup] metadata structural paths validated.")
-        assert result.output.contains("✅ All processed static metadata structures validated successfully!")
+        assert result.output.contains("JPersist Named Query Linter completed cleanly (2 classes inspected, 0 warning(s)).")
     }
 
     def "should forward custom provider settings from linter.settings DSL to NamedObjectParserFactory"() {
@@ -688,7 +682,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
 
         then: "the custom linter.settings map is forwarded to the worker and validation succeeds"
         relaxedResult.task(":test-lint-valid-persistence-module:lintNamedQueries").outcome == TaskOutcome.SUCCESS
-        assert relaxedResult.output.contains("Query 'ReservedAliasEntity.findWithReservedAlias' passed semantic compilation checks.")
+        assert relaxedResult.output.contains("JPersist Named Query Linter completed cleanly (2 classes inspected, 0 warning(s)).")
     }
 
     def "should forward custom provider settings from validation.settings DSL to SchemaValidatorFactory"() {
@@ -1166,6 +1160,63 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         secondResult.task(":bookstore-persistence-module:generatePostgresDropPersistenceDDL").outcome == TaskOutcome.FROM_CACHE
         createFile.text == createSql
         dropFile.text == dropSql
+    }
+
+    def "should validate persistence schema via JPMS process isolation for modular bookstore-persistence-module"() {
+        given: "bookstore-persistence-module configured with an H2 database matching Author and Book UUID schemas"
+        File buildFile = new File(testProjectDir.toFile(), "bookstore-persistence-module/build.gradle")
+        String initSql = [
+            'CREATE TABLE AUTHOR (ID UUID PRIMARY KEY, FIRST_NAME VARCHAR(255), LAST_NAME VARCHAR(255), BIRTH_DATE DATE, GENDER TINYINT)',
+            'CREATE TABLE BOOK (ID UUID PRIMARY KEY, ISBN VARCHAR(255), TITLE VARCHAR(255), AUTHOR_ID UUID NOT NULL REFERENCES AUTHOR(ID))'
+        ].join('\\\\;')
+
+        buildFile << """
+
+        dependencies {
+            jpa 'com.h2database:h2:2.2.224'
+        }
+
+        persistence {
+            main {
+                validation {
+                    url = 'jdbc:h2:mem:jpms_bookstore_persistence_db;DB_CLOSE_DELAY=-1;INIT=${initSql}'
+                    driver = 'org.h2.Driver'
+                    user = 'sa'
+                    password = ''
+                    settings = [
+                        'hibernate.dialect': 'org.hibernate.dialect.H2Dialect'
+                    ]
+                }
+            }
+        }
+    """.stripIndent()
+
+        when: "executing validatePersistenceSchema on the modular persistence project"
+        def result = createRunner()
+            .withArguments(':bookstore-persistence-module:validatePersistenceSchema', '--stacktrace')
+            .build()
+
+        then: "schema validation succeeds via JPMS processIsolation"
+        result.task(":bookstore-persistence-module:validatePersistenceSchema").outcome == TaskOutcome.SUCCESS
+    }
+
+    def "should execute lintEntityModel via JPMS process isolation for Jakarta Persistence 3.1 modules"() {
+        given: "bookstore-service-module with modular entities and @IdClass OrderItemId"
+        def runner = createRunner()
+            .withArguments(':bookstore-service-module:lintEntityModel', '--stacktrace')
+
+        when: "running lintEntityModel"
+        def result = runner.build()
+
+        then: "the task succeeds via JPMS processIsolation and inspects all owned entities"
+        result.task(":bookstore-service-module:lintEntityModel").outcome == TaskOutcome.SUCCESS
+
+        File reportFile = new File(testProjectDir.toFile(), "bookstore-service-module/build/reports/persistence/lintEntityModel-report.json")
+        reportFile.exists()
+
+        def jsonReport = new JsonSlurper().parse(reportFile)
+        jsonReport.inspectedClasses == 3
+        jsonReport.errorCount == 0
     }
 
     private GradleRunner createRunner() {

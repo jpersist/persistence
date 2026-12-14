@@ -1,4 +1,6 @@
-package com.example.bookstore.entity;
+package com.example.bookstore.model;
+
+import com.example.bookstore.entity.Book;
 
 import jakarta.persistence.*;
 
@@ -9,6 +11,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "order_item")
+@IdClass(OrderItemId.class)
 public class OrderItem implements Serializable {
 
     @Serial

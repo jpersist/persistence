@@ -70,8 +70,9 @@ final class LintSarifSupport {
         String upper = rawSeverity.trim().toUpperCase(Locale.ROOT)
         return switch (upper) {
             case 'ERROR' -> 'ERROR'
-            case 'INFO', 'NOTE' -> 'INFO'
             case 'WARNING', 'WARN' -> 'WARNING'
+            case 'INFO', 'NOTE' -> 'INFO'
+            case 'OFF' -> 'OFF'
             default -> 'WARNING'
         }
     }
