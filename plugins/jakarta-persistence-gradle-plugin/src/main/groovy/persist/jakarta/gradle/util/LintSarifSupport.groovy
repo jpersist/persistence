@@ -19,9 +19,10 @@ package persist.jakarta.gradle.util
 import groovy.json.JsonOutput
 
 /**
- * Shared utility for applying per-rule severity overrides and serializing
+ * Shared utility for normalizing per-rule severity overrides and serializing
  * static lint diagnostics into SARIF 2.1.0 format for GitHub Code Scanning
- * and IDE integration.
+ * and IDE integration. The lint worker filters {@code OFF} diagnostics before
+ * they reach SARIF serialization.
  *
  * @since 1.12.0
  */
@@ -34,14 +35,14 @@ final class LintSarifSupport {
     }
 
     /**
-     * Resolves the effective severity string ({@code "ERROR"}, {@code "WARNING"}, or {@code "INFO"})
+     * Resolves the effective severity string ({@code "ERROR"}, {@code "WARNING"}, {@code "INFO"}, or {@code "OFF"})
      * for a diagnostic rule by checking {@code severityOverrides} (case-insensitive key match)
      * and falling back to {@code defaultSeverity}.
      *
      * @param ruleId            The diagnostic rule identifier (e.g., {@code "JPA006"}).
      * @param defaultSeverity   The default severity emitted by the linter SPI.
      * @param severityOverrides Map of rule IDs to overridden severity levels.
-     * @return The normalized uppercase severity ({@code "ERROR"}, {@code "WARNING"}, or {@code "INFO"}).
+     * @return The normalized uppercase severity ({@code "ERROR"}, {@code "WARNING"}, {@code "INFO"}, or {@code "OFF"}).
      */
     static String resolveEffectiveSeverity(String ruleId,
                                            String defaultSeverity,
@@ -58,7 +59,7 @@ final class LintSarifSupport {
     }
 
     /**
-     * Normalizes user or SPI severity tokens into canonical {@code ERROR}, {@code WARNING}, or {@code INFO}.
+     * Normalizes user or SPI severity tokens into canonical {@code ERROR}, {@code WARNING}, {@code INFO}, or {@code OFF}.
      *
      * @param rawSeverity The input severity string.
      * @return Canonical uppercase severity token.
@@ -79,7 +80,8 @@ final class LintSarifSupport {
 
     /**
      * Maps canonical JPersist severity tokens to SARIF 2.1.0 result levels
-     * ({@code "error"}, {@code "warning"}, or {@code "note"}).
+     * ({@code "error"}, {@code "warning"}, or {@code "note"}). Since SARIF
+     * has no {@code OFF} level, callers must filter that severity before mapping.
      *
      * @param canonicalSeverity Canonical severity ({@code "ERROR"}, {@code "WARNING"}, or {@code "INFO"}).
      * @return The SARIF 2.1.0 level string.
@@ -95,9 +97,9 @@ final class LintSarifSupport {
     /**
      * Writes a deterministic SARIF 2.1.0 report file from normalized diagnostic map entries.
      * <p>
-     * Each entry in {@code diagnostics} is expected to contain:
+     * The writer uses these fields from each entry in {@code diagnostics}:
      * {@code severity} ({@code ERROR}/{@code WARNING}/{@code INFO}),
-     * {@code ruleId}, {@code className}, optional {@code attributeName} / {@code queryName},
+     * {@code ruleId}, {@code className}, optional {@code attributeName} or {@code target},
      * and {@code message}.
      * </p>
      *

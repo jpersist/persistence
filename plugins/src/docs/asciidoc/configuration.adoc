@@ -191,7 +191,7 @@ The worker process is dynamically configured with:
 * **Non-Modular Projects (traditional classpath):**
 The tasks execute in-process using `classLoaderIsolation`, avoiding process forking overhead for maximum build performance.
 
-In addition, persistence service provider interfaces (such as `SchemaValidatorFactory`, `SchemaExporterFactory`, `EntityModelLinterFactory`, and `NamedObjectParserFactory`) are resolved via `PersistenceServiceResolver`, which seamlessly discovers providers from either the JPMS boot layer (`ModuleLayer.boot()`) in modular environments or the current thread context classloader.
+In addition, persistence service provider interfaces (such as `SchemaValidatorFactory`, `SchemaExporterFactory`, `EntityModelLinterFactory`, and `NamedQueryLinterFactory`) are resolved via `PersistenceServiceResolver`, which seamlessly discovers providers from either the JPMS boot layer (`ModuleLayer.boot()`) in modular environments or the current thread context classloader.
 
 TIP: If a modularized persistence module applies a model generator plugin, it must either add `requires static java.compiler;` in the `module-info.java` or disable adding `@Generated` annotation on generated static metamodel classes using provider Java compiler options.
 
@@ -200,9 +200,9 @@ TIP: If a modularized persistence module applies a model generator plugin, it mu
 
 _Since 1.10.0_
 
-JPersist aligns by default with the `io.github.jpersist.tools:persistence-tools-bom` platform version `4.3.0`, which provides modular Hibernate tooling, schema exporters, and AST linters.
+JPersist aligns by default with the `io.github.jpersist.tools:persistence-tools-bom` platform version `4.4.0`, which provides modular Hibernate tooling, schema exporters, named-query and stored-procedure linting, and entity-model linting.
 
-In enterprise or testing environments where a custom or patched Persistence Tools version is needed, you can dynamically override the tooling BOM version without modifying build scripts:
+In enterprise or testing environments where a compatible older, custom, or patched Persistence Tools version is needed, you can dynamically override the tooling BOM version without modifying build scripts:
 
 * Via a Gradle project property (command line or `gradle.properties`):
 +
@@ -219,6 +219,18 @@ In enterprise or testing environments where a custom or patched Persistence Tool
 ----
 
 When specified, the custom version takes precedence over the version baked into the plugin JAR.
+
+[#gradle-build-cache]
+== Gradle Build Cache
+
+Several core Jakarta plugin tasks declare their inputs and outputs and are cacheable. Gradle can reuse their outputs from a local or remote build cache when the declared inputs match:
+
+* `processPersistenceDescriptor`
+* The per-dialect and per-action `generatePersistenceDDL` tasks
+* `generateJPAGraalVMMetadata`
+* `lintEntityModel` and `lintNamedQueries`
+
+`validatePersistenceSchema` is deliberately not cacheable because it validates database state at execution time. Cacheability makes a task eligible for reuse; it does not guarantee a cache hit, and a build cache must be configured to share outputs between builds or machines.
 
 [#gradle-configuration-cache]
 == Gradle Configuration Cache

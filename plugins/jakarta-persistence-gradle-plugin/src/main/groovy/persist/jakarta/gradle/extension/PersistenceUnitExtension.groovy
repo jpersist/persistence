@@ -149,9 +149,8 @@ abstract class PersistenceUnitExtension {
     abstract ListProperty<String> getMappingFiles()
 
     /**
-     * Explicit managed class names declared in the DSL to merge into the
-     * persistence unit's {@code <class>} elements alongside template entries
-     * and ASM-discovered classes.
+     * Explicit managed class names to emit as {@code <class>} elements, alongside
+     * template entries and discovered classes configured for inclusion.
      *
      * @return The lazy list property tracking explicit managed class names.
      * @since 1.12.0
@@ -186,7 +185,9 @@ abstract class PersistenceUnitExtension {
     abstract Property<Boolean> getExcludedUnlistedClasses()
 
     /**
-     * Whether all discovered entity classes should be included.
+     * Whether all discovered entity classes should be included in this persistence unit.
+     * Explicit {@link #getClassNames()} entries and classes already present in a
+     * template descriptor are retained when this is {@code false}.
      * <p>
      * Defaults to {@code true}.
      * </p>

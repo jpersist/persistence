@@ -17,10 +17,13 @@ import javax.xml.transform.stream.StreamSource
  * common merge and generate logic for all JPA specification versions.
  * <p>
  * Concrete subclasses only need to declare which specification versions they
- * support via {@link DescriptorProcessorDelegate#getSupportedVersions()}. All XML node manipulation is
- * isolated inside the static {@code Helper} inner class to prevent Groovy's
- * dynamic method dispatch from routing calls through Gradle's decorated task
- * proxy.
+ * support via {@link DescriptorProcessorDelegate#getSupportedVersions()}. When
+ * merging a template, it retains and de-duplicates existing class entries, adds
+ * explicit DSL classes, and adds discovered classes only when configured for the
+ * unit; an unset transaction type preserves the template attribute. All XML node
+ * manipulation is isolated inside the static {@code Helper} inner class to
+ * prevent Groovy's dynamic method dispatch from routing calls through Gradle's
+ * decorated task proxy.
  * </p>
  *
  * @since 1.4.0

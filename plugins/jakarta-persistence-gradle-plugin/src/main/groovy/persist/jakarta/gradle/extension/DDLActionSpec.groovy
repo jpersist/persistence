@@ -46,7 +46,7 @@ abstract class DDLActionSpec {
     /**
      * Optional SQL statement delimiter (e.g., {@code ';'}, {@code '/'}, or {@code 'GO'}).
      * <p>
-     * Can be overridden per action via {@link DDLActionSpec#getDelimiter()}.
+     * Overrides the global delimiter configured on {@link DDLExtension#getDelimiter()} for this action.
      * </p>
      *
      * @return The lazy property tracking the SQL statement delimiter.
@@ -60,8 +60,8 @@ abstract class DDLActionSpec {
      * Optional SQL header comment prepended to generated DDL scripts.
      * <p>
      * Multi-line strings are automatically prefixed with {@code "-- "} per line
-     * unless already formatted as SQL comments. Can be overridden per action
-     * via {@link DDLActionSpec#getHeaderComment()}.
+     * unless already formatted as SQL comments. Overrides the global header
+     * comment configured on {@link DDLExtension#getHeaderComment()} for this action.
      * </p>
      *
      * @return The lazy property tracking the optional SQL header comment.
@@ -71,8 +71,8 @@ abstract class DDLActionSpec {
     @Optional
     abstract Property<String> getHeaderComment()
     /**
-     * Action-specific vendor settings forwarded to {@link persistence.tools.spi.SchemaExporterFactory}
-     * (overriding global {@code ddl.settings}).
+     * Action-specific vendor settings forwarded to {@link persistence.tools.spi.SchemaExporterFactory}.
+     * Entries with the same key override global {@code ddl.settings} values.
      *
      * @return The lazy map property tracking action-level settings.
      */

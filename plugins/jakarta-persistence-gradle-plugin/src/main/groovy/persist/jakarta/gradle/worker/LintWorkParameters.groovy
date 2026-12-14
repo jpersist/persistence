@@ -47,16 +47,16 @@ interface LintWorkParameters extends WorkParameters {
     Property<Boolean> getIgnoreWarnings()
 
     /**
-     * Optional allow-list of specific named query rule IDs to enforce.
+     * Optional allow-list of named-query and entity model rule IDs to enforce.
      *
-     * @return The set property tracking included named query lint rule IDs.
+     * @return The set property tracking included lint rule IDs.
      */
     SetProperty<String> getIncludedRules()
 
     /**
-     * Optional set of rule IDs to suppress during named query linting.
+     * Optional set of rule IDs to suppress during named-query and entity model linting.
      *
-     * @return The set property tracking excluded named query lint rule IDs.
+     * @return The set property tracking excluded lint rule IDs.
      */
     SetProperty<String> getExcludedRules()
 
@@ -68,7 +68,9 @@ interface LintWorkParameters extends WorkParameters {
     ListProperty<String> getDiscoveredEntityClasses()
 
     /**
-     * Vendor-specific configuration settings forwarded to {@link persistence.tools.spi.PersistenceLinterFactory}.
+     * Vendor-specific settings forwarded to the SPI-loaded
+     * {@link persistence.tools.spi.EntityModelLinterFactory} or
+     * {@link persistence.tools.spi.NamedQueryLinterFactory}, according to the worker type.
      *
      * @return The map property tracking custom linter provider settings.
      */

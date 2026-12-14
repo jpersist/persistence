@@ -44,7 +44,9 @@ import javax.inject.Inject
  * ({@link LintEntityModel} and {@link LintNamedQueries}).
  * <p>
  * Centralizes common task inputs/outputs, worker isolation setup, and parameter
- * wiring into {@link LintWorkParameters}.
+ * wiring into {@link LintWorkParameters}. Workers write filtered diagnostics to
+ * JSON; plugin-attached actions can convert that report to SARIF and perform the
+ * separate {@code failOnError} check after task execution.
  * </p>
  *
  * @since 1.12.0
@@ -61,8 +63,10 @@ abstract class AbstractLintTask extends DefaultTask {
     abstract Property<String> getJpaVersion()
 
     /**
-     * Whether discovering a lint error should immediately fail the Gradle build.
-     * <p>Defaults to {@code true}. When set to {@code false}, errors are logged as warnings.</p>
+     * Whether the post-task failure check should fail the Gradle build when the
+     * JSON diagnostic report contains errors.
+     * <p>Defaults to {@code true}. When set to {@code false}, the post-task check logs the error
+     * count as a warning instead of failing the build; diagnostic severities remain unchanged.</p>
      *
      * @return The lazy property tracking the build failure strategy on errors.
      */
@@ -105,8 +109,9 @@ abstract class AbstractLintTask extends DefaultTask {
     abstract ListProperty<String> getDiscoveredEntityClasses()
 
     /**
-     * Vendor-specific configuration settings forwarded to the underlying
-     * {@link persistence.tools.spi.PersistenceLinterFactory}.
+     * Vendor-specific settings forwarded to the SPI-loaded
+     * {@link persistence.tools.spi.EntityModelLinterFactory} or
+     * {@link persistence.tools.spi.NamedQueryLinterFactory}, according to the task type.
      *
      * @return The lazy map property tracking vendor-specific linter settings.
      */

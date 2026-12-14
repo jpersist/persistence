@@ -578,6 +578,10 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * dynamically creates one cacheable {@link GeneratePersistenceDDL} subtask per configured
      * dialect and registered action ({@code generate<Dialect><Action>PersistenceDDL}) once the
      * {@code persistence.<sourceSet>.ddl} block has been evaluated.
+     * Each subtask writes under {@code <outputDir>/<dialect>/[<baseDir>/]<fileName>} and then
+     * applies the resolved delimiter and header comment in a post-task action. Export settings
+     * are combined in precedence order: inferred dialect defaults, global settings, then
+     * action-specific settings.
      * </p>
      *
      * @param project                       The target Gradle project.
@@ -767,6 +771,24 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         ])
     }
 
+    /**
+     * Registers a worker-backed lint task with shared inputs, report outputs, and lifecycle wiring.
+     * <p>
+     * The worker writes {@code build/reports/persistence/<task>-report.json}; when enabled,
+     * a post-task action writes the corresponding {@code .sarif} file before a separate
+     * failure-check action evaluates the report. The task is skipped when linting is disabled
+     * or no entity classes were discovered, and otherwise participates in Gradle's {@code check} task.
+     * </p>
+     *
+     * @param project                       The Gradle project being configured.
+     * @param sourceSet                     The source set whose entities are being linted.
+     * @param extension                     The persistence extension associated with the source set.
+     * @param discoveredClassesProvider     Lazy provider emitting discovered JPA entity class names.
+     * @param persistenceToolsFilesProvider Lazy provider emitting the resolved Persistence Tools classpath.
+     * @param taskType                      The concrete lint task type to register.
+     * @param info                          Task naming, report, and description metadata.
+     * @since 1.12.0
+     */
     private static <T extends AbstractLintTask> void configureLintTask(
         Project project,
         SourceSet sourceSet,

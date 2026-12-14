@@ -67,7 +67,8 @@ abstract class DDLExtension {
     /**
      * Optional SQL statement delimiter (e.g., {@code ';'}, {@code '/'}, or {@code 'GO'}).
      * <p>
-     * Can be overridden per action via {@link DDLActionSpec#getDelimiter()}.
+     * Acts as the default delimiter; an action-specific value from
+     * {@link DDLActionSpec#getDelimiter()} takes precedence.
      * </p>
      *
      * @return The lazy property tracking the SQL statement delimiter.
@@ -79,8 +80,9 @@ abstract class DDLExtension {
      * Optional SQL header comment prepended to generated DDL scripts.
      * <p>
      * Multi-line strings are automatically prefixed with {@code "-- "} per line
-     * unless already formatted as SQL comments. Can be overridden per action
-     * via {@link DDLActionSpec#getHeaderComment()}.
+     * unless already formatted as SQL comments. Acts as the default header;
+     * an action-specific value from {@link DDLActionSpec#getHeaderComment()}
+     * takes precedence.
      * </p>
      *
      * @return The lazy property tracking the optional SQL header comment.

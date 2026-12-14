@@ -22,6 +22,12 @@ import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Optional
 import persist.jakarta.gradle.task.GeneratePersistenceDDL
 
+/**
+ * Post-task action that applies optional delimiter formatting and a header comment
+ * to the SQL script after the isolated DDL export worker has completed.
+ *
+ * @since 1.12.0
+ */
 abstract class PersistenceDDLPostProcessAction implements Action<GeneratePersistenceDDL> {
 
     /**

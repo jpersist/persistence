@@ -28,9 +28,10 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 
 /**
- * Atomic finalizer {@link Action} registered on lint tasks to inspect the generated JSON
+ * Post-task {@link Action} registered on lint tasks to inspect the generated JSON
  * diagnostic report and fail the build when {@code errorCount > 0} and {@code failOnError}
- * is {@code true}.
+ * is {@code true}. When disabled, it logs an error-count warning without changing the
+ * diagnostic severities. It runs after the optional SARIF report action.
  *
  * @since 1.12.0
  */

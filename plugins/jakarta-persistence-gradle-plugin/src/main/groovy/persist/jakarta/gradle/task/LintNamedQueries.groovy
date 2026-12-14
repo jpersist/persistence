@@ -5,8 +5,9 @@ import org.gradle.api.tasks.TaskAction
 import persist.jakarta.gradle.worker.LintNamedQueriesWorker
 
 /**
- * Executes a static, compile-time AST verification loop over all @NamedQuery definitions
- * discovered inside the compiled source set output directories.
+ * Cacheable Gradle task that performs static compile-time validation of JPA
+ * {@code @NamedQuery} and {@code @NamedStoredProcedureQuery} definitions through
+ * an isolated linter worker and the shared {@link AbstractLintTask} pipeline.
  *
  * @since 1.6.0
  */
@@ -14,8 +15,9 @@ import persist.jakarta.gradle.worker.LintNamedQueriesWorker
 abstract class LintNamedQueries extends AbstractLintTask {
 
     /**
-     * Executes the named query lint analysis over all compiled classes in the source set
-     * to ensure complete cross-entity metamodel resolution, then writes a deterministic JSON report.
+     * Executes the named query lint analysis over the discovered entity classes.
+     * The shared worker pipeline writes the deterministic JSON report; attached
+     * plugin actions handle optional SARIF conversion and the failure check.
      */
     @TaskAction
     void lint() {

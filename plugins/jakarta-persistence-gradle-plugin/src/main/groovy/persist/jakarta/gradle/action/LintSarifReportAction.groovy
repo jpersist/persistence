@@ -30,7 +30,7 @@ import org.gradle.api.tasks.PathSensitivity
 import persist.jakarta.gradle.util.LintSarifSupport
 
 /**
- * Atomic {@link Action} registered on lint tasks to transform the deterministic JSON
+ * Post-task {@link Action} registered on lint tasks to transform the deterministic JSON
  * diagnostic report into a SARIF 2.1.0 report file.
  *
  * @since 1.12.0
