@@ -36,6 +36,12 @@ dependencies {
 
     implementation libs.hibernate.orm.core
 
+    // Required at runtime on JPMS module-path because jakarta.transaction-api
+    // declares 'requires transitive jakarta.cdi' and 'requires jakarta.interceptor'
+    // while marking them <optional>true</optional> in its POM.
+    runtimeOnly libs.jakarta.cdi.api
+    runtimeOnly libs.jakarta.interceptor.api
+
     testRuntimeOnly 'com.h2database:h2:2.2.224'
 }
 

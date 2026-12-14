@@ -1,7 +1,11 @@
 [versions]
 hibernate = "5.6.15.Final"
 hibernate-orm = "6.6.56.Final"
+jakarta-cdi-api = "4.0.1"
+jakarta-interceptor-api = "2.1.0"
 
 [libraries]
 hibernate-core = { group = "org.hibernate", name = "hibernate-core", version.ref = "hibernate" }
 hibernate-orm-core = { group = "org.hibernate.orm", name = "hibernate-core", version.ref = "hibernate-orm" }
+jakarta-cdi-api = { group = "jakarta.enterprise", name = "jakarta.enterprise.cdi-api", version.ref = "jakarta-cdi-api" }
+jakarta-interceptor-api = { group = "jakarta.interceptor", name = "jakarta.interceptor-api", version.ref = "jakarta-interceptor-api" }
