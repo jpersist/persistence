@@ -25,7 +25,7 @@ loadScripts(document, 'script');</script>
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
-<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v2.3.0</div></div>
+<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v2.4.0</div></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
 <li><a href="index.html">Overview</a></li>
 <li>Module</li>
@@ -51,12 +51,12 @@ loadScripts(document, 'script');</script>
 <div class="header">
 <h1>Index</h1>
 </div>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:J">J</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="serialized-form.html">Serialized&nbsp;Form</a>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:J">J</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="serialized-form.html">Serialized&nbsp;Form</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
 <dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractEntityModelLinter.html" class="type-name-link" title="class in hibernate.base.persistence.tools">AbstractEntityModelLinter</a> - Class in <a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/package-summary.html">hibernate.base.persistence.tools</a></dt>
 <dd>
-<div class="block">Base template implementation of <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link"><code>EntityModelLinter</code></a> that executes
+<div class="block">Base template implementation of <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link"><code>EntityModelLinter</code></a> that executes
  namespace-agnostic Java reflection rules and delegates JPA-specific metamodel
  inspection to concrete Hibernate provider subclasses.</div>
 </dd>
@@ -64,6 +64,21 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Constructs a new <code>AbstractEntityModelLinter</code> with the specified entity class names
  and class loader.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html" class="type-name-link" title="class in hibernate.base.persistence.tools">AbstractNamedQueryLinter</a> - Class in <a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/package-summary.html">hibernate.base.persistence.tools</a></dt>
+<dd>
+<div class="block">Base template implementation of <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html" title="class or interface in persistence.tools" class="external-link"><code>NamedQueryLinter</code></a> that retains the configured entity
+ class names, Hibernate settings, and class loader, and applies per-rule
+ <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" title="class or interface in persistence.tools" class="external-link"><code>LintSeverity</code></a> overrides.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html#%3Cinit%3E(java.util.List,java.util.Map,java.lang.ClassLoader)" class="member-name-link">AbstractNamedQueryLinter(List&lt;String&gt;, Map&lt;String, String&gt;, ClassLoader)</a> - Constructor for class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html" title="class in hibernate.base.persistence.tools">AbstractNamedQueryLinter</a></dt>
+<dd>
+<div class="block">Creates a linter for the configured entity classes and provider's Hibernate bootstrap.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/HibernateUtil.html#applySeverityOverrides(java.util.List,java.util.Map)" class="member-name-link">applySeverityOverrides(List&lt;LintDiagnostic&gt;, Map&lt;String, LintSeverity&gt;)</a> - Static method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/HibernateUtil.html" title="class in hibernate.base.persistence.tools">HibernateUtil</a></dt>
+<dd>
+<div class="block">Applies per-rule <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" title="class or interface in persistence.tools" class="external-link"><code>LintSeverity</code></a> overrides to a list of
+ <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a> findings.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/HibernateEnhancerOption.html#ASSOCIATION_MANAGEMENT" class="member-name-link">ASSOCIATION_MANAGEMENT</a> - Enum constant in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/HibernateEnhancerOption.html" title="enum class in hibernate.base.persistence.tools">HibernateEnhancerOption</a></dt>
 <dd>
@@ -77,6 +92,12 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:C">C</h2>
 <dl class="index">
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html#checkParameterNaming(java.lang.String,java.lang.String,java.lang.Iterable,java.util.List)" class="member-name-link">checkParameterNaming(String, String, Iterable&lt;String&gt;, List&lt;LintDiagnostic&gt;)</a> - Method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html" title="class in hibernate.base.persistence.tools">AbstractNamedQueryLinter</a></dt>
+<dd>
+<div class="block">Validates a collection of parameter names against strict camelCase conventions (a lowercase
+ ASCII letter followed by zero or more ASCII letters or digits), emitting a
+ <a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html#NON_CAMEL_CASE_PARAMETER"><code>NON_CAMEL_CASE_PARAMETER</code></a> warning for each violation.</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateNamedObjectParser.html#close()" class="member-name-link">close()</a> - Method in class hibernate.jakarta.persistence.tools.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateNamedObjectParser.html" title="class in hibernate.jakarta.persistence.tools">HibernateNamedObjectParser</a></dt>
 <dd>
 <div class="block">Releases the Hibernate <code>SessionFactory</code> and
@@ -116,17 +137,28 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the default severity level assigned to violations of this rule.</div>
 </dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html#defaultSeverity()" class="member-name-link">defaultSeverity()</a> - Method in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html" title="enum class in hibernate.base.persistence.tools">QueryLintRule</a></dt>
+<dd>
+<div class="block">Returns the severity assigned to this rule before any caller-supplied override.</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/EntityLintRule.html#diagnostic(java.lang.String)" class="member-name-link">diagnostic(String)</a> - Method in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/EntityLintRule.html" title="enum class in hibernate.base.persistence.tools">EntityLintRule</a></dt>
 <dd>
-<div class="block">Creates a class-level <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a> for this rule using the default message and severity.</div>
+<div class="block">Creates a class-level <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a> with an <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html#ENTITY" title="class or interface in persistence.tools" class="external-link"><code>LintSubjectType.ENTITY</code></a> subject,
+ the entity's simple class name as its subject name, and this rule's default message and severity.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/EntityLintRule.html#diagnostic(java.lang.String,java.lang.String)" class="member-name-link">diagnostic(String, String)</a> - Method in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/EntityLintRule.html" title="enum class in hibernate.base.persistence.tools">EntityLintRule</a></dt>
 <dd>
-<div class="block">Creates an attribute-level <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a> for this rule using the default message and severity.</div>
+<div class="block">Creates an attribute-level <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a> with an <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html#ATTRIBUTE" title="class or interface in persistence.tools" class="external-link"><code>LintSubjectType.ATTRIBUTE</code></a>
+ subject and the violating field or property name as its subject name.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/EntityLintRule.html#diagnostic(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">diagnostic(String, String, String)</a> - Method in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/EntityLintRule.html" title="enum class in hibernate.base.persistence.tools">EntityLintRule</a></dt>
 <dd>
-<div class="block">Creates an attribute-level <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a> for this rule with a custom message.</div>
+<div class="block">Creates an attribute-level <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a> with an <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html#ATTRIBUTE" title="class or interface in persistence.tools" class="external-link"><code>LintSubjectType.ATTRIBUTE</code></a>
+ subject, the violating field or property name as its subject name, and a custom message.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html#diagnostic(java.lang.String,persistence.tools.LintSubjectType,java.lang.String,java.lang.String)" class="member-name-link">diagnostic(String, LintSubjectType, String, String)</a> - Method in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html" title="enum class in hibernate.base.persistence.tools">QueryLintRule</a></dt>
+<dd>
+<div class="block">Creates a <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class or interface in persistence.tools" class="external-link"><code>LintDiagnostic</code></a> for a finding associated with this rule.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/HibernateEnhancerOption.html#DIRTY_TRACKING" class="member-name-link">DIRTY_TRACKING</a> - Enum constant in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/HibernateEnhancerOption.html" title="enum class in hibernate.base.persistence.tools">HibernateEnhancerOption</a></dt>
 <dd>
@@ -208,11 +240,23 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ClassLoader.html" title="class or interface in java.lang" class="external-link"><code>ClassLoader</code></a> used to load entity classes for inspection.</div>
 </dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html#getClassLoader()" class="member-name-link">getClassLoader()</a> - Method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html" title="class in hibernate.base.persistence.tools">AbstractNamedQueryLinter</a></dt>
+<dd>
+<div class="block">Returns the class loader configured for loading entity classes.</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/internal/NoOpConnectionProvider.html#getConnection()" class="member-name-link">getConnection()</a> - Method in class hibernate.jakarta.persistence.tools.internal.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/internal/NoOpConnectionProvider.html" title="class in hibernate.jakarta.persistence.tools.internal">NoOpConnectionProvider</a></dt>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateEnhancerProvider.html#getEnhancer(java.util.Collection,java.util.Map)" class="member-name-link">getEnhancer(Collection&lt;Set&lt;File&gt;&gt;, Map&lt;String, Object&gt;)</a> - Method in class hibernate.jakarta.persistence.tools.provider.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateEnhancerProvider.html" title="class in hibernate.jakarta.persistence.tools.provider">HibernateEnhancerProvider</a></dt>
 <dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractEntityModelLinter.html#getEntityClassNames()" class="member-name-link">getEntityClassNames()</a> - Method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractEntityModelLinter.html" title="class in hibernate.base.persistence.tools">AbstractEntityModelLinter</a></dt>
 <dd>
 <div class="block">Returns the unmodifiable list of fully-qualified entity class names to be inspected.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html#getEntityClassNames()" class="member-name-link">getEntityClassNames()</a> - Method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html" title="class in hibernate.base.persistence.tools">AbstractNamedQueryLinter</a></dt>
+<dd>
+<div class="block">Returns the immutable snapshot of configured fully qualified entity class names.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html#getSettings()" class="member-name-link">getSettings()</a> - Method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html" title="class in hibernate.base.persistence.tools">AbstractNamedQueryLinter</a></dt>
+<dd>
+<div class="block">Returns the immutable snapshot of provider-specific Hibernate settings.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernatePersistenceServiceProvider.html#getSupportedNamespace()" class="member-name-link">getSupportedNamespace()</a> - Method in class hibernate.jakarta.persistence.tools.provider.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernatePersistenceServiceProvider.html" title="class in hibernate.jakarta.persistence.tools.provider">HibernatePersistenceServiceProvider</a></dt>
 <dd>&nbsp;</dd>
@@ -238,7 +282,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateEnhancer.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools">HibernateEnhancer</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/package-summary.html">hibernate.jakarta.persistence.tools</a></dt>
 <dd>
-<div class="block"><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/Enhancer.html" title="class or interface in persistence.tools" class="external-link"><code>Enhancer</code></a> implementation for the Jakarta Persistence
+<div class="block"><a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/Enhancer.html" title="class or interface in persistence.tools" class="external-link"><code>Enhancer</code></a> implementation for the Jakarta Persistence
  namespace (<code>"jakarta"</code>).</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/HibernateEnhancerOption.html" class="type-name-link" title="enum class in hibernate.base.persistence.tools">HibernateEnhancerOption</a> - Enum Class in <a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/package-summary.html">hibernate.base.persistence.tools</a></dt>
@@ -248,7 +292,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateEnhancerProvider.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools.provider">HibernateEnhancerProvider</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/package-summary.html">hibernate.jakarta.persistence.tools.provider</a></dt>
 <dd>
-<div class="block"><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/spi/EnhancerProvider.html" title="class or interface in persistence.tools.spi" class="external-link"><code>EnhancerProvider</code></a> implementation for the Jakarta
+<div class="block"><a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/spi/EnhancerProvider.html" title="class or interface in persistence.tools.spi" class="external-link"><code>EnhancerProvider</code></a> implementation for the Jakarta
  Persistence namespace (<code>"jakarta"</code>).</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateEnhancerProvider.html#%3Cinit%3E()" class="member-name-link">HibernateEnhancerProvider()</a> - Constructor for class hibernate.jakarta.persistence.tools.provider.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateEnhancerProvider.html" title="class in hibernate.jakarta.persistence.tools.provider">HibernateEnhancerProvider</a></dt>
@@ -257,7 +301,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateEntityModelLinter.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools">HibernateEntityModelLinter</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/package-summary.html">hibernate.jakarta.persistence.tools</a></dt>
 <dd>
-<div class="block">Hibernate ORM&nbsp;6 and Jakarta Persistence implementation of <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link"><code>EntityModelLinter</code></a>.</div>
+<div class="block">Hibernate ORM&nbsp;6 and Jakarta Persistence implementation of <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link"><code>EntityModelLinter</code></a>.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateEntityModelLinterFactory.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools.provider">HibernateEntityModelLinterFactory</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/package-summary.html">hibernate.jakarta.persistence.tools.provider</a></dt>
 <dd>
@@ -269,16 +313,28 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateNamedObjectParser.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools">HibernateNamedObjectParser</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/package-summary.html">hibernate.jakarta.persistence.tools</a></dt>
 <dd>
-<div class="block"><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/NamedObjectParser.html" title="class or interface in persistence.tools" class="external-link"><code>NamedObjectParser</code></a> implementation for the Jakarta Persistence namespace.</div>
+<div class="block"><a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/NamedObjectParser.html" title="class or interface in persistence.tools" class="external-link"><code>NamedObjectParser</code></a> implementation for the Jakarta Persistence namespace.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateNamedObjectParserFactory.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools.provider">HibernateNamedObjectParserFactory</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/package-summary.html">hibernate.jakarta.persistence.tools.provider</a></dt>
 <dd>
-<div class="block"><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/spi/NamedObjectParserFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>NamedObjectParserFactory</code></a> implementation for the Jakarta Persistence
+<div class="block"><a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/spi/NamedObjectParserFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>NamedObjectParserFactory</code></a> implementation for the Jakarta Persistence
  namespace (<code>"jakarta"</code>).</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateNamedObjectParserFactory.html#%3Cinit%3E()" class="member-name-link">HibernateNamedObjectParserFactory()</a> - Constructor for class hibernate.jakarta.persistence.tools.provider.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateNamedObjectParserFactory.html" title="class in hibernate.jakarta.persistence.tools.provider">HibernateNamedObjectParserFactory</a></dt>
 <dd>
 <div class="block">Creates a new <code>HibernateNamedObjectParserFactory</code>.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateNamedQueryLinter.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools">HibernateNamedQueryLinter</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/package-summary.html">hibernate.jakarta.persistence.tools</a></dt>
+<dd>
+<div class="block">Hibernate ORM&nbsp;6 / Jakarta Persistence implementation of <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html" title="class or interface in persistence.tools" class="external-link"><code>NamedQueryLinter</code></a>.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateNamedQueryLinterFactory.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools.provider">HibernateNamedQueryLinterFactory</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/package-summary.html">hibernate.jakarta.persistence.tools.provider</a></dt>
+<dd>
+<div class="block">Hibernate ORM&nbsp;6 service provider factory for <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateNamedQueryLinter.html" title="class in hibernate.jakarta.persistence.tools"><code>HibernateNamedQueryLinter</code></a>.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateNamedQueryLinterFactory.html#%3Cinit%3E()" class="member-name-link">HibernateNamedQueryLinterFactory()</a> - Constructor for class hibernate.jakarta.persistence.tools.provider.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateNamedQueryLinterFactory.html" title="class in hibernate.jakarta.persistence.tools.provider">HibernateNamedQueryLinterFactory</a></dt>
+<dd>
+<div class="block">Creates a new <code>HibernateNamedQueryLinterFactory</code>.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernatePersistenceLinterFactory.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools.provider">HibernatePersistenceLinterFactory</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/package-summary.html">hibernate.jakarta.persistence.tools.provider</a></dt>
 <dd>
@@ -299,7 +355,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateSchemaExporter.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools">HibernateSchemaExporter</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/package-summary.html">hibernate.jakarta.persistence.tools</a></dt>
 <dd>
-<div class="block">Hibernate ORM&nbsp;6 implementation of <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/SchemaExporter.html" title="class or interface in persistence.tools" class="external-link"><code>SchemaExporter</code></a> that generates offline DDL
+<div class="block">Hibernate ORM&nbsp;6 implementation of <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/SchemaExporter.html" title="class or interface in persistence.tools" class="external-link"><code>SchemaExporter</code></a> that generates offline DDL
  scripts (<code>CREATE</code>, <code>DROP</code>, or <code>BOTH</code>) from Jakarta Persistence
  entity metadata without requiring an active database connection.</div>
 </dd>
@@ -313,12 +369,12 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateSchemaValidator.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools">HibernateSchemaValidator</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/package-summary.html">hibernate.jakarta.persistence.tools</a></dt>
 <dd>
-<div class="block"><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/SchemaValidator.html" title="class or interface in persistence.tools" class="external-link"><code>SchemaValidator</code></a> implementation for the Jakarta Persistence
+<div class="block"><a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/SchemaValidator.html" title="class or interface in persistence.tools" class="external-link"><code>SchemaValidator</code></a> implementation for the Jakarta Persistence
  namespace (<code>"jakarta"</code>).</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateSchemaValidatorFactory.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools.provider">HibernateSchemaValidatorFactory</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/package-summary.html">hibernate.jakarta.persistence.tools.provider</a></dt>
 <dd>
-<div class="block"><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/spi/SchemaValidatorFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>SchemaValidatorFactory</code></a> implementation for the Jakarta Persistence
+<div class="block"><a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/spi/SchemaValidatorFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>SchemaValidatorFactory</code></a> implementation for the Jakarta Persistence
  namespace (<code>"jakarta"</code>).</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateSchemaValidatorFactory.html#%3Cinit%3E()" class="member-name-link">HibernateSchemaValidatorFactory()</a> - Constructor for class hibernate.jakarta.persistence.tools.provider.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateSchemaValidatorFactory.html" title="class in hibernate.jakarta.persistence.tools.provider">HibernateSchemaValidatorFactory</a></dt>
@@ -332,6 +388,16 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:I">I</h2>
 <dl class="index">
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html#INVALID_NAMED_QUERY" class="member-name-link">INVALID_NAMED_QUERY</a> - Enum constant in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html" title="enum class in hibernate.base.persistence.tools">QueryLintRule</a></dt>
+<dd>
+<div class="block">Hibernate failed to translate a named JPQL query, for example because of a syntax error or
+ an unresolved entity or attribute path.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html#INVALID_STORED_PROCEDURE" class="member-name-link">INVALID_STORED_PROCEDURE</a> - Enum constant in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html" title="enum class in hibernate.base.persistence.tools">QueryLintRule</a></dt>
+<dd>
+<div class="block">Hibernate reported a failure while resolving a named stored procedure declaration and its
+ parameter metadata.</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.hibernate.base/module-summary.html">io.github.jpersist.tools.hibernate.base</a> - module io.github.jpersist.tools.hibernate.base</dt>
 <dd>
 <div class="block">Common persistence tooling infrastructure, configuration options, and utilities for Hibernate.</div>
@@ -358,7 +424,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Enable lazy-loading of persistent attributes.</div>
 </dd>
-<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractEntityModelLinter.html#lint()" class="member-name-link">lint()</a> - Method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractEntityModelLinter.html" title="class in hibernate.base.persistence.tools">AbstractEntityModelLinter</a></dt>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractEntityModelLinter.html#lint(java.util.Map)" class="member-name-link">lint(Map&lt;String, LintSeverity&gt;)</a> - Method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractEntityModelLinter.html" title="class in hibernate.base.persistence.tools">AbstractEntityModelLinter</a></dt>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html#lint(java.util.Map)" class="member-name-link">lint(Map&lt;String, LintSeverity&gt;)</a> - Method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html" title="class in hibernate.base.persistence.tools">AbstractNamedQueryLinter</a></dt>
 <dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractEntityModelLinter.html#lintEntityModel(java.lang.Class,java.util.List)" class="member-name-link">lintEntityModel(Class&lt;?&gt;, List&lt;LintDiagnostic&gt;)</a> - Method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractEntityModelLinter.html" title="class in hibernate.base.persistence.tools">AbstractEntityModelLinter</a></dt>
 <dd>
 <div class="block">Hook for concrete Hibernate 5 (<code>javax</code>) and Hibernate ORM 6 (<code>jakarta</code>)
@@ -369,9 +436,25 @@ loadScripts(document, 'script');</script>
 <div class="block">Hook for concrete Hibernate 5 (<code>javax</code>) and Hibernate ORM 6 (<code>jakarta</code>)
  implementations to inspect JPA annotations and Hibernate boot metadata.</div>
 </dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html#lintQueries(java.util.List)" class="member-name-link">lintQueries(List&lt;LintDiagnostic&gt;)</a> - Method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html" title="class in hibernate.base.persistence.tools">AbstractNamedQueryLinter</a></dt>
+<dd>
+<div class="block">Bootstraps Hibernate metadata for the configured entities and validates discovered named
+ queries and stored procedure definitions using the provider's Hibernate APIs.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateNamedQueryLinter.html#lintQueries(java.util.List)" class="member-name-link">lintQueries(List&lt;LintDiagnostic&gt;)</a> - Method in class hibernate.jakarta.persistence.tools.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateNamedQueryLinter.html" title="class in hibernate.jakarta.persistence.tools">HibernateNamedQueryLinter</a></dt>
+<dd>
+<div class="block">Bootstraps Hibernate metadata for the configured entities and validates discovered named
+ queries and stored procedure definitions using the provider's Hibernate APIs.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:M">M</h2>
 <dl class="index">
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html#mapDeclarationsToClasses()" class="member-name-link">mapDeclarationsToClasses()</a> - Method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html" title="class in hibernate.base.persistence.tools">AbstractNamedQueryLinter</a></dt>
+<dd>
+<div class="block">Inspects all configured entity classes in a namespace-agnostic manner and maps
+ each <code>@NamedQuery</code> and <code>@NamedStoredProcedureQuery</code> logical name
+ to its declaring entity class name.</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/HibernateUtil.html#mergeSettings(java.util.Map,java.util.Map)" class="member-name-link">mergeSettings(Map&lt;String, ?&gt;, Map&lt;String, ?&gt;)</a> - Static method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/HibernateUtil.html" title="class in hibernate.base.persistence.tools">HibernateUtil</a></dt>
 <dd>
 <div class="block">Merges predefined default settings with consumer-supplied overrides.</div>
@@ -403,14 +486,25 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:N">N</h2>
 <dl class="index">
-<dt><a href="index.html#2-named-query-stored-procedure-validation-heading" class="search-tag-link">2. Named Query Stored Procedure Validation</a> - Search tag in Overview</dt>
+<dt><a href="index.html#2-named-query-stored-procedure-linting-and-parsing-heading" class="search-tag-link">2. Named Query Stored Procedure Linting and Parsing</a> - Search tag in Overview</dt>
 <dd>Section</dd>
 <dt><a href="index.html#named-object-parser-settings-heading" class="search-tag-link">Named Object Parser Settings</a> - Search tag in Overview</dt>
 <dd>Section</dd>
+<dt><a href="index.html#named-query-linter-configuration-heading" class="search-tag-link">Named Query Linter Configuration</a> - Search tag in Overview</dt>
+<dd>Section</dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateEntityModelLinterFactory.html#newEntityModelLinter(java.util.List,java.util.Map)" class="member-name-link">newEntityModelLinter(List&lt;String&gt;, Map&lt;String, String&gt;)</a> - Method in class hibernate.jakarta.persistence.tools.provider.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateEntityModelLinterFactory.html" title="class in hibernate.jakarta.persistence.tools.provider">HibernateEntityModelLinterFactory</a></dt>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateNamedObjectParserFactory.html#newNamedObjectParser(java.util.List,java.util.Map)" class="member-name-link">newNamedObjectParser(List&lt;String&gt;, Map&lt;String, Object&gt;)</a> - Method in class hibernate.jakarta.persistence.tools.provider.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateNamedObjectParserFactory.html" title="class in hibernate.jakarta.persistence.tools.provider">HibernateNamedObjectParserFactory</a></dt>
+<dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateNamedQueryLinterFactory.html#newNamedQueryLinter(java.util.List,java.util.Map)" class="member-name-link">newNamedQueryLinter(List&lt;String&gt;, Map&lt;String, String&gt;)</a> - Method in class hibernate.jakarta.persistence.tools.provider.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateNamedQueryLinterFactory.html" title="class in hibernate.jakarta.persistence.tools.provider">HibernateNamedQueryLinterFactory</a></dt>
+<dd>
+<div class="block">Creates a named-query linter using the current thread's context class loader.</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateSchemaExporterFactory.html#newSchemaExporter(java.util.List,java.util.List,java.util.Map)" class="member-name-link">newSchemaExporter(List&lt;String&gt;, List&lt;String&gt;, Map&lt;String, Object&gt;)</a> - Method in class hibernate.jakarta.persistence.tools.provider.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateSchemaExporterFactory.html" title="class in hibernate.jakarta.persistence.tools.provider">HibernateSchemaExporterFactory</a></dt>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateSchemaValidatorFactory.html#newSchemaValidator(java.util.List,java.util.Map)" class="member-name-link">newSchemaValidator(List&lt;String&gt;, Map&lt;String, Object&gt;)</a> - Method in class hibernate.jakarta.persistence.tools.provider.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateSchemaValidatorFactory.html" title="class in hibernate.jakarta.persistence.tools.provider">HibernateSchemaValidatorFactory</a></dt>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html#NON_CAMEL_CASE_PARAMETER" class="member-name-link">NON_CAMEL_CASE_PARAMETER</a> - Enum constant in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html" title="enum class in hibernate.base.persistence.tools">QueryLintRule</a></dt>
+<dd>
+<div class="block">A named-query or named stored-procedure parameter name violates strict camelCase conventions
+ (a lowercase ASCII letter followed by zero or more ASCII letters or digits).</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/internal/NoOpConnectionProvider.html" class="type-name-link" title="class in hibernate.jakarta.persistence.tools.internal">NoOpConnectionProvider</a> - Class in <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/internal/package-summary.html">hibernate.jakarta.persistence.tools.internal</a></dt>
 <dd>
 <div class="block">A no-op <code>ConnectionProvider</code> for offline build-time metadata and query
@@ -445,6 +539,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates a new <code>HibernateSchemaValidator</code> for the given entity
  class names and custom configuration settings.</div>
 </dd>
+<dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateNamedQueryLinter.html#of(java.util.List,java.util.Map,java.lang.ClassLoader)" class="member-name-link">of(List&lt;String&gt;, Map&lt;String, String&gt;, ClassLoader)</a> - Static method in class hibernate.jakarta.persistence.tools.<a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateNamedQueryLinter.html" title="class in hibernate.jakarta.persistence.tools">HibernateNamedQueryLinter</a></dt>
+<dd>
+<div class="block">Creates a linter that uses Hibernate ORM&nbsp;6 to bootstrap and validate named-object
+ metadata.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:P">P</h2>
 <dl class="index">
@@ -457,11 +556,28 @@ loadScripts(document, 'script');</script>
 <dt><a href="io.github.jpersist.tools.hibernate.orm/module-summary.html#provided-services-heading" class="search-tag-link">Provided Services</a> - Search tag in module io.github.jpersist.tools.hibernate.orm</dt>
 <dd>Section</dd>
 </dl>
+<h2 class="title" id="I:Q">Q</h2>
+<dl class="index">
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html" class="type-name-link" title="enum class in hibernate.base.persistence.tools">QueryLintRule</a> - Enum Class in <a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/package-summary.html">hibernate.base.persistence.tools</a></dt>
+<dd>
+<div class="block">Enumerates standard JPA named-query and stored-procedure lint rules shared across
+ Hibernate reference implementations, including declaration-processing errors and
+ parameter-naming warnings.</div>
+</dd>
+</dl>
 <h2 class="title" id="I:R">R</h2>
 <dl class="index">
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html#resolveFallbackEntityName()" class="member-name-link">resolveFallbackEntityName()</a> - Method in class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/AbstractNamedQueryLinter.html" title="class in hibernate.base.persistence.tools">AbstractNamedQueryLinter</a></dt>
+<dd>
+<div class="block">Resolves a fallback entity name when a declaration cannot be attributed to a specific class.</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/EntityLintRule.html#ruleId()" class="member-name-link">ruleId()</a> - Method in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/EntityLintRule.html" title="enum class in hibernate.base.persistence.tools">EntityLintRule</a></dt>
 <dd>
 <div class="block">Returns the unique identifier for this lint rule (e.g.&nbsp;<code>"JPA001"</code>).</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html#ruleId()" class="member-name-link">ruleId()</a> - Method in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html" title="enum class in hibernate.base.persistence.tools">QueryLintRule</a></dt>
+<dd>
+<div class="block">Returns the stable identifier for this rule.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:S">S</h2>
@@ -519,6 +635,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html" title="enum class in hibernate.base.persistence.tools">QueryLintRule</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/EntityLintRule.html#values()" class="member-name-link">values()</a> - Static method in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/EntityLintRule.html" title="enum class in hibernate.base.persistence.tools">EntityLintRule</a></dt>
 <dd>
 <div class="block">Returns an array containing the constants of this enum class, in
@@ -529,8 +649,13 @@ the order they are declared.</div>
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
 </dd>
+<dt><a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html#values()" class="member-name-link">values()</a> - Static method in enum class hibernate.base.persistence.tools.<a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/QueryLintRule.html" title="enum class in hibernate.base.persistence.tools">QueryLintRule</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
 </dl>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:J">J</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="serialized-form.html">Serialized&nbsp;Form</a></main>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:J">J</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="serialized-form.html">Serialized&nbsp;Form</a></main>
 <footer role="contentinfo">
 <hr>
 <p class="legal-copy"><small><div style='text-align: center; padding: 10px 0; color: #555; font-size: 0.9em;'>Copyright &copy; 2024-2026 <a href='https://github.com/jpersist/persistence' target='_blank'>JPersist Project</a>. Licensed under the <a href='https://www.apache.org/licenses/LICENSE-2.0.txt' target='_blank'>Apache License, Version 2.0</a>.</div><script>document.addEventListener("DOMContentLoaded",function(){var links=document.getElementsByTagName("link");var hasFavicon=false;var relPrefix="";for(var i=0;i<links.length;i++){if(links[i].rel==="icon"||links[i].rel==="shortcut icon"){hasFavicon=true;}if(links[i].href&&links[i].href.indexOf("stylesheet.css")!==-1){var parts=links[i].getAttribute("href").split("stylesheet.css");if(parts.length>0){relPrefix=parts[0];}}}if(!hasFavicon){var link=document.createElement("link");link.rel="icon";link.type="image/svg+xml";link.href=relPrefix+"resources/favicon.svg";document.getElementsByTagName("head")[0].appendChild(link);}});</script></small></p>

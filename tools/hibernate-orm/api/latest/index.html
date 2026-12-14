@@ -25,7 +25,7 @@ loadScripts(document, 'script');</script>
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
-<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v2.3.0</div></div>
+<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v2.4.0</div></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
 <li class="nav-bar-cell1-rev">Overview</li>
 <li>Module</li>
@@ -58,9 +58,9 @@ loadScripts(document, 'script');</script>
     <code>"jakarta"</code> namespace) using <strong>Hibernate ORM&nbsp;6</strong>.
 </p>
 <p>
-    This module provides build-time bytecode enhancement, entity model linting, modular cross-project offline DDL schema export,
-    Semantic Query Model (SQM) query and stored procedure validation, and JDBC database schema verification
-    for modern Jakarta EE applications.
+    This module provides build-time bytecode enhancement, entity model and named-query linting, modular cross-project
+    offline DDL schema export, Semantic Query Model (SQM) named JPQL query parsing, stored-procedure descriptor
+    processing, and JDBC database schema verification for modern Jakarta EE applications.
 </p>
 
 <h2 id="key-capabilities-implementations-heading">Key Capabilities &amp; Implementations</h2>
@@ -81,11 +81,33 @@ loadScripts(document, 'script');</script>
     <a href="io.github.jpersist.tools.hibernate.base/hibernate/base/persistence/tools/HibernateEnhancerOption.html" title="enum class in hibernate.base.persistence.tools"><code>HibernateEnhancerOption</code></a> enum.
 </p>
 
-<h3 id="2-named-query-stored-procedure-validation-heading">2. Named Query &amp; Stored Procedure Validation</h3>
+<h3 id="2-named-query-stored-procedure-linting-and-parsing-heading">2. Named Query &amp; Stored Procedure Linting and Parsing</h3>
 <p>
-    <strong><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateNamedObjectParser.html" title="class in hibernate.jakarta.persistence.tools"><code>HibernateNamedObjectParser</code></a></strong> parses and validates
-    named JPQL queries and stored procedure declarations by compiling query strings into Hibernate&nbsp;6
-    Semantic Query Model (SQM) trees against the JPA entity metamodel.
+    <strong><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateNamedQueryLinter.html" title="class in hibernate.jakarta.persistence.tools"><code>HibernateNamedQueryLinter</code></a></strong>
+    reads <code>@NamedQuery</code>/<code>@NamedQueries</code> and
+    <code>@NamedStoredProcedureQuery</code>/<code>@NamedStoredProcedureQueries</code> declarations from configured entity classes
+    and bootstraps Hibernate ORM&nbsp;6 metadata directly. It translates named JPQL queries with Hibernate's SQM/HQL
+    translator; translation failures produce <code>JPQL001</code> error diagnostics. It resolves stored-procedure
+    declarations through Hibernate's procedure-call metadata; resolution failures produce <code>JPQL002</code> error
+    diagnostics. Non-camelCase query and procedure parameter names produce <code>JPQL003</code> warnings.
+</p>
+<p>
+    Diagnostics expose a <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html" title="class or interface in persistence.tools" class="external-link"><code>LintSubjectType</code></a> and <code>subjectName</code>: declaration failures
+    use <code>NAMED_QUERY</code> or <code>STORED_PROCEDURE</code> with the declaration's logical name, while <code>JPQL003</code>
+    findings use <code>PARAMETER</code> with the enclosing declaration name and identify the specific parameter in the
+    message. The <code>className</code> is the declaring entity when available, or a persistence-unit fallback context
+    when the declaration cannot be attributed to one configured entity.
+</p>
+<p>
+    <strong><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/HibernateNamedObjectParser.html" title="class in hibernate.jakarta.persistence.tools"><code>HibernateNamedObjectParser</code></a></strong>
+    compiles named JPQL query strings into Hibernate&nbsp;6 Semantic Query Model (SQM) trees against the JPA entity
+    metamodel. Stored-procedure parsing records the procedure name and declared parameter names in a descriptor; it
+    does not check whether a database procedure or matching parameter mappings exist.
+</p>
+<p>
+    Metadata or session-factory bootstrap failures can prevent the linter from reaching individual declarations; those
+    failures propagate and are not converted into per-declaration diagnostics. The linter resolves procedure metadata
+    without verifying that the corresponding database procedure exists or behaves as declared.
 </p>
 
 <h3 id="3-database-schema-validation-heading">3. Database Schema Validation</h3>
@@ -102,6 +124,16 @@ loadScripts(document, 'script');</script>
     It combines reflection-based class structure checks (e.g.&nbsp;non-final class/method rules, accessible no-arg constructors)
     with JPA association checks (detecting eager fetching on relationships, missing <code>mappedBy</code> attributes,
     and unordered <code>@ManyToMany</code> list collections).
+</p>
+<p>
+    Both linters accept per-rule severity overrides through their lint calls; named-query Hibernate settings are supplied
+    separately when creating that linter.
+    For named-query linting, <code>JPQL001</code> and <code>JPQL002</code> default to
+    <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSeverity.html#ERROR" title="class or interface in persistence.tools" class="external-link"><code>LintSeverity.ERROR</code></a>, while <code>JPQL003</code> defaults to
+    <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSeverity.html#WARNING" title="class or interface in persistence.tools" class="external-link"><code>LintSeverity.WARNING</code></a>. Any rule can be assigned another
+    <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" title="class or interface in persistence.tools" class="external-link"><code>LintSeverity</code></a>; mapping a rule to <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSeverity.html#OFF" title="class or interface in persistence.tools" class="external-link"><code>LintSeverity.OFF</code></a> suppresses
+    its findings. A <code>null</code> or empty override map leaves default severities in effect, as does a missing or
+    <code>null</code> mapping for an individual rule.
 </p>
 
 <h3 id="5-offline-ddl-schema-export-heading">5. Offline DDL Schema Export</h3>
@@ -207,6 +239,22 @@ loadScripts(document, 'script');</script>
     </tr>
     </tbody>
 </table>
+
+<h3 id="named-query-linter-configuration-heading">Named Query Linter Configuration</h3>
+<p>
+    With this provider installed, the <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>NamedQueryLinterFactory</code></a> creates a linter for
+    configured entity class names. Its <code>Map&lt;String, String&gt;</code> settings contain Hibernate bootstrap settings,
+    not rule severities; the factory uses the calling thread's context class loader to load the configured classes.
+    Supply per-rule overrides to
+    <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html#lint(java.util.Map)" title="class or interface in persistence.tools" class="external-link"><code>NamedQueryLinter.lint(java.util.Map)</code></a> instead. For example, callers can change
+    <code>JPQL001</code> to <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSeverity.html#WARNING" title="class or interface in persistence.tools" class="external-link"><code>LintSeverity.WARNING</code></a> and suppress <code>JPQL002</code> with
+    <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSeverity.html#OFF" title="class or interface in persistence.tools" class="external-link"><code>LintSeverity.OFF</code></a>; <code>JPQL003</code> is a warning by default and can also be overridden.
+</p>
+<p>
+    A Hibernate metadata or session-factory bootstrap failure is not converted into per-query findings. In addition,
+    <code>JPQL002</code> reports a failure resolving Hibernate procedure metadata, but does not indicate whether a
+    database-side procedure exists or behaves as declared.
+</p>
 
 <h3 id="schema-validator-settings-heading">Schema Validator Settings</h3>
 <p>
@@ -368,32 +416,36 @@ loadScripts(document, 'script');</script>
 </p>
 <ul>
     <li>
-        <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/spi/EntityModelLinterFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>EntityModelLinterFactory</code></a> &mdash; implemented by
+        <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/spi/EntityModelLinterFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>EntityModelLinterFactory</code></a> &mdash; implemented by
         <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateEntityModelLinterFactory.html" title="class in hibernate.jakarta.persistence.tools.provider"><code>HibernateEntityModelLinterFactory</code></a>
     </li>
     <li>
-        <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/spi/NamedObjectParserFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>NamedObjectParserFactory</code></a> &mdash; implemented by
+        <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>NamedQueryLinterFactory</code></a> &mdash; implemented by
+        <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateNamedQueryLinterFactory.html" title="class in hibernate.jakarta.persistence.tools.provider"><code>HibernateNamedQueryLinterFactory</code></a>
+    </li>
+    <li>
+        <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/spi/NamedObjectParserFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>NamedObjectParserFactory</code></a> &mdash; implemented by
         <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateNamedObjectParserFactory.html" title="class in hibernate.jakarta.persistence.tools.provider"><code>HibernateNamedObjectParserFactory</code></a>
     </li>
     <li>
-        <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/spi/SchemaValidatorFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>SchemaValidatorFactory</code></a> &mdash; implemented by
+        <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/spi/SchemaValidatorFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>SchemaValidatorFactory</code></a> &mdash; implemented by
         <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateSchemaValidatorFactory.html" title="class in hibernate.jakarta.persistence.tools.provider"><code>HibernateSchemaValidatorFactory</code></a>
     </li>
     <li>
-        <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/spi/SchemaExporterFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>SchemaExporterFactory</code></a> &mdash; implemented by
+        <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/spi/SchemaExporterFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>SchemaExporterFactory</code></a> &mdash; implemented by
         <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateSchemaExporterFactory.html" title="class in hibernate.jakarta.persistence.tools.provider"><code>HibernateSchemaExporterFactory</code></a>
         (supporting modular cross-project DDL export)
     </li>
     <li>
-        <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/spi/EnhancerProvider.html" title="class or interface in persistence.tools.spi" class="external-link"><code>EnhancerProvider</code></a> &mdash; implemented by
+        <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/spi/EnhancerProvider.html" title="class or interface in persistence.tools.spi" class="external-link"><code>EnhancerProvider</code></a> &mdash; implemented by
         <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernateEnhancerProvider.html" title="class in hibernate.jakarta.persistence.tools.provider"><code>HibernateEnhancerProvider</code></a>
     </li>
     <li>
-        <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/spi/PersistenceLinterFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>PersistenceLinterFactory</code></a> &mdash; base implementation
+        <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/spi/PersistenceLinterFactory.html" title="class or interface in persistence.tools.spi" class="external-link"><code>PersistenceLinterFactory</code></a> &mdash; base implementation
         <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernatePersistenceLinterFactory.html" title="class in hibernate.jakarta.persistence.tools.provider"><code>HibernatePersistenceLinterFactory</code></a>
     </li>
     <li>
-        <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/spi/PersistenceServiceProvider.html" title="class or interface in persistence.tools.spi" class="external-link"><code>PersistenceServiceProvider</code></a> &mdash; base implementation
+        <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/spi/PersistenceServiceProvider.html" title="class or interface in persistence.tools.spi" class="external-link"><code>PersistenceServiceProvider</code></a> &mdash; base implementation
         <a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/HibernatePersistenceServiceProvider.html" title="class in hibernate.jakarta.persistence.tools.provider"><code>HibernatePersistenceServiceProvider</code></a>
     </li>
 </ul>
@@ -418,10 +470,10 @@ module com.example.domain {
 <h2 id="package-summary-heading">Package Summary</h2>
 <dl>
     <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/package-summary.html"><code>hibernate.jakarta.persistence.tools</code></a></dt>
-    <dd>Hibernate ORM&nbsp;6 implementations of bytecode enhancement, entity model linting, modular cross-project offline schema export, query parsing, and schema validation.</dd>
+    <dd>Hibernate ORM&nbsp;6 implementations of bytecode enhancement, entity model and named-query linting, modular cross-project offline schema export, query parsing, and schema validation.</dd>
 
     <dt><a href="io.github.jpersist.tools.hibernate.orm/hibernate/jakarta/persistence/tools/provider/package-summary.html"><code>hibernate.jakarta.persistence.tools.provider</code></a></dt>
-    <dd>ServiceLoader provider factories for Jakarta Persistence tooling under Hibernate ORM&nbsp;6, including modular cross-project DDL export.</dd>
+    <dd>ServiceLoader provider factories for Jakarta Persistence tooling under Hibernate ORM&nbsp;6, including named-query linting and modular cross-project DDL export.</dd>
 </dl></div>
 <div id="all-modules-table">
 <div class="caption"><span>Modules</span></div>

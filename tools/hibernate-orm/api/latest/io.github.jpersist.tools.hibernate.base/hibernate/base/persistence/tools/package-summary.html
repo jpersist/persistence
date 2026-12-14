@@ -25,7 +25,7 @@ loadScripts(document, 'script');</script>
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
-<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v2.3.0</div></div>
+<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v2.4.0</div></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
 <li><a href="../../../../../index.html">Overview</a></li>
 <li><a href="../../../../module-summary.html">Module</a></li>
@@ -81,8 +81,14 @@ loadScripts(document, 'script');</script>
    <li><a href="AbstractEntityModelLinter.html" title="class in hibernate.base.persistence.tools"><code>AbstractEntityModelLinter</code></a> &ndash; Base template
        implementation for entity model linting that executes reflection-based structural checks and
        delegates JPA-specific metamodel inspection to concrete provider subclasses.</li>
+   <li><a href="AbstractNamedQueryLinter.html" title="class in hibernate.base.persistence.tools"><code>AbstractNamedQueryLinter</code></a> &ndash; Base template
+       implementation for named-query linting that delegates Hibernate-native validation and applies severity overrides.</li>
    <li><a href="EntityLintRule.html" title="enum class in hibernate.base.persistence.tools"><code>EntityLintRule</code></a> &ndash; Enumeration of standard JPA
-       entity mapping, structural, and performance anti-pattern rules.</li>
+       entity mapping, structural, and performance anti-pattern rules; its diagnostics distinguish
+       entity and attribute subjects.</li>
+   <li><a href="QueryLintRule.html" title="enum class in hibernate.base.persistence.tools"><code>QueryLintRule</code></a> &ndash; Enumeration of shared named-query
+       and stored-procedure validation and parameter-naming rules, with declaration names retained as
+       the subject name for parameter findings.</li>
    <li><a href="HibernateEnhancerOption.html" title="enum class in hibernate.base.persistence.tools"><code>HibernateEnhancerOption</code></a> &ndash; Enumeration of
        bytecode enhancement configuration options and their associated property keys.</li>
    <li><a href="HibernateUtil.html" title="class in hibernate.base.persistence.tools"><code>HibernateUtil</code></a> &ndash; Shared utility methods for
@@ -96,7 +102,7 @@ loadScripts(document, 'script');</script>
 <dt>See Also:</dt>
 <dd>
 <ul class="tag-list">
-<li><a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/package-summary.html" class="external-link"><code>persistence.tools</code></a></li>
+<li><a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/package-summary.html" class="external-link"><code>persistence.tools</code></a></li>
 </ul>
 </dd>
 </dl>
@@ -112,23 +118,35 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="AbstractEntityModelLinter.html" title="class in hibernate.base.persistence.tools">AbstractEntityModelLinter</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">Base template implementation of <a href="https://jpersist.org/tools/specifications/api/4.3.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link"><code>EntityModelLinter</code></a> that executes
+<div class="block">Base template implementation of <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="class or interface in persistence.tools" class="external-link"><code>EntityModelLinter</code></a> that executes
  namespace-agnostic Java reflection rules and delegates JPA-specific metamodel
  inspection to concrete Hibernate provider subclasses.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="EntityLintRule.html" title="enum class in hibernate.base.persistence.tools">EntityLintRule</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="AbstractNamedQueryLinter.html" title="class in hibernate.base.persistence.tools">AbstractNamedQueryLinter</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">Base template implementation of <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html" title="class or interface in persistence.tools" class="external-link"><code>NamedQueryLinter</code></a> that retains the configured entity
+ class names, Hibernate settings, and class loader, and applies per-rule
+ <a href="https://jpersist.org/tools/specifications/api/4.4.0/io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" title="class or interface in persistence.tools" class="external-link"><code>LintSeverity</code></a> overrides.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab3"><a href="EntityLintRule.html" title="enum class in hibernate.base.persistence.tools">EntityLintRule</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab3">
 <div class="block">Enumerates standard JPA entity mapping, structural, and performance anti-pattern rules
  shared across Hibernate reference implementations.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab3"><a href="HibernateEnhancerOption.html" title="enum class in hibernate.base.persistence.tools">HibernateEnhancerOption</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="HibernateEnhancerOption.html" title="enum class in hibernate.base.persistence.tools">HibernateEnhancerOption</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
 <div class="block">Enhancement options that control which bytecode transformations
  are applied during entity enhancement.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="HibernateUtil.html" title="class in hibernate.base.persistence.tools">HibernateUtil</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="HibernateUtil.html" title="class in hibernate.base.persistence.tools">HibernateUtil</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Utility class for Hibernate-related operations.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="QueryLintRule.html" title="enum class in hibernate.base.persistence.tools">QueryLintRule</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="block">Enumerates standard JPA named-query and stored-procedure lint rules shared across
+ Hibernate reference implementations, including declaration-processing errors and
+ parameter-naming warnings.</div>
 </div>
 </div>
 </div>
