@@ -25,7 +25,7 @@ loadScripts(document, 'script');</script>
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
-<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.3.0</div></div>
+<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.4.0</div></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
 <li><a href="../../../index.html">Overview</a></li>
 <li><a href="../../module-summary.html">Module</a></li>
@@ -75,20 +75,26 @@ loadScripts(document, 'script');</script>
 <div class="block">Core public API contracts and data types for JPersist Persistence Tools.
 
  <p>This package defines vendor-agnostic interfaces and descriptors for build-time
- persistence validation, entity model linting, bytecode enhancement, schema verification,
- offline DDL export, and named query parsing:</p>
+ persistence validation, entity model and named-query linting, bytecode enhancement,
+ schema verification, offline DDL export, and named query parsing:</p>
 
  <ul>
    <li><a href="Enhancer.html" title="interface in persistence.tools"><code>Enhancer</code></a> &ndash; contract for performing build-time bytecode
        enhancement on compiled JPA entity classes.</li>
    <li><a href="EntityModelLinter.html" title="interface in persistence.tools"><code>EntityModelLinter</code></a> &ndash; inspects the JPA entity metamodel
        to statically detect mapping and performance anti-patterns.</li>
+   <li><a href="NamedQueryLinter.html" title="interface in persistence.tools"><code>NamedQueryLinter</code></a> &ndash; inspects named queries and stored
+       procedure declarations discovered on configured entity classes and reports provider-specific
+       findings as lint diagnostics.</li>
    <li><a href="LintDiagnostic.html" title="class in persistence.tools"><code>LintDiagnostic</code></a> &ndash; immutable record capturing a single
-       entity model linting finding.</li>
-   <li><a href="LintSeverity.html" title="enum class in persistence.tools"><code>LintSeverity</code></a> &ndash; defines severity levels for entity model
-       linting diagnostics.</li>
-   <li><a href="NamedObjectParser.html" title="interface in persistence.tools"><code>NamedObjectParser</code></a> &ndash; parses and validates named JPQL
-       queries and stored procedure declarations against the entity metamodel.</li>
+       entity model or named-query linting finding, with a typed subject and provider-reported name.</li>
+   <li><a href="LintSubjectType.html" title="enum class in persistence.tools"><code>LintSubjectType</code></a> &ndash; classifies the entity, attribute, query,
+       stored-procedure, or parameter context associated with a lint finding.</li>
+   <li><a href="LintSeverity.html" title="enum class in persistence.tools"><code>LintSeverity</code></a> &ndash; defines severity levels for persistence
+       linting diagnostics, including <a href="LintSeverity.html#OFF"><code>LintSeverity.OFF</code></a> to suppress a rule.</li>
+   <li><a href="NamedObjectParser.html" title="interface in persistence.tools"><code>NamedObjectParser</code></a> &ndash; parses named JPQL queries and stored
+       procedure declarations against the entity metamodel and returns descriptors, rather than
+       the lint diagnostics produced by <a href="NamedQueryLinter.html" title="interface in persistence.tools"><code>NamedQueryLinter</code></a>.</li>
    <li><a href="NamedObjectDescriptor.html" title="class in persistence.tools"><code>NamedObjectDescriptor</code></a> &ndash; immutable descriptor representing
        a parsed named query or stored procedure.</li>
    <li><a href="NamedObjectType.html" title="enum class in persistence.tools"><code>NamedObjectType</code></a> &ndash; enumerates the types of parsed
@@ -147,27 +153,36 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab4"><a href="LintDiagnostic.html" title="class in persistence.tools">LintDiagnostic</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab4">
-<div class="block">Immutable diagnostic record representing a single JPA mapping or performance
- issue detected by an <a href="EntityModelLinter.html" title="interface in persistence.tools"><code>EntityModelLinter</code></a>.</div>
+<div class="block">Immutable diagnostic record representing a single finding reported by an
+ <a href="EntityModelLinter.html" title="interface in persistence.tools"><code>EntityModelLinter</code></a> or <a href="NamedQueryLinter.html" title="interface in persistence.tools"><code>NamedQueryLinter</code></a>.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab3"><a href="LintSeverity.html" title="enum class in persistence.tools">LintSeverity</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab3">
 <div class="block">Enumerates the severity levels assigned to <a href="LintDiagnostic.html" title="class in persistence.tools"><code>LintDiagnostic</code></a> findings
- reported by an <a href="EntityModelLinter.html" title="interface in persistence.tools"><code>EntityModelLinter</code></a>.</div>
+ reported by a persistence linter.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab4"><a href="NamedObjectDescriptor.html" title="class in persistence.tools">NamedObjectDescriptor</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab4">
+<div class="col-first even-row-color class-summary class-summary-tab3"><a href="LintSubjectType.html" title="enum class in persistence.tools">LintSubjectType</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="block">Classifies the kinds of persistence model elements associated with a <a href="LintDiagnostic.html" title="class in persistence.tools"><code>LintDiagnostic</code></a>.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="NamedObjectDescriptor.html" title="class in persistence.tools">NamedObjectDescriptor</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab4">
 <div class="block">Immutable descriptor returned after a named object (query or stored
  procedure) has been successfully parsed and validated.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="NamedObjectParser.html" title="interface in persistence.tools">NamedObjectParser</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab1">
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="NamedObjectParser.html" title="interface in persistence.tools">NamedObjectParser</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
 <div class="block">Service provider interface for parsing and validating named JPA objects
  (queries and stored procedures) at build time.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab3"><a href="NamedObjectType.html" title="enum class in persistence.tools">NamedObjectType</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="NamedObjectType.html" title="enum class in persistence.tools">NamedObjectType</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
 <div class="block">Enumerates the kinds of named objects that can be validated at build time.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="NamedQueryLinter.html" title="interface in persistence.tools">NamedQueryLinter</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
+<div class="block">Contract for inspecting named-query and stored-procedure declarations discovered
+ across configured JPA entity classes.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab1"><a href="PersistenceLinter.html" title="interface in persistence.tools">PersistenceLinter</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab1">

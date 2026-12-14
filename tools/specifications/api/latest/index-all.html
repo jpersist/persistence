@@ -25,7 +25,7 @@ loadScripts(document, 'script');</script>
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
-<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.3.0</div></div>
+<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.4.0</div></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
 <li><a href="index.html">Overview</a></li>
 <li><a href="io.github.jpersist.tools.api/module-summary.html">Module</a></li>
@@ -56,9 +56,9 @@ loadScripts(document, 'script');</script>
 <dl class="index">
 <dt><a href="index.html#architecture-key-contracts-heading" class="search-tag-link">Architecture Key Contracts</a> - Search tag in Overview</dt>
 <dd>Section</dd>
-<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html#attributeName()" class="member-name-link">attributeName()</a> - Method in record class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class in persistence.tools">LintDiagnostic</a></dt>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html#ATTRIBUTE" class="member-name-link">ATTRIBUTE</a> - Enum constant in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html" title="enum class in persistence.tools">LintSubjectType</a></dt>
 <dd>
-<div class="block">Returns the value of the <a href="./io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html#param-attributeName"><code>attributeName</code></a> record component.</div>
+<div class="block">A persistent field or getter attribute on an entity.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:B">B</h2>
@@ -111,6 +111,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Service-provider interface for obtaining a namespace-specific
  <a href="io.github.jpersist.tools.api/persistence/tools/Enhancer.html" title="interface in persistence.tools"><code>Enhancer</code></a>.</div>
 </dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html#ENTITY" class="member-name-link">ENTITY</a> - Enum constant in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html" title="enum class in persistence.tools">LintSubjectType</a></dt>
+<dd>
+<div class="block">A JPA entity or mapped superclass type (class-level finding).</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" class="type-name-link" title="interface in persistence.tools">EntityModelLinter</a> - Interface in <a href="io.github.jpersist.tools.api/persistence/tools/package-summary.html">persistence.tools</a></dt>
 <dd>
 <div class="block">Contract for statically inspecting a JPA entity metamodel to detect mapping,
@@ -133,7 +137,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html#ERROR" class="member-name-link">ERROR</a> - Enum constant in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" title="enum class in persistence.tools">LintSeverity</a></dt>
 <dd>
-<div class="block">Critical mapping error or severe anti-pattern that will likely cause runtime
+<div class="block">Critical validation error or severe anti-pattern that will likely cause runtime
  failures or major performance degradation.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/SchemaExporter.html#export(persistence.tools.SchemaExporter.Action,java.io.File)" class="member-name-link">export(SchemaExporter.Action, File)</a> - Method in interface persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/SchemaExporter.html" title="interface in persistence.tools">SchemaExporter</a></dt>
@@ -239,21 +243,39 @@ loadScripts(document, 'script');</script>
 <dl class="index">
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html#lint()" class="member-name-link">lint()</a> - Method in interface persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="interface in persistence.tools">EntityModelLinter</a></dt>
 <dd>
-<div class="block">Executes static analysis rules across the configured entity classes.</div>
+<div class="block">Executes static analysis rules across the configured entity classes using each rule's
+ default <a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" title="enum class in persistence.tools"><code>LintSeverity</code></a>.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html#lint()" class="member-name-link">lint()</a> - Method in interface persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html" title="interface in persistence.tools">NamedQueryLinter</a></dt>
+<dd>
+<div class="block">Inspects declarations using each rule's default <a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" title="enum class in persistence.tools"><code>LintSeverity</code></a>.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html#lint(java.util.Map)" class="member-name-link">lint(Map&lt;String, LintSeverity&gt;)</a> - Method in interface persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="interface in persistence.tools">EntityModelLinter</a></dt>
+<dd>
+<div class="block">Executes static analysis rules across the configured entity classes,
+ applying per-rule <a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" title="enum class in persistence.tools"><code>LintSeverity</code></a> overrides.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html#lint(java.util.Map)" class="member-name-link">lint(Map&lt;String, LintSeverity&gt;)</a> - Method in interface persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html" title="interface in persistence.tools">NamedQueryLinter</a></dt>
+<dd>
+<div class="block">Inspects declarations, applying per-rule <a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" title="enum class in persistence.tools"><code>LintSeverity</code></a> overrides to reported findings.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" class="type-name-link" title="class in persistence.tools">LintDiagnostic</a> - Record Class in <a href="io.github.jpersist.tools.api/persistence/tools/package-summary.html">persistence.tools</a></dt>
 <dd>
-<div class="block">Immutable diagnostic record representing a single JPA mapping or performance
- issue detected by an <a href="io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="interface in persistence.tools"><code>EntityModelLinter</code></a>.</div>
+<div class="block">Immutable diagnostic record representing a single finding reported by an
+ <a href="io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="interface in persistence.tools"><code>EntityModelLinter</code></a> or <a href="io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html" title="interface in persistence.tools"><code>NamedQueryLinter</code></a>.</div>
 </dd>
-<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html#%3Cinit%3E(persistence.tools.LintSeverity,java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">LintDiagnostic(LintSeverity, String, String, String, String)</a> - Constructor for record class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class in persistence.tools">LintDiagnostic</a></dt>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html#%3Cinit%3E(persistence.tools.LintSeverity,java.lang.String,java.lang.String,persistence.tools.LintSubjectType,java.lang.String,java.lang.String)" class="member-name-link">LintDiagnostic(LintSeverity, String, String, LintSubjectType, String, String)</a> - Constructor for record class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class in persistence.tools">LintDiagnostic</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>LintDiagnostic</code> record class.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" class="type-name-link" title="enum class in persistence.tools">LintSeverity</a> - Enum Class in <a href="io.github.jpersist.tools.api/persistence/tools/package-summary.html">persistence.tools</a></dt>
 <dd>
 <div class="block">Enumerates the severity levels assigned to <a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class in persistence.tools"><code>LintDiagnostic</code></a> findings
- reported by an <a href="io.github.jpersist.tools.api/persistence/tools/EntityModelLinter.html" title="interface in persistence.tools"><code>EntityModelLinter</code></a>.</div>
+ reported by a persistence linter.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html" class="type-name-link" title="enum class in persistence.tools">LintSubjectType</a> - Enum Class in <a href="io.github.jpersist.tools.api/persistence/tools/package-summary.html">persistence.tools</a></dt>
+<dd>
+<div class="block">Classifies the kinds of persistence model elements associated with a <a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class in persistence.tools"><code>LintDiagnostic</code></a>.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:M">M</h2>
@@ -276,6 +298,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/NamedObjectDescriptor.html#name()" class="member-name-link">name()</a> - Method in record class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/NamedObjectDescriptor.html" title="class in persistence.tools">NamedObjectDescriptor</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./io.github.jpersist.tools.api/persistence/tools/NamedObjectDescriptor.html#param-name"><code>name</code></a> record component.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html#NAMED_QUERY" class="member-name-link">NAMED_QUERY</a> - Enum constant in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html" title="enum class in persistence.tools">LintSubjectType</a></dt>
+<dd>
+<div class="block">A <code>@NamedQuery</code> declaration.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/NamedObjectDescriptor.html" class="type-name-link" title="class in persistence.tools">NamedObjectDescriptor</a> - Record Class in <a href="io.github.jpersist.tools.api/persistence/tools/package-summary.html">persistence.tools</a></dt>
 <dd>
@@ -304,6 +330,18 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns the value of the <a href="./io.github.jpersist.tools.api/persistence/tools/NamedObjectDescriptor.html#param-namedParameters"><code>namedParameters</code></a> record component.</div>
 </dd>
 <dt><a href="index.html#named-query-and-stored-procedure-validation-heading" class="search-tag-link">Named Query and Stored Procedure Validation</a> - Search tag in Overview</dt>
+<dd>Section</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html" class="type-name-link" title="interface in persistence.tools">NamedQueryLinter</a> - Interface in <a href="io.github.jpersist.tools.api/persistence/tools/package-summary.html">persistence.tools</a></dt>
+<dd>
+<div class="block">Contract for inspecting named-query and stored-procedure declarations discovered
+ across configured JPA entity classes.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html" class="type-name-link" title="interface in persistence.tools.spi">NamedQueryLinterFactory</a> - Interface in <a href="io.github.jpersist.tools.api/persistence/tools/spi/package-summary.html">persistence.tools.spi</a></dt>
+<dd>
+<div class="block">Service Provider Interface (SPI) factory for creating <a href="io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html" title="interface in persistence.tools"><code>NamedQueryLinter</code></a>
+ instances bound to a specific JPA specification namespace.</div>
+</dd>
+<dt><a href="index.html#named-query-linting-heading" class="search-tag-link">Named Query Linting</a> - Search tag in Overview</dt>
 <dd>Section</dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/spi/EntityModelLinterFactory.html#newEntityModelLinter(java.util.List)" class="member-name-link">newEntityModelLinter(List&lt;String&gt;)</a> - Method in interface persistence.tools.spi.<a href="io.github.jpersist.tools.api/persistence/tools/spi/EntityModelLinterFactory.html" title="interface in persistence.tools.spi">EntityModelLinterFactory</a></dt>
 <dd>
@@ -391,6 +429,29 @@ loadScripts(document, 'script');</script>
 <div class="block">Convenience method that discovers and returns the
  <a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedObjectParserFactory.html" title="interface in persistence.tools.spi"><code>NamedObjectParserFactory</code></a> for the given JPA version within
  the specified <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ModuleLayer.html" title="class or interface in java.lang" class="external-link"><code>ModuleLayer</code></a>.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html#newNamedQueryLinter(java.util.List)" class="member-name-link">newNamedQueryLinter(List&lt;String&gt;)</a> - Method in interface persistence.tools.spi.<a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html" title="interface in persistence.tools.spi">NamedQueryLinterFactory</a></dt>
+<dd>
+<div class="block">Creates a new <a href="io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html" title="interface in persistence.tools"><code>NamedQueryLinter</code></a> configured with the provider's default settings.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html#newNamedQueryLinter(java.util.List,java.util.Map)" class="member-name-link">newNamedQueryLinter(List&lt;String&gt;, Map&lt;String, String&gt;)</a> - Method in interface persistence.tools.spi.<a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html" title="interface in persistence.tools.spi">NamedQueryLinterFactory</a></dt>
+<dd>
+<div class="block">Creates a new <a href="io.github.jpersist.tools.api/persistence/tools/NamedQueryLinter.html" title="interface in persistence.tools"><code>NamedQueryLinter</code></a> configured with custom provider settings.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html#newNamedQueryLinterFactory(java.lang.String)" class="member-name-link">newNamedQueryLinterFactory(String)</a> - Static method in interface persistence.tools.spi.<a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html" title="interface in persistence.tools.spi">NamedQueryLinterFactory</a></dt>
+<dd>
+<div class="block">Discovers and returns a <a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html" title="interface in persistence.tools.spi"><code>NamedQueryLinterFactory</code></a> supporting the given JPA specification version
+ using the current thread's context class loader.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html#newNamedQueryLinterFactory(java.lang.String,java.lang.ClassLoader)" class="member-name-link">newNamedQueryLinterFactory(String, ClassLoader)</a> - Static method in interface persistence.tools.spi.<a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html" title="interface in persistence.tools.spi">NamedQueryLinterFactory</a></dt>
+<dd>
+<div class="block">Discovers and returns a <a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html" title="interface in persistence.tools.spi"><code>NamedQueryLinterFactory</code></a> supporting the given JPA specification version
+ using the specified <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ClassLoader.html" title="class or interface in java.lang" class="external-link"><code>ClassLoader</code></a>.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html#newNamedQueryLinterFactory(java.lang.String,java.lang.ModuleLayer)" class="member-name-link">newNamedQueryLinterFactory(String, ModuleLayer)</a> - Static method in interface persistence.tools.spi.<a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html" title="interface in persistence.tools.spi">NamedQueryLinterFactory</a></dt>
+<dd>
+<div class="block">Discovers and returns a <a href="io.github.jpersist.tools.api/persistence/tools/spi/NamedQueryLinterFactory.html" title="interface in persistence.tools.spi"><code>NamedQueryLinterFactory</code></a> supporting the given JPA specification version
+ within the specified JPMS <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ModuleLayer.html" title="class or interface in java.lang" class="external-link"><code>ModuleLayer</code></a>.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/spi/PersistenceLinterFactory.html#newPersistenceLinterFactory(java.lang.String,java.lang.Class)" class="member-name-link">newPersistenceLinterFactory(String, Class&lt;T&gt;)</a> - Static method in interface persistence.tools.spi.<a href="io.github.jpersist.tools.api/persistence/tools/spi/PersistenceLinterFactory.html" title="interface in persistence.tools.spi">PersistenceLinterFactory</a></dt>
 <dd>
@@ -502,6 +563,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Creates a descriptor for a named JPQL query.</div>
 </dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html#OFF" class="member-name-link">OFF</a> - Enum constant in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" title="enum class in persistence.tools">LintSeverity</a></dt>
+<dd>
+<div class="block">Disables or suppresses the rule so no diagnostics are emitted for it.</div>
+</dd>
 <dt><a href="index.html#offline-ddl-schema-export-heading" class="search-tag-link">Offline DDL Schema Export</a> - Search tag in Overview</dt>
 <dd>Section</dd>
 </dl>
@@ -511,6 +576,10 @@ loadScripts(document, 'script');</script>
 <dd>Section</dd>
 <dt><a href="index.html#package-summary-heading" class="search-tag-link">Package Summary</a> - Search tag in Overview</dt>
 <dd>Section</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html#PARAMETER" class="member-name-link">PARAMETER</a> - Enum constant in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html" title="enum class in persistence.tools">LintSubjectType</a></dt>
+<dd>
+<div class="block">A named parameter inside a query or stored procedure declaration.</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/NamedObjectParser.html#parseQuery(java.lang.String,java.lang.String)" class="member-name-link">parseQuery(String, String)</a> - Method in interface persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/NamedObjectParser.html" title="interface in persistence.tools">NamedObjectParser</a></dt>
 <dd>
 <div class="block">Parses and semantically validates the given JPQL query string.</div>
@@ -519,6 +588,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Validates a named stored procedure declaration.</div>
 </dd>
+<dt><a href="index.html#per-rule-severity-overrides-heading" class="search-tag-link">Per-Rule Severity Overrides</a> - Search tag in Overview</dt>
+<dd>Section</dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/package-summary.html">persistence.tools</a> - package persistence.tools</dt>
 <dd>
 <div class="block">Core public API contracts and data types for JPersist Persistence Tools.</div>
@@ -597,10 +668,22 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the value of the <a href="./io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html#param-severity"><code>severity</code></a> record component.</div>
 </dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html#STORED_PROCEDURE" class="member-name-link">STORED_PROCEDURE</a> - Enum constant in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html" title="enum class in persistence.tools">LintSubjectType</a></dt>
+<dd>
+<div class="block">A <code>@NamedStoredProcedureQuery</code> declaration.</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/NamedObjectType.html#STORED_PROCEDURE" class="member-name-link">STORED_PROCEDURE</a> - Enum constant in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/NamedObjectType.html" title="enum class in persistence.tools">NamedObjectType</a></dt>
 <dd>
 <div class="block">A named stored procedure (e.g.&nbsp;declared with
  <code>@NamedStoredProcedureQuery</code>).</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html#subjectName()" class="member-name-link">subjectName()</a> - Method in record class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class in persistence.tools">LintDiagnostic</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html#param-subjectName"><code>subjectName</code></a> record component.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html#subjectType()" class="member-name-link">subjectType()</a> - Method in record class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html" title="class in persistence.tools">LintDiagnostic</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./io.github.jpersist.tools.api/persistence/tools/LintDiagnostic.html#param-subjectType"><code>subjectType</code></a> record component.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:T">T</h2>
@@ -644,6 +727,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html" title="enum class in persistence.tools">LintSubjectType</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/NamedObjectType.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/NamedObjectType.html" title="enum class in persistence.tools">NamedObjectType</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
@@ -653,6 +740,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html#values()" class="member-name-link">values()</a> - Static method in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" title="enum class in persistence.tools">LintSeverity</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
+<dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html#values()" class="member-name-link">values()</a> - Static method in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintSubjectType.html" title="enum class in persistence.tools">LintSubjectType</a></dt>
 <dd>
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
@@ -672,7 +764,7 @@ the order they are declared.</div>
 <dl class="index">
 <dt><a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html#WARNING" class="member-name-link">WARNING</a> - Enum constant in enum class persistence.tools.<a href="io.github.jpersist.tools.api/persistence/tools/LintSeverity.html" title="enum class in persistence.tools">LintSeverity</a></dt>
 <dd>
-<div class="block">Suboptimal mapping or potential performance pitfall that should be reviewed.</div>
+<div class="block">Potential validation issue or performance pitfall that should be reviewed.</div>
 </dd>
 </dl>
 <a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:J">J</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a></main>

@@ -25,7 +25,7 @@ loadScripts(document, 'script');</script>
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
-<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.3.0</div></div>
+<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.4.0</div></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
 <li><a href="../../../index.html">Overview</a></li>
 <li><a href="../../module-summary.html">Module</a></li>
@@ -101,10 +101,10 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public enum </span><span class="element-name type-name-label">LintSeverity</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="LintSeverity.html" title="enum class in persistence.tools">LintSeverity</a>&gt;</span></div>
 <div class="block">Enumerates the severity levels assigned to <a href="LintDiagnostic.html" title="class in persistence.tools"><code>LintDiagnostic</code></a> findings
- reported by an <a href="EntityModelLinter.html" title="interface in persistence.tools"><code>EntityModelLinter</code></a>.
+ reported by a persistence linter.
 
  <p>Build tools and plugins can use these levels to determine whether to fail
- the build or emit console warnings.</p></div>
+ the build, emit console warnings, or suppress specific rules via <a href="#OFF"><code>OFF</code></a>.</p></div>
 <dl class="notes">
 <dt>Since:</dt>
 <dd>4.2.0</dd>
@@ -113,6 +113,7 @@ loadScripts(document, 'script');</script>
 <ul class="tag-list">
 <li><a href="LintDiagnostic.html" title="class in persistence.tools"><code>LintDiagnostic</code></a></li>
 <li><a href="EntityModelLinter.html" title="interface in persistence.tools"><code>EntityModelLinter</code></a></li>
+<li><a href="NamedQueryLinter.html" title="interface in persistence.tools"><code>NamedQueryLinter</code></a></li>
 </ul>
 </dd>
 </dl>
@@ -138,16 +139,20 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#ERROR" class="member-name-link">ERROR</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Critical mapping error or severe anti-pattern that will likely cause runtime
+<div class="block">Critical validation error or severe anti-pattern that will likely cause runtime
  failures or major performance degradation.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#INFO" class="member-name-link">INFO</a></code></div>
 <div class="col-last odd-row-color">
 <div class="block">Informational suggestion or minor best-practice recommendation.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#WARNING" class="member-name-link">WARNING</a></code></div>
+<div class="col-first even-row-color"><code><a href="#OFF" class="member-name-link">OFF</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Suboptimal mapping or potential performance pitfall that should be reviewed.</div>
+<div class="block">Disables or suppresses the rule so no diagnostics are emitted for it.</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#WARNING" class="member-name-link">WARNING</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Potential validation issue or performance pitfall that should be reviewed.</div>
 </div>
 </div>
 </section>
@@ -198,7 +203,7 @@ the order they are declared.</div>
 <section class="detail" id="ERROR">
 <h3>ERROR</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="LintSeverity.html" title="enum class in persistence.tools">LintSeverity</a></span>&nbsp;<span class="element-name">ERROR</span></div>
-<div class="block">Critical mapping error or severe anti-pattern that will likely cause runtime
+<div class="block">Critical validation error or severe anti-pattern that will likely cause runtime
  failures or major performance degradation.</div>
 </section>
 </li>
@@ -206,7 +211,7 @@ the order they are declared.</div>
 <section class="detail" id="WARNING">
 <h3>WARNING</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="LintSeverity.html" title="enum class in persistence.tools">LintSeverity</a></span>&nbsp;<span class="element-name">WARNING</span></div>
-<div class="block">Suboptimal mapping or potential performance pitfall that should be reviewed.</div>
+<div class="block">Potential validation issue or performance pitfall that should be reviewed.</div>
 </section>
 </li>
 <li>
@@ -214,6 +219,17 @@ the order they are declared.</div>
 <h3>INFO</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="LintSeverity.html" title="enum class in persistence.tools">LintSeverity</a></span>&nbsp;<span class="element-name">INFO</span></div>
 <div class="block">Informational suggestion or minor best-practice recommendation.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="OFF">
+<h3>OFF</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="LintSeverity.html" title="enum class in persistence.tools">LintSeverity</a></span>&nbsp;<span class="element-name">OFF</span></div>
+<div class="block">Disables or suppresses the rule so no diagnostics are emitted for it.</div>
+<dl class="notes">
+<dt>Since:</dt>
+<dd>4.4.0</dd>
+</dl>
 </section>
 </li>
 </ul>

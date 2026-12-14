@@ -25,7 +25,7 @@ loadScripts(document, 'script');</script>
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
-<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.3.0</div></div>
+<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.4.0</div></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
 <li><a href="../../../index.html">Overview</a></li>
 <li><a href="../../module-summary.html">Module</a></li>
@@ -144,16 +144,23 @@ extends <a href="PersistenceLinter.html" title="interface in persistence.tools">
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button><button id="method-summary-table-tab5" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab5', 3)" class="table-tab">Default Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="LintDiagnostic.html" title="class in persistence.tools">LintDiagnostic</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#lint()" class="member-name-link">lint</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Executes static analysis rules across the configured entity classes.</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="LintDiagnostic.html" title="class in persistence.tools">LintDiagnostic</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#lint()" class="member-name-link">lint</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Executes static analysis rules across the configured entity classes using each rule's
+ default <a href="LintSeverity.html" title="enum class in persistence.tools"><code>LintSeverity</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="LintDiagnostic.html" title="class in persistence.tools">LintDiagnostic</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#lint(java.util.Map)" class="member-name-link">lint</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="LintSeverity.html" title="enum class in persistence.tools">LintSeverity</a>&gt;&nbsp;severityOverrides)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Executes static analysis rules across the configured entity classes,
+ applying per-rule <a href="LintSeverity.html" title="enum class in persistence.tools"><code>LintSeverity</code></a> overrides.</div>
 </div>
 </div>
 </div>
@@ -172,12 +179,34 @@ extends <a href="PersistenceLinter.html" title="interface in persistence.tools">
 <li>
 <section class="detail" id="lint()">
 <h3>lint</h3>
-<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="LintDiagnostic.html" title="class in persistence.tools">LintDiagnostic</a>&gt;</span>&nbsp;<span class="element-name">lint</span>()</div>
-<div class="block">Executes static analysis rules across the configured entity classes.</div>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="LintDiagnostic.html" title="class in persistence.tools">LintDiagnostic</a>&gt;</span>&nbsp;<span class="element-name">lint</span>()</div>
+<div class="block">Executes static analysis rules across the configured entity classes using each rule's
+ default <a href="LintSeverity.html" title="enum class in persistence.tools"><code>LintSeverity</code></a>.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>an immutable list of <a href="LintDiagnostic.html" title="class in persistence.tools"><code>LintDiagnostic</code></a> findings discovered during inspection;
          returns an empty list if no anti-patterns are detected</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="lint(java.util.Map)">
+<h3>lint</h3>
+<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="LintDiagnostic.html" title="class in persistence.tools">LintDiagnostic</a>&gt;</span>&nbsp;<span class="element-name">lint</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="LintSeverity.html" title="enum class in persistence.tools">LintSeverity</a>&gt;&nbsp;severityOverrides)</span></div>
+<div class="block">Executes static analysis rules across the configured entity classes,
+ applying per-rule <a href="LintSeverity.html" title="enum class in persistence.tools"><code>LintSeverity</code></a> overrides.
+
+ <p>Rules mapped to <a href="LintSeverity.html#OFF"><code>LintSeverity.OFF</code></a> are suppressed and excluded
+ from the returned diagnostics.</p></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>severityOverrides</code> - map of rule IDs (e.g., <code>"JPA004"</code>) to overridden
+                          <a href="LintSeverity.html" title="enum class in persistence.tools"><code>LintSeverity</code></a> levels; may be empty or <code>null</code>, in which
+                          case all rules use their default severity</dd>
+<dt>Returns:</dt>
+<dd>an immutable list of <a href="LintDiagnostic.html" title="class in persistence.tools"><code>LintDiagnostic</code></a> findings discovered during inspection</dd>
+<dt>Since:</dt>
+<dd>4.4.0</dd>
 </dl>
 </section>
 </li>

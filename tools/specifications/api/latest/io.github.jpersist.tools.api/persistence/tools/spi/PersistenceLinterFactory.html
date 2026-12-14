@@ -25,7 +25,7 @@ loadScripts(document, 'script');</script>
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
-<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.3.0</div></div>
+<div class="about-language"><div style='padding: 4px 10px; background: rgba(255,255,255,0.15); border-radius: 4px; font-weight: bold;'>JPersist Suite &bull; v4.4.0</div></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
 <li><a href="../../../../index.html">Overview</a></li>
 <li><a href="../../../module-summary.html">Module</a></li>
@@ -94,7 +94,7 @@ loadScripts(document, 'script');</script>
 </dl>
 <dl class="notes">
 <dt>All Known Subinterfaces:</dt>
-<dd><code><a href="EntityModelLinterFactory.html" title="interface in persistence.tools.spi">EntityModelLinterFactory</a></code>, <code><a href="NamedObjectParserFactory.html" title="interface in persistence.tools.spi">NamedObjectParserFactory</a></code>, <code><a href="SchemaValidatorFactory.html" title="interface in persistence.tools.spi">SchemaValidatorFactory</a></code></dd>
+<dd><code><a href="EntityModelLinterFactory.html" title="interface in persistence.tools.spi">EntityModelLinterFactory</a></code>, <code><a href="NamedObjectParserFactory.html" title="interface in persistence.tools.spi">NamedObjectParserFactory</a></code>, <code><a href="NamedQueryLinterFactory.html" title="interface in persistence.tools.spi">NamedQueryLinterFactory</a></code>, <code><a href="SchemaValidatorFactory.html" title="interface in persistence.tools.spi">SchemaValidatorFactory</a></code></dd>
 </dl>
 <hr>
 <div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">PersistenceLinterFactory</span><span class="extends-implements">
@@ -102,8 +102,8 @@ extends <a href="PersistenceServiceProvider.html" title="interface in persistenc
 <div class="block">Base factory interface for all persistence linter factories.
 
  <p>This interface defines the common contract shared by all linter
- factory types (<a href="EntityModelLinterFactory.html" title="interface in persistence.tools.spi"><code>EntityModelLinterFactory</code></a>, <a href="NamedObjectParserFactory.html" title="interface in persistence.tools.spi"><code>NamedObjectParserFactory</code></a>,
- <a href="SchemaValidatorFactory.html" title="interface in persistence.tools.spi"><code>SchemaValidatorFactory</code></a>). Each implementation declares the
+ factory types (<a href="EntityModelLinterFactory.html" title="interface in persistence.tools.spi"><code>EntityModelLinterFactory</code></a>, <a href="NamedQueryLinterFactory.html" title="interface in persistence.tools.spi"><code>NamedQueryLinterFactory</code></a>,
+ <a href="NamedObjectParserFactory.html" title="interface in persistence.tools.spi"><code>NamedObjectParserFactory</code></a>, <a href="SchemaValidatorFactory.html" title="interface in persistence.tools.spi"><code>SchemaValidatorFactory</code></a>). Each implementation declares the
  persistence namespace it supports (e.g.&nbsp;<code>"javax"</code> or
  <code>"jakarta"</code>) so that the correct strategy can be resolved for
  the target JPA specification version.</p>
@@ -115,6 +115,7 @@ extends <a href="PersistenceServiceProvider.html" title="interface in persistenc
 
  <p>In JPMS environments, provider modules declare implementations for
  specific factory subtypes (e.g.&nbsp;<code>provides persistence.tools.spi.EntityModelLinterFactory</code>,
+ <code>provides persistence.tools.spi.NamedQueryLinterFactory</code>,
  <code>provides persistence.tools.spi.NamedObjectParserFactory</code>, and
  <code>provides persistence.tools.spi.SchemaValidatorFactory</code>) in
  their <code>module-info.java</code>.</p></div>
@@ -126,6 +127,7 @@ extends <a href="PersistenceServiceProvider.html" title="interface in persistenc
 <ul class="tag-list">
 <li><a href="../PersistenceLinter.html" title="interface in persistence.tools"><code>PersistenceLinter</code></a></li>
 <li><a href="EntityModelLinterFactory.html" title="interface in persistence.tools.spi"><code>EntityModelLinterFactory</code></a></li>
+<li><a href="NamedQueryLinterFactory.html" title="interface in persistence.tools.spi"><code>NamedQueryLinterFactory</code></a></li>
 <li><a href="NamedObjectParserFactory.html" title="interface in persistence.tools.spi"><code>NamedObjectParserFactory</code></a></li>
 <li><a href="SchemaValidatorFactory.html" title="interface in persistence.tools.spi"><code>SchemaValidatorFactory</code></a></li>
 </ul>
