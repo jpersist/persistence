@@ -18,6 +18,9 @@ All notable changes to the **Persistence Tools Libraries** are documented in thi
 * **Named Query Linter SPI & Severity Overrides (`persistence-tools-api`):** Introduced `NamedQueryLinter` and `NamedQueryLinterFactory` for structured diagnostic linting of named queries and stored procedures, added `LintSeverity.OFF` and `LintSubjectType` (`ENTITY`, `ATTRIBUTE`, `NAMED_QUERY`, `STORED_PROCEDURE`, `PARAMETER`), replaced `attributeName` with `subjectType` and `subjectName` on `LintDiagnostic`, and added `lint(Map<String, LintSeverity>)` overloads to both `EntityModelLinter` and `NamedQueryLinter` ([#202](https://github.com/jpersist/persistence/issues/202)).
 * **Hibernate Named Query Linting & Rule Overrides (`hibernate-base-persistence-tools`, `hibernate-orm-persistence-tools`, `hibernate-persistence-tools`):** Added `AbstractNamedQueryLinter`, `QueryLintRule` (`JPQL001`–`JPQL003`), and `HibernateUtil.applySeverityOverrides(...)`, and implemented `HibernateNamedQueryLinter` and `HibernateNamedQueryLinterFactory` using native Hibernate query engines across both Hibernate 5 (`javax`) and Hibernate ORM 6 (`jakarta`) ([#203](https://github.com/jpersist/persistence/issues/203)).
 
+### 🐛 Bug Fixes
+* **JPMS Runtime Dependencies (`hibernate-orm-persistence-tools`):** Added `jakarta.enterprise.cdi-api` and `jakarta.interceptor-api` as `runtimeOnly` dependencies to satisfy JPMS module-path resolution for `jakarta.transaction-api` during `SessionFactory` initialization ([#203](https://github.com/jpersist/persistence/issues/203)).
+
 ### 🛠️ Build & Maintenance
 * **Release Alignment & Documentation:** Bumped module versions to `4.4.0` / `1.4.0` / `2.4.0` and updated `README.md` with `NamedQueryLinter`, `LintSubjectType`, and per-rule severity override usage examples ([#204](https://github.com/jpersist/persistence/issues/204)).
 
