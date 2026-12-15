@@ -64,6 +64,17 @@ class HibernateNamedQueryLinterTest {
     }
 
     @Test
+    void lint_withPlainEntityWithoutDeclarations_skipsBootstrapAndReturnsEmptyDiagnostics() {
+        HibernateNamedQueryLinter linter = HibernateNamedQueryLinter.of(
+            List.of(PlainEntity.class.getName()),
+            Collections.emptyMap(),
+            getClass().getClassLoader()
+        );
+
+        assertThat(linter.lint()).isEmpty();
+    }
+
+    @Test
     void lint_withValidQueriesAndStoredProcedures_returnsNoDiagnostics() {
         HibernateNamedQueryLinter linter = HibernateNamedQueryLinter.of(
             List.of(ValidQueryEntity.class.getName()),
@@ -156,6 +167,22 @@ class HibernateNamedQueryLinterTest {
     }
 
     // --- Test Entities ---
+
+    @Entity(name = "PlainEntity")
+    @Table(name = "plain_entity")
+    public static class PlainEntity {
+
+        @Id
+        private Long id;
+
+        public Long getId() {
+            return id;
+        }
+
+        public void setId(Long id) {
+            this.id = id;
+        }
+    }
 
     @Entity(name = "ValidQueryEntity")
     @Table(name = "valid_query_entity")

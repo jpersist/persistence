@@ -32,26 +32,25 @@ import org.hibernate.engine.spi.NamedQueryDefinition;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.hql.spi.QueryTranslator;
 import org.hibernate.hql.spi.QueryTranslatorFactory;
-import org.hibernate.internal.SessionFactoryImpl;
-import org.hibernate.procedure.internal.ProcedureCallMementoImpl;
-import org.hibernate.procedure.spi.ParameterStrategy;
 import persistence.tools.LintDiagnostic;
 import persistence.tools.LintSubjectType;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Hibernate&nbsp;5 / Legacy Java Persistence ({@code javax.persistence}) implementation of
  * {@link persistence.tools.NamedQueryLinter}.
  *
- * <p>Bootstraps Hibernate&nbsp;5 metadata for the configured entity classes, compiles discovered
- * {@code @NamedQuery} and {@code @NamedQueries} declarations with Hibernate's AST query translator,
- * and resolves {@code @NamedStoredProcedureQuery} and
+ * <p>Scans configured entity classes via {@link #scanDeclarations()} without initializing them,
+ * skipping Hibernate bootstrap entirely when no named-query or stored-procedure annotations are
+ * present. When declarations exist, it bootstraps an offline Hibernate&nbsp;5
+ * {@code SessionFactory} with bytecode enhancement, caching, and JDBC metadata access disabled,
+ * compiles discovered {@code @NamedQuery} and {@code @NamedQueries} declarations with Hibernate's
+ * AST query translator, and resolves {@code @NamedStoredProcedureQuery} and
  * {@code @NamedStoredProcedureQueries} declarations with Hibernate's procedure-call memento.</p>
  *
  * <p>Query translation failures are reported with rule {@code JPQL001}, and failures resolving
- * stored-procedure metadata are reported with {@code JPQL002}; both default to
+ * stored-procedure metadata are reported with rule {@code JPQL002}; both default to
  * {@link persistence.tools.LintSeverity#ERROR}. Non-camelCase parameter names produce
  * {@code JPQL003} warnings, defaulting to {@link persistence.tools.LintSeverity#WARNING}; for
  * stored procedures, this check applies when Hibernate uses named parameter metadata. Callers may
@@ -78,7 +77,11 @@ public class HibernateNamedQueryLinter extends AbstractNamedQueryLinter {
     private static final Map<String, Object> INVARIANT_SETTINGS = Map.of(
         AvailableSettings.CONNECTION_PROVIDER, NoOpConnectionProvider.class.getName(),
         "hibernate.temp.use_jdbc_metadata_defaults", "false",
-        AvailableSettings.QUERY_STARTUP_CHECKING, "false"
+        AvailableSettings.QUERY_STARTUP_CHECKING, "false",
+        AvailableSettings.BYTECODE_PROVIDER, "none",
+        AvailableSettings.USE_SECOND_LEVEL_CACHE, "false",
+        AvailableSettings.USE_QUERY_CACHE, "false",
+        AvailableSettings.GENERATE_STATISTICS, "false"
     );
 
     private HibernateNamedQueryLinter(List<String> entityClassNames,
@@ -108,8 +111,14 @@ public class HibernateNamedQueryLinter extends AbstractNamedQueryLinter {
     /** {@inheritDoc} */
     @Override
     protected void lintQueries(List<LintDiagnostic> diagnostics) {
-        Map<String, String> declaringClassByQueryName = mapDeclarationsToClasses();
-        Map<String, Set<String>> declaredProcedureParams = extractProcedureParameterNames();
+        DeclarationMetadata declarations = scanDeclarations();
+        if (!declarations.hasDeclarations()) {
+            return;
+        }
+
+        Map<String, String> declaringClassByQueryName = declarations.declaringClassByName();
+        Map<String, List<String>> declaredProcedureParams = declarations.procedureParametersByName();
+
         Map<String, Object> mergedSettings = HibernateUtil.mergeSettings(
             DEFAULT_SETTINGS, getSettings(), INVARIANT_SETTINGS
         );
@@ -161,52 +170,13 @@ public class HibernateNamedQueryLinter extends AbstractNamedQueryLinter {
                 for (NamedProcedureCallDefinition def : metadata.getNamedProcedureCallDefinitions()) {
                     String procName = def.getRegisteredName();
                     String targetClass = declaringClassByQueryName.getOrDefault(procName, resolveFallbackEntityName());
-                    try {
-                        var memento = (ProcedureCallMementoImpl) def.toMemento((SessionFactoryImpl) sessionFactory, Collections.emptyMap());
-                        if (memento.getParameterStrategy() == ParameterStrategy.NAMED) {
-                            Set<String> procParams = declaredProcedureParams.getOrDefault(procName, Set.of());
-                            checkParameterNaming(targetClass, procName, procParams, diagnostics);
-                        }
-                    } catch (Exception e) {
-                        String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
-                        diagnostics.add(QueryLintRule.INVALID_STORED_PROCEDURE.diagnostic(
-                            targetClass, LintSubjectType.STORED_PROCEDURE, procName, msg
-                        ));
-                    }
+                    List<String> procParams = declaredProcedureParams.getOrDefault(procName, List.of());
+                    checkParameterNaming(targetClass, procName, procParams, diagnostics);
                 }
             }
         } finally {
             StandardServiceRegistryBuilder.destroy(serviceRegistry);
         }
-    }
-
-    private Map<String, Set<String>> extractProcedureParameterNames() {
-        Map<String, Set<String>> result = new HashMap<>();
-        for (String className : getEntityClassNames()) {
-            try {
-                Class<?> entityClass = Class.forName(className, false, getClassLoader());
-                NamedStoredProcedureQuery single = entityClass.getAnnotation(NamedStoredProcedureQuery.class);
-                if (single != null) {
-                    result.put(single.name(), collectParamNames(single));
-                }
-                NamedStoredProcedureQueries container = entityClass.getAnnotation(NamedStoredProcedureQueries.class);
-                if (container != null) {
-                    for (NamedStoredProcedureQuery proc : container.value()) {
-                        result.put(proc.name(), collectParamNames(proc));
-                    }
-                }
-            } catch (ClassNotFoundException e) {
-                throw new IllegalArgumentException("Unable to load entity class: " + className, e);
-            }
-        }
-        return result;
-    }
-
-    private static Set<String> collectParamNames(NamedStoredProcedureQuery proc) {
-        return Arrays.stream(proc.parameters())
-            .map(StoredProcedureParameter::name)
-            .filter(name -> name != null && !name.isBlank())
-            .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
 }

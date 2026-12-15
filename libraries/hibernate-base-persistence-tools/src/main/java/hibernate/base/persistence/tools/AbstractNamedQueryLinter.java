@@ -28,27 +28,34 @@ import java.util.regex.Pattern;
 
 /**
  * Base template implementation of {@link NamedQueryLinter} that retains the configured entity
- * class names, Hibernate settings, and class loader, and applies per-rule
+ * class names, Hibernate settings, and class loader, discovers named-query and stored-procedure
+ * annotations in a single namespace-agnostic reflection pass, and applies per-rule
  * {@link LintSeverity} overrides.
- * Entity class names, settings, and the class loader are retained as immutable
- * snapshots for each linter instance.
- * Named-query rules use their declared default severities unless overridden by rule ID; mapping
- * a rule to {@link LintSeverity#OFF} suppresses its findings.
+ *
+ * <p>Entity class names, settings, and the class loader are retained as immutable snapshots for
+ * each linter instance. Named-query rules use their declared default severities unless
+ * overridden by rule ID; mapping a rule to {@link LintSeverity#OFF} suppresses its findings.</p>
  *
  * @since 1.4.0
  */
 public abstract class AbstractNamedQueryLinter implements NamedQueryLinter {
 
-    private static final Set<String> SINGLE_DECLARATION_ANNOTATIONS = Set.of(
+    private static final Set<String> NAMED_QUERY_ANNOTATIONS = Set.of(
         "jakarta.persistence.NamedQuery",
-        "javax.persistence.NamedQuery",
+        "javax.persistence.NamedQuery"
+    );
+
+    private static final Set<String> NAMED_QUERIES_ANNOTATIONS = Set.of(
+        "jakarta.persistence.NamedQueries",
+        "javax.persistence.NamedQueries"
+    );
+
+    private static final Set<String> STORED_PROC_ANNOTATIONS = Set.of(
         "jakarta.persistence.NamedStoredProcedureQuery",
         "javax.persistence.NamedStoredProcedureQuery"
     );
 
-    private static final Set<String> CONTAINER_DECLARATION_ANNOTATIONS = Set.of(
-        "jakarta.persistence.NamedQueries",
-        "javax.persistence.NamedQueries",
+    private static final Set<String> STORED_PROCS_ANNOTATIONS = Set.of(
         "jakarta.persistence.NamedStoredProcedureQueries",
         "javax.persistence.NamedStoredProcedureQueries"
     );
@@ -60,12 +67,44 @@ public abstract class AbstractNamedQueryLinter implements NamedQueryLinter {
     private final ClassLoader classLoader;
 
     /**
+     * Immutable snapshot of named-query and stored-procedure metadata discovered across
+     * configured entity classes via reflection.
+     *
+     * @param declaringClassByName      unmodifiable map of logical declaration name to fully
+     *                                  qualified declaring entity class name
+     * @param procedureParametersByName unmodifiable map of logical stored-procedure name to its
+     *                                  declared parameter names in declaration order
+     * @param hasDeclarations           {@code true} if at least one named-query or stored-procedure
+     *                                  annotation was encountered on the configured entities, even
+     *                                  when its logical name is blank
+     * @since 1.4.1
+     */
+    protected record DeclarationMetadata(
+        Map<String, String> declaringClassByName,
+        Map<String, List<String>> procedureParametersByName,
+        boolean hasDeclarations
+    ) {
+        /**
+         * Creates an immutable {@code DeclarationMetadata} snapshot with defensive copies
+         * of the supplied maps.
+         *
+         * @param declaringClassByName      map of logical declaration name to declaring entity class name
+         * @param procedureParametersByName map of logical stored-procedure name to declared parameter names
+         * @param hasDeclarations           whether at least one declaration annotation was encountered
+         */
+        public DeclarationMetadata {
+            declaringClassByName = Map.copyOf(declaringClassByName);
+            procedureParametersByName = Map.copyOf(procedureParametersByName);
+        }
+    }
+
+    /**
      * Creates a linter for the configured entity classes and provider's Hibernate bootstrap.
      * The entity names and settings are copied; {@code null} settings are treated as empty.
      *
      * @param entityClassNames fully qualified entity class names to inspect; must not be {@code null}
-     * @param settings provider-specific Hibernate settings; may be {@code null}
-     * @param classLoader class loader used to load entity classes; must not be {@code null}
+     * @param settings         provider-specific Hibernate settings; may be {@code null}
+     * @param classLoader      class loader used to load entity classes; must not be {@code null}
      * @throws NullPointerException if {@code entityClassNames}, an entity name, a setting key or value,
      *                              or {@code classLoader} is {@code null}
      */
@@ -108,10 +147,9 @@ public abstract class AbstractNamedQueryLinter implements NamedQueryLinter {
      * {@inheritDoc}
      *
      * <p>If no entity class names are configured, this method returns an empty list without
-     * bootstrapping Hibernate. Otherwise, it loads the configured classes without initialization
-     * to associate declarations with their entity classes, delegates Hibernate-native validation
-     * to {@link #lintQueries(List)}, and applies the supplied severity overrides. Hibernate
-     * metadata bootstrap failures propagate; failures found while processing individual
+     * bootstrapping Hibernate. Otherwise, it delegates declaration discovery and Hibernate-native
+     * validation to {@link #lintQueries(List)}, and applies the supplied severity overrides.
+     * Hibernate metadata bootstrap failures propagate; failures found while processing individual
      * declarations are recorded as diagnostics.</p>
      *
      * @throws IllegalArgumentException if a configured entity class cannot be loaded
@@ -129,11 +167,14 @@ public abstract class AbstractNamedQueryLinter implements NamedQueryLinter {
     }
 
     /**
-     * Bootstraps Hibernate metadata for the configured entities and validates discovered named
-     * queries and stored procedure definitions using the provider's Hibernate APIs. Implementations
-     * add declaration-level failures and parameter-naming findings to {@code diagnostics}.
+     * Discovers named queries and stored procedure definitions from the configured entities and
+     * validates them using the provider's Hibernate APIs. Implementations should inspect
+     * {@link #scanDeclarations()} first so Hibernate metadata bootstrap can be skipped when no
+     * declarations are present, adding declaration-level failures and parameter-naming findings
+     * to {@code diagnostics}.
      *
      * @param diagnostics mutable list collecting discovered {@link LintDiagnostic} findings
+     * @throws IllegalArgumentException if a configured entity class cannot be loaded
      */
     protected abstract void lintQueries(List<LintDiagnostic> diagnostics);
 
@@ -170,27 +211,60 @@ public abstract class AbstractNamedQueryLinter implements NamedQueryLinter {
     }
 
     /**
+     * Inspects all configured entity classes without initialization in a single
+     * namespace-agnostic reflection pass, collecting declaring entity class mappings and
+     * stored-procedure parameter names for both {@code jakarta.persistence} and
+     * {@code javax.persistence} annotations.
+     *
+     * @return an immutable {@link DeclarationMetadata} snapshot of discovered declarations
+     * @throws IllegalArgumentException if any configured entity class cannot be loaded by
+     *                                  {@link #getClassLoader()}
+     * @since 1.4.1
+     */
+    protected final DeclarationMetadata scanDeclarations() {
+        Map<String, String> classByName = new HashMap<>();
+        Map<String, List<String>> procParamsByName = new HashMap<>();
+        boolean hasDeclarations = false;
+
+        for (String className : entityClassNames) {
+            Class<?> entityClass = loadEntityClass(className);
+            for (Annotation annotation : entityClass.getAnnotations()) {
+                String annotationType = annotation.annotationType().getName();
+                if (NAMED_QUERY_ANNOTATIONS.contains(annotationType)) {
+                    hasDeclarations = true;
+                    extractName(annotation).ifPresent(name -> classByName.put(name, className));
+                } else if (NAMED_QUERIES_ANNOTATIONS.contains(annotationType)) {
+                    for (Annotation entry : extractContainerEntries(annotation)) {
+                        hasDeclarations = true;
+                        extractName(entry).ifPresent(name -> classByName.put(name, className));
+                    }
+                } else if (STORED_PROC_ANNOTATIONS.contains(annotationType)) {
+                    hasDeclarations = true;
+                    recordStoredProcedure(annotation, className, classByName, procParamsByName);
+                } else if (STORED_PROCS_ANNOTATIONS.contains(annotationType)) {
+                    for (Annotation entry : extractContainerEntries(annotation)) {
+                        hasDeclarations = true;
+                        recordStoredProcedure(entry, className, classByName, procParamsByName);
+                    }
+                }
+            }
+        }
+
+        return new DeclarationMetadata(classByName, procParamsByName, hasDeclarations);
+    }
+
+    /**
      * Inspects all configured entity classes in a namespace-agnostic manner and maps
      * each {@code @NamedQuery} and {@code @NamedStoredProcedureQuery} logical name
      * to its declaring entity class name.
      *
      * @return an unmodifiable map of declaration name to fully qualified declaring class name
+     * @throws IllegalArgumentException if any configured entity class cannot be loaded by
+     *                                  {@link #getClassLoader()}
+     * @see #scanDeclarations()
      */
     protected final Map<String, String> mapDeclarationsToClasses() {
-        Map<String, String> map = new HashMap<>();
-        for (String className : entityClassNames) {
-            Class<?> entityClass = loadEntityClass(className);
-            for (Annotation annotation : entityClass.getAnnotations()) {
-                String annotationType = annotation.annotationType().getName();
-                if (SINGLE_DECLARATION_ANNOTATIONS.contains(annotationType)) {
-                    extractName(annotation).ifPresent(name -> map.put(name, className));
-                } else if (CONTAINER_DECLARATION_ANNOTATIONS.contains(annotationType)) {
-                    extractContainerEntries(annotation)
-                        .forEach(entry -> extractName(entry).ifPresent(name -> map.put(name, className)));
-                }
-            }
-        }
-        return Collections.unmodifiableMap(map);
+        return scanDeclarations().declaringClassByName();
     }
 
     /**
@@ -200,6 +274,27 @@ public abstract class AbstractNamedQueryLinter implements NamedQueryLinter {
      */
     protected final String resolveFallbackEntityName() {
         return entityClassNames.size() == 1 ? entityClassNames.get(0) : "<persistence-unit>";
+    }
+
+    private static void recordStoredProcedure(Annotation procAnnotation,
+                                              String className,
+                                              Map<String, String> classByName,
+                                              Map<String, List<String>> procParamsByName) {
+        extractName(procAnnotation).ifPresent(procName -> {
+            classByName.put(procName, className);
+            try {
+                Method parametersMethod = procAnnotation.annotationType().getMethod("parameters");
+                if (parametersMethod.invoke(procAnnotation) instanceof Annotation[] paramAnnotations) {
+                    List<String> paramNames = new ArrayList<>(paramAnnotations.length);
+                    for (Annotation param : paramAnnotations) {
+                        extractName(param).ifPresent(paramNames::add);
+                    }
+                    procParamsByName.put(procName, List.copyOf(paramNames));
+                }
+            } catch (ReflectiveOperationException ignored) {
+                // Leave parameter list absent if reflective inspection fails
+            }
+        });
     }
 
     private Class<?> loadEntityClass(String className) {
@@ -234,5 +329,5 @@ public abstract class AbstractNamedQueryLinter implements NamedQueryLinter {
             return List.of();
         }
     }
-
 }
+
