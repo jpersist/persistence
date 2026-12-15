@@ -68,6 +68,14 @@ interface LintWorkParameters extends WorkParameters {
     ListProperty<String> getDiscoveredEntityClasses()
 
     /**
+     * Optional list of external JPA managed class names discovered from {@code jarFile}
+     * dependencies so cross-module entity associations resolve cleanly during linting.
+     *
+     * @return The lazy list property tracking referenced external entity class names.
+     */
+    ListProperty<String> getReferencedEntityClasses()
+
+    /**
      * Vendor-specific settings forwarded to the SPI-loaded
      * {@link persistence.tools.spi.EntityModelLinterFactory} or
      * {@link persistence.tools.spi.NamedQueryLinterFactory}, according to the worker type.

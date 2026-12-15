@@ -1165,6 +1165,11 @@ The task depends on `sourceSet.classesTaskName` so that entity analysis executes
 | _auto-discovered_
 | Fully qualified class names of discovered JPA entity classes to inspect.
 
+| `referencedEntityClasses`
+| `ListProperty<String>`
+| _from `jarFile` config_
+| Optional list of external JPA managed class names discovered from `jarFile` dependencies so cross-module entity associations resolve cleanly during linting. _(Since 1.12.0)_
+
 | `settings`
 | `MapProperty<String, Object>`
 | _from extension_
@@ -1244,6 +1249,11 @@ The task depends on `sourceSet.classesTaskName` so query AST validation executes
 | `ListProperty<String>`
 | _auto-discovered_
 | Fully qualified class names of discovered JPA entity classes to inspect.
+
+| `referencedEntityClasses`
+| `ListProperty<String>`
+| _from `jarFile` config_
+| Optional list of external JPA managed class names discovered from `jarFile` dependencies so cross-module entity associations resolve cleanly during linting. _(Since 1.12.0)_
 
 | `settings`
 | `MapProperty<String, Object>`

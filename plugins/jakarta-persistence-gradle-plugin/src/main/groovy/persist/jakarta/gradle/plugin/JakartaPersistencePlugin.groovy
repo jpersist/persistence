@@ -28,6 +28,7 @@ import org.gradle.api.file.FileTree
 import org.gradle.api.file.FileTreeElement
 import org.gradle.api.plugins.JavaLibraryPlugin
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.TaskProvider
 import org.gradle.language.base.plugins.LifecycleBasePlugin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -281,7 +282,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
                 configureLintEntityModelTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
 
-                configureLintNamedQueriesTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
+                configureLintNamedQueriesTask(project, sourceSet, extension, discoveredClassesProvider, jarFileConfigProvider, persistenceToolsFilesProvider)
 
                 configureGeneratePersistenceDDLTask(project, sourceSet, extension, discoveredClassesProvider, jarFileConfigProvider, persistenceToolsFilesProvider)
 
@@ -311,7 +312,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         // Aggregate custom jarFileMappings lazily across all enabled persistence units
         Provider<Map<String, String>> customJarFileMappingsProvider = project.providers.provider {
             Map<String, String> aggregated = [:]
-            configuredUnits.collectEntries {
+            configuredUnits.each {
                 aggregated.putAll(it.jarFileMappings.getOrElse([:]))
             }
             return aggregated
@@ -559,6 +560,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                                                       SourceSet sourceSet,
                                                       PersistenceExtension extension,
                                                       Provider<List<String>> discoveredClassesProvider,
+                                                      Provider<Configuration> jarFileConfigProvider,
                                                       Provider<Configuration> persistenceToolsFilesProvider) {
         configureLintTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider, LintNamedQueries, [
             taskName   : sourceSet.getTaskName('lint', 'NamedQueries'),
@@ -566,7 +568,15 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             label      : 'JPersist Named Query Linter',
             target     : 'NamedQuery',
             description: "Lints and validates static JPQL/HQL strings inside @NamedQuery definitions for the ${sourceSet.name} source set."
-        ])
+        ]).configure { task ->
+            task.referencedEntityClasses.set(extension.version.zip(jarFileConfigProvider) { version, jarFileConfig ->
+                String namespacePrefix = isLegacyJpaVersion(version) ? 'javax' : 'jakarta'
+                return discoverJpaClassesFromJars(
+                    jarFileConfig.getFiles(),
+                    namespacePrefix
+                )
+            })
+        }
     }
 
     /**
@@ -789,7 +799,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * @param info                          Task naming, report, and description metadata.
      * @since 1.12.0
      */
-    private static <T extends AbstractLintTask> void configureLintTask(
+    private static <T extends AbstractLintTask> TaskProvider<T> configureLintTask(
         Project project,
         SourceSet sourceSet,
         PersistenceExtension extension,
@@ -800,7 +810,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
     ) {
         def taskName = info.taskName
 
-        project.tasks.register(taskName, taskType) { task ->
+        def taskProvider = project.tasks.register(taskName, taskType) { task ->
             def sarifAction = project.objects.newInstance(LintSarifReportAction)
             sarifAction.toolName.set(info.toolName)
             sarifAction.lintReportFile.set(task.lintReportFile)
@@ -854,6 +864,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         project.tasks.named(LifecycleBasePlugin.CHECK_TASK_NAME) { checkTask ->
             checkTask.dependsOn(taskName)
         }
+
+        return taskProvider
     }
 
     /**

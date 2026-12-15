@@ -109,6 +109,17 @@ abstract class AbstractLintTask extends DefaultTask {
     abstract ListProperty<String> getDiscoveredEntityClasses()
 
     /**
+     * Optional list of external JPA managed class names discovered from {@code jarFile}
+     * dependencies so cross-module entity associations resolve cleanly during linting.
+     *
+     * @return The lazy list property tracking referenced external entity class names.
+     * @since 1.12.0
+     */
+    @Optional
+    @Input
+    abstract ListProperty<String> getReferencedEntityClasses()
+
+    /**
      * Vendor-specific settings forwarded to the SPI-loaded
      * {@link persistence.tools.spi.EntityModelLinterFactory} or
      * {@link persistence.tools.spi.NamedQueryLinterFactory}, according to the task type.
@@ -186,6 +197,7 @@ abstract class AbstractLintTask extends DefaultTask {
         Set<String> activeRules = getIncludedRules().getOrElse([] as Set<String>)
         Set<String> suppressedRules = getExcludedRules().getOrElse([] as Set<String>)
         List<String> entities = getDiscoveredEntityClasses().getOrElse([])
+        List<String> referencedEntities = getReferencedEntityClasses().getOrElse([])
         Map<String, Object> providerSettings = getSettings().getOrElse([:])
         Map<String, String> overriddenSeverities = getSeverityOverrides().getOrElse([:])
         File reportOutput = getLintReportFile().get().asFile
@@ -205,6 +217,7 @@ abstract class AbstractLintTask extends DefaultTask {
             params.includedRules.set(activeRules)
             params.excludedRules.set(suppressedRules)
             params.discoveredEntityClasses.set(entities)
+            params.referencedEntityClasses.set(referencedEntities)
             params.settings.set(providerSettings)
             params.severityOverrides.set(overriddenSeverities)
             params.lintReportFile.set(reportOutput)
