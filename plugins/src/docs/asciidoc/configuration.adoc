@@ -200,7 +200,7 @@ TIP: If a modularized persistence module applies a model generator plugin, it mu
 
 _Since 1.10.0_
 
-JPersist aligns by default with the `io.github.jpersist.tools:persistence-tools-bom` platform version `4.4.0`, which provides modular Hibernate tooling, schema exporters, named-query and stored-procedure linting, and entity-model linting.
+JPersist aligns by default with the `io.github.jpersist.tools:persistence-tools-bom` platform version `4.4.1`, which provides modular Hibernate tooling, schema exporters, named-query and stored-procedure linting, and entity-model linting.
 
 In enterprise or testing environments where a compatible older, custom, or patched Persistence Tools version is needed, you can dynamically override the tooling BOM version without modifying build scripts:
 

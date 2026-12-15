@@ -2,6 +2,24 @@
 
 All notable changes to the **JPersist Gradle Suite Plugins** are documented in this file.
 
+## v1.12.0 - 2026-12-15
+
+### 📦 Released Plugin Version
+* **JPersist Gradle Suite Plugins:** `1.12.0` (aligned with `persistence-tools-bom:4.4.1`)
+
+### 🚀 New Features
+* **SARIF 2.1.0 Diagnostic Reports & Per-Rule Severity Overrides (`LinterExtension`):** Added SARIF 2.1.0 report output (`build/reports/persistence/lintEntityModel.sarif` and `lintNamedQueries.sarif`, controlled via `sarifEnabled = true`) alongside JSON reports for GitHub Code Scanning and IDE inline annotations, and introduced `severityOverrides` / `severity(ruleId, level)` (`ERROR`, `WARNING`, `INFO`, `OFF`) across both entity model (`JPA001`–`JPA007`) and named query (`JPQL001`–`JPQL003`) linters ([#198](https://github.com/jpersist/persistence/issues/198)).
+* **Additive `<class>` Merging & Explicit DSL `className` Declarations (`PersistenceUnitExtension`):** Added `classNames` / `className(...)` / `classNames(...)` DSL helpers and updated `AbstractDescriptorProcessorDelegate` to merge existing template `<class>` entries, explicit DSL `classNames`, and ASM-discovered managed classes into a deduplicated, alphabetically sorted `<class>` list ([#196](https://github.com/jpersist/persistence/issues/196)).
+* **Configurable SQL Statement Delimiter & Header Comment (`DDLExtension` & `DDLActionSpec`):** Added optional `delimiter` (e.g., `';'`, `'/'`, `'GO'`) and `headerComment` properties globally on `DDLExtension` and per action on `DDLActionSpec` (with action-level overrides taking precedence) via `PersistenceDDLPostProcessAction` ([#199](https://github.com/jpersist/persistence/issues/199)).
+
+### 🔄 Improvements & Refactoring
+* **Optional Persistence Unit `transactionType` (`PersistenceUnitExtension`):** Removed the default `"RESOURCE_LOCAL"` convention from `PersistenceUnitExtension.transactionType` so `transaction-type` is emitted only when explicitly configured via DSL or preserved from an existing template descriptor, allowing Jakarta EE and container environments to default to `JTA` cleanly ([#195](https://github.com/jpersist/persistence/issues/195)).
+* **Flattened `DDLExtension` Action Specs (`DDLActionContainer`):** Moved `actionSpecs` directly onto `DDLExtension` and extracted an `ObjectFactory`-managed `DDLActionContainer` so `create`, `drop`, and `both` blocks remain scoped inside `ddl { actions { ... } }` without a nested `Actions` inner class ([#197](https://github.com/jpersist/persistence/issues/197)).
+* **Persistence Tools `4.4.1` & Unified Lint Pipeline (`AbstractLintTask` & `AbstractLintWorker`):** Upgraded the default `persistence-tools` baseline to `4.4.1` (inheriting zero-bootstrap query declaration scanning that skips Hibernate `SessionFactory` startup when no `@NamedQuery` or `@NamedStoredProcedureQuery` annotations exist), migrated `LintNamedQueries` to the unified `NamedQueryLinter` SPI (`subjectType` / `subjectName`), consolidated shared task/worker logic with cross-module `jarFile` `referencedEntityClasses` resolution into `AbstractLintTask`, `AbstractLintWorker`, `LintSarifReportAction`, and `LintFailureCheckAction`, and updated `JPMSWorkerSupport` to open user module packages to `org.hibernate.orm.core` and `ALL-UNNAMED`.
+
+### 🛠️ Tests & Documentation
+* **Functional Test Coverage & User Guides:** Added Spock functional test coverage for optional `transactionType`, sorted additive `<class>` merging, custom DDL `delimiter` and `headerComment` formatting, SARIF 2.1.0 diagnostic reports, and per-rule `severityOverrides`, and updated the AsciiDoc user guides (with SVG favicon) and Groovydoc overview for `v1.12.0` ([#200](https://github.com/jpersist/persistence/issues/200)).
+
 ## v1.11.0 - 2026-12-07
 
 ### 📦 Released Plugin Version

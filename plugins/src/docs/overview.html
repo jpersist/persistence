@@ -93,7 +93,7 @@
 <h2>What's New in v1.12.0</h2>
 
 <p>
-    Version 1.12.0 updates the Persistence Tools platform to <code>4.4.0</code> and introduces shared lint reporting,
+    Version 1.12.0 updates the Persistence Tools platform to <code>4.4.1</code> and introduces shared lint reporting,
     configurable DDL post-processing, and more precise persistence descriptor merging:
 </p>
 
@@ -120,8 +120,10 @@
         These options are configured on the
         <a href="persist/jakarta/gradle/extension/PersistenceUnitExtension.html">persistence unit extension</a>.
     </li>
-    <li><strong>Persistence Tools 4.4.0 Platform Alignment</strong> — Aligns default tooling dependencies with
-        <code>io.github.jpersist.tools:persistence-tools-bom</code> version <code>4.4.0</code>.
+    <li><strong>Persistence Tools 4.4.1 Platform Alignment</strong> — Aligns default tooling dependencies with
+        <code>io.github.jpersist.tools:persistence-tools-bom</code> version <code>4.4.1</code>, bringing unified
+        <code>NamedQueryLinter</code> SPI diagnostics and zero-bootstrap query declaration scanning when no
+        <code>@NamedQuery</code> or <code>@NamedStoredProcedureQuery</code> annotations exist.
     </li>
 </ul>
 
