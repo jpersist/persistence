@@ -155,3 +155,50 @@ jobs:
       SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
       GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
       GPG_SIGNING_PASSWORD: ${{ secrets.GPG_SIGNING_PASSWORD }}
+
+  publish-api-docs:
+    name: Publish API Documentation
+    needs: release
+    uses: ./.github/workflows/gradle-libraries-doc-api.yml
+    with:
+      tag: libs-v${{ needs.release.outputs.api_version }}
+    secrets: inherit
+    permissions:
+      contents: write
+
+  wait-for-api-docs:
+    name: Wait for API Javadoc Availability on Web
+    needs: [release, publish-api-docs]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Poll Published API element-list URL
+        run: |
+          API_VERSION="${{ needs.release.outputs.api_version }}"
+          TARGET_URL="https://jpersist.org/tools/specifications/api/${API_VERSION}/element-list"
+          echo "Waiting for ${TARGET_URL} to become live on GitHub Pages..."
+
+          for i in $(seq 1 36); do
+            HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${TARGET_URL}" || true)
+            if [ "${HTTP_STATUS}" == "200" ]; then
+              echo "API Javadoc is live (HTTP 200)."
+              exit 0
+            fi
+            echo "Attempt ${i}/36: HTTP ${HTTP_STATUS}, retrying in 5s..."
+            sleep 5
+          done
+
+          echo "::error::Timed out waiting for ${TARGET_URL} to become available."
+          exit 1
+
+  publish-hibernate-docs:
+    name: Publish Hibernate Provider Documentation
+    needs: [release, wait-for-api-docs]
+    uses: ./.github/workflows/gradle-libraries-doc-hibernate.yml
+    with:
+      tag: libs-v${{ needs.release.outputs.api_version }}
+      includeHibernate: true
+      includeHibernateOrm: true
+      releasedApiVersion: ${{ needs.release.outputs.api_version }}
+    secrets: inherit
+    permissions:
+      contents: write

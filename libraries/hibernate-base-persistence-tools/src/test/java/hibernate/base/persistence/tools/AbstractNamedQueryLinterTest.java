@@ -48,6 +48,24 @@ class AbstractNamedQueryLinterTest {
     }
 
     @Test
+    void shouldReportNoDeclarationsWhenScanningPlainEntityClasses() {
+        AtomicReference<AbstractNamedQueryLinter.DeclarationMetadata> metadataRef = new AtomicReference<>();
+        TestNamedQueryLinter linter = new TestNamedQueryLinter(
+            List.of(SampleEntity.class.getName(), OtherEntity.class.getName()),
+            Collections.emptyMap(),
+            getClass().getClassLoader(),
+            (self, diagnostics) -> metadataRef.set(self.scanDeclarations())
+        );
+
+        assertThat(linter.lint()).isEmpty();
+        assertThat(metadataRef.get()).satisfies(metadata -> {
+            assertThat(metadata.hasDeclarations()).isFalse();
+            assertThat(metadata.declaringClassByName()).isEmpty();
+            assertThat(metadata.procedureParametersByName()).isEmpty();
+        });
+    }
+
+    @Test
     void shouldPassValidCamelCaseParametersAndExposeProtectedAccessors() {
         AtomicReference<String> singleFallback = new AtomicReference<>();
         TestNamedQueryLinter linter = new TestNamedQueryLinter(

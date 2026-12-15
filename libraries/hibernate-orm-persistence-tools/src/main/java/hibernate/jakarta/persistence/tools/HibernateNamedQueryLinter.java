@@ -27,7 +27,8 @@ import org.hibernate.boot.registry.BootstrapServiceRegistryBuilder;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
-import org.hibernate.engine.spi.SharedSessionContractImplementor;
+import org.hibernate.query.hql.HqlTranslator;
+import org.hibernate.query.sqm.tree.SqmStatement;
 import org.hibernate.query.sqm.tree.expression.SqmParameter;
 import persistence.tools.LintDiagnostic;
 import persistence.tools.LintSubjectType;
@@ -38,13 +39,17 @@ import java.util.stream.Collectors;
 /**
  * Hibernate ORM&nbsp;6 / Jakarta Persistence implementation of {@link persistence.tools.NamedQueryLinter}.
  *
- * <p>Bootstraps Hibernate ORM&nbsp;6 metadata for the configured entity classes, translates
- * discovered {@code @NamedQuery} and {@code @NamedQueries} declarations with Hibernate's SQM/HQL
- * translator, and resolves {@code @NamedStoredProcedureQuery} and
- * {@code @NamedStoredProcedureQueries} declarations through Hibernate's procedure-call metadata.</p>
+ * <p>Scans configured entity classes via {@link #scanDeclarations()} without initializing them,
+ * skipping Hibernate bootstrap entirely when no named-query or stored-procedure annotations are
+ * present. When declarations exist, it bootstraps an offline Hibernate ORM&nbsp;6
+ * {@code SessionFactory} with bytecode enhancement, caching, and JDBC metadata access disabled,
+ * translates discovered {@code @NamedQuery} and {@code @NamedQueries} declarations directly via
+ * Hibernate's {@link org.hibernate.query.hql.HqlTranslator}, and validates
+ * {@code @NamedStoredProcedureQuery} and {@code @NamedStoredProcedureQueries} definitions through
+ * Hibernate's procedure-call metadata without opening a session.</p>
  *
  * <p>Query translation failures are reported with rule {@code JPQL001}, and failures resolving
- * stored-procedure metadata are reported with {@code JPQL002}; both default to
+ * stored-procedure metadata are reported with rule {@code JPQL002}; both default to
  * {@link persistence.tools.LintSeverity#ERROR}. Non-camelCase parameter names produce
  * {@code JPQL003} warnings, defaulting to {@link persistence.tools.LintSeverity#WARNING}. Callers
  * may override any rule by ID, and {@link persistence.tools.LintSeverity#OFF} suppresses its
@@ -71,7 +76,10 @@ public class HibernateNamedQueryLinter extends AbstractNamedQueryLinter {
     private static final Map<String, Object> INVARIANT_SETTINGS = Map.of(
         AvailableSettings.CONNECTION_PROVIDER, NoOpConnectionProvider.class.getName(),
         AvailableSettings.ALLOW_METADATA_ON_BOOT, "false",
-        AvailableSettings.QUERY_STARTUP_CHECKING, "false"
+        AvailableSettings.QUERY_STARTUP_CHECKING, "false",
+        AvailableSettings.USE_SECOND_LEVEL_CACHE, "false",
+        AvailableSettings.USE_QUERY_CACHE, "false",
+        AvailableSettings.GENERATE_STATISTICS, "false"
     );
 
     private HibernateNamedQueryLinter(List<String> entityClassNames,
@@ -101,7 +109,14 @@ public class HibernateNamedQueryLinter extends AbstractNamedQueryLinter {
     /** {@inheritDoc} */
     @Override
     protected void lintQueries(List<LintDiagnostic> diagnostics) {
-        Map<String, String> declaringClassByQueryName = mapDeclarationsToClasses();
+        DeclarationMetadata declarations = scanDeclarations();
+        if (!declarations.hasDeclarations()) {
+            return;
+        }
+
+        Map<String, String> declaringClassByQueryName = declarations.declaringClassByName();
+        Map<String, List<String>> procParamsByName = declarations.procedureParametersByName();
+
         Map<String, Object> mergedSettings = HibernateUtil.mergeSettings(
             DEFAULT_SETTINGS, getSettings(), INVARIANT_SETTINGS
         );
@@ -122,23 +137,15 @@ public class HibernateNamedQueryLinter extends AbstractNamedQueryLinter {
             try (SessionFactoryImplementor sessionFactory =
                      (SessionFactoryImplementor) metadata.buildSessionFactory()) {
 
-                var queryEngine = sessionFactory.getQueryEngine();
+                HqlTranslator translator = sessionFactory.getQueryEngine().getHqlTranslator();
 
-                // 1. Validate all @NamedQuery definitions discovered by Hibernate
+                // 1. Validate @NamedQuery definitions directly via HqlTranslator (JPQL001 & JPQL003)
                 metadata.visitNamedHqlQueryDefinitions(def -> {
                     String queryName = def.getRegistrationName();
                     String targetClass = declaringClassByQueryName.getOrDefault(queryName, resolveFallbackEntityName());
                     try {
-                        var hqlInterpretation = queryEngine.getInterpretationCache()
-                            .resolveHqlInterpretation(
-                                def.getHqlString(),
-                                null,
-                                queryEngine.getHqlTranslator()
-                            );
-                        if (hqlInterpretation == null) {
-                            throw new IllegalArgumentException("Failed to translate HQL/JPQL query");
-                        }
-                        Set<String> namedParams = hqlInterpretation.getSqmStatement().getSqmParameters().stream()
+                        SqmStatement<?> sqm = translator.translate(def.getHqlString(), Object.class);
+                        Set<String> namedParams = sqm.getSqmParameters().stream()
                             .map(SqmParameter::getName)
                             .filter(Objects::nonNull)
                             .collect(Collectors.toCollection(LinkedHashSet::new));
@@ -151,23 +158,12 @@ public class HibernateNamedQueryLinter extends AbstractNamedQueryLinter {
                     }
                 });
 
-                // 2. Validate all @NamedStoredProcedureQuery definitions discovered by Hibernate
+                // 2. Validate @NamedStoredProcedureQuery definitions without opening a Session (JPQL002 & JPQL003)
                 metadata.visitNamedProcedureCallDefinition(def -> {
                     String procName = def.getRegistrationName();
                     String targetClass = declaringClassByQueryName.getOrDefault(procName, resolveFallbackEntityName());
-                    try (SharedSessionContractImplementor session = sessionFactory.openSession()) {
-                        var memento = def.resolve(sessionFactory);
-                        List<String> procParams = memento.getParameterMementos().stream()
-                            .map(m -> m.resolve(session))
-                            .map(Parameter::getName)
-                            .toList();
-                        checkParameterNaming(targetClass, procName, procParams, diagnostics);
-                    } catch (Exception e) {
-                        String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
-                        diagnostics.add(QueryLintRule.INVALID_STORED_PROCEDURE.diagnostic(
-                            targetClass, LintSubjectType.STORED_PROCEDURE, procName, msg
-                        ));
-                    }
+                    List<String> procParams = procParamsByName.getOrDefault(procName, List.of());
+                    checkParameterNaming(targetClass, procName, procParams, diagnostics);
                 });
             }
         } finally {

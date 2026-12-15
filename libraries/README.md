@@ -16,10 +16,10 @@ By decoupling tooling contracts from specific persistence providers, the core AP
 | Module | Artifact | Version | Description |
 |:---|:---|:---|:---|
 | **`persistence-tools-api`** | `io.github.jpersist.tools:persistence-tools-api` | `4.4.0` | Defines the vendor-agnostic public contracts and Service Provider Interfaces (SPIs): `PersistenceServiceProvider` (shared root), `PersistenceLinter` / `PersistenceLinterFactory` (generic linter base), `EntityModelLinter` / `EntityModelLinterFactory` (entity class linting), `NamedQueryLinter` / `NamedQueryLinterFactory` (named query & stored procedure diagnostic linting), `NamedObjectParser` / `NamedObjectParserFactory` (named query & stored procedure validation; `AutoCloseable`), `SchemaValidator` / `SchemaValidatorFactory` (database schema validation), `SchemaExporter` / `SchemaExporterFactory` (offline DDL schema export), and `Enhancer` / `EnhancerProvider` (bytecode enhancement). Contains no vendor-specific implementation; provider modules are discovered dynamically at runtime via the Java `ServiceLoader` mechanism. |
-| **`hibernate-base-persistence-tools`** | `io.github.jpersist.tools:hibernate-base-persistence-tools` | `1.4.0` | Shared base module for Hibernate implementations. Provides base linting templates (`AbstractEntityModelLinter`, `AbstractNamedQueryLinter`), standard linting rule catalogs (`EntityLintRule`, `QueryLintRule`), common enhancement configuration options (`HibernateEnhancerOption`), and shared reflection, settings merging, severity override, DDL streaming, URL, and class-loading utilities (`HibernateUtil`). Transitively exposes `persistence-tools-api`. |
-| **`hibernate-orm-persistence-tools`** | `io.github.jpersist.tools:hibernate-orm-persistence-tools` | `2.4.0` | Jakarta Persistence (JPA 3.x / `jakarta.*` namespace) reference implementation. Powered by **Hibernate ORM 6** to inspect entity models and named queries for anti-patterns, export offline DDL schema scripts, compile JPQL queries into Semantic Query Model (SQM) trees, validate persistence schemas against a live database, and enhance entity bytecode. |
-| **`hibernate-persistence-tools`** | `io.github.jpersist.tools:hibernate-persistence-tools` | `1.4.0` | Legacy Java Persistence (JPA 2.x / `javax.*` namespace) reference implementation. Powered by **Hibernate 5** to inspect entity models and named queries for anti-patterns, export offline DDL schema scripts, validate JPQL queries using AST query translation, validate database schemas, and enhance entity bytecode. |
-| **`persistence-tools-bom`** | `io.github.jpersist.tools:persistence-tools-bom` | `4.4.0` | Bill of Materials (BOM) for convenient, aligned dependency management across all Persistence Tools modules. |
+| **`hibernate-base-persistence-tools`** | `io.github.jpersist.tools:hibernate-base-persistence-tools` | `1.4.1` | Shared base module for Hibernate implementations. Provides base linting templates (`AbstractEntityModelLinter`, `AbstractNamedQueryLinter`), standard linting rule catalogs (`EntityLintRule`, `QueryLintRule`), common enhancement configuration options (`HibernateEnhancerOption`), and shared reflection, settings merging, severity override, DDL streaming, URL, and class-loading utilities (`HibernateUtil`). Transitively exposes `persistence-tools-api`. |
+| **`hibernate-orm-persistence-tools`** | `io.github.jpersist.tools:hibernate-orm-persistence-tools` | `2.4.1` | Jakarta Persistence (JPA 3.x / `jakarta.*` namespace) reference implementation. Powered by **Hibernate ORM 6** to inspect entity models and named queries for anti-patterns, export offline DDL schema scripts, compile JPQL queries into Semantic Query Model (SQM) trees, validate persistence schemas against a live database, and enhance entity bytecode. |
+| **`hibernate-persistence-tools`** | `io.github.jpersist.tools:hibernate-persistence-tools` | `1.4.1` | Legacy Java Persistence (JPA 2.x / `javax.*` namespace) reference implementation. Powered by **Hibernate 5** to inspect entity models and named queries for anti-patterns, export offline DDL schema scripts, validate JPQL queries using AST query translation, validate database schemas, and enhance entity bytecode. |
+| **`persistence-tools-bom`** | `io.github.jpersist.tools:persistence-tools-bom` | `4.4.1` | Bill of Materials (BOM) for convenient, aligned dependency management across all Persistence Tools modules. |
 
 ---
 
@@ -31,7 +31,7 @@ By decoupling tooling contracts from specific persistence providers, the core AP
 
 ```groovy
 dependencies {
-    implementation platform('io.github.jpersist.tools:persistence-tools-bom:4.4.0')
+    implementation platform('io.github.jpersist.tools:persistence-tools-bom:4.4.1')
 
     // Vendor-agnostic Persistence Tools API
     implementation 'io.github.jpersist.tools:persistence-tools-api'
@@ -45,7 +45,7 @@ dependencies {
 
 ```groovy
 dependencies {
-    implementation platform('io.github.jpersist.tools:persistence-tools-bom:4.4.0')
+    implementation platform('io.github.jpersist.tools:persistence-tools-bom:4.4.1')
 
     // Vendor-agnostic Persistence Tools API
     implementation 'io.github.jpersist.tools:persistence-tools-api'
@@ -143,7 +143,7 @@ for (LintDiagnostic diagnostic : findings) {
 }
 ```
 
-With the Hibernate providers, `JPQL001` and `JPQL002` default to `ERROR`, while `JPQL003` defaults to `WARNING`. The first two report query translation and stored-procedure metadata resolution failures; `JPQL003` reports parameter names that do not follow the provider's camelCase convention. Provider bootstrap failures may throw instead of producing diagnostics. Stored-procedure linting does not check whether a database-side procedure exists or behaves as declared. Mapping a rule to `LintSeverity.OFF` suppresses its findings but does not guarantee that its validation is skipped. Factory settings configure the provider; the `lint` overload configures per-rule reporting.
+With the Hibernate providers, `JPQL001` and `JPQL002` default to `ERROR`, while `JPQL003` defaults to `WARNING`. The first two report query translation and stored-procedure metadata resolution failures; `JPQL003` reports parameter names that do not follow the provider's camelCase convention. When no `@NamedQuery` or `@NamedStoredProcedureQuery` declarations are present on the configured entities, the Hibernate linters short-circuit before bootstrapping Hibernate. Stored-procedure linting validates declaration metadata and parameter naming without opening a session or checking database-side procedure existence. Provider bootstrap failures may throw instead of producing diagnostics. Mapping a rule to `LintSeverity.OFF` suppresses its findings but does not guarantee that its validation is skipped. Factory settings configure the provider; the `lint` overload configures per-rule reporting.
 
 ### 5. Validate named queries & stored procedures
 

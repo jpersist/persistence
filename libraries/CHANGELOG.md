@@ -2,6 +2,20 @@
 
 All notable changes to the **Persistence Tools Libraries** are documented in this file.
 
+## 4.4.1 - 2026-12-15
+
+### 📦 Released Module Versions
+
+| Module | Artifact | Version |
+| :--- | :--- | :--- |
+| **`hibernate-base-persistence-tools`** | `io.github.jpersist.tools:hibernate-base-persistence-tools` | `1.4.1` |
+| **`hibernate-orm-persistence-tools`** | `io.github.jpersist.tools:hibernate-orm-persistence-tools` | `2.4.1` |
+| **`hibernate-persistence-tools`** | `io.github.jpersist.tools:hibernate-persistence-tools` | `1.4.1` |
+| **`persistence-tools-bom`** | `io.github.jpersist.tools:persistence-tools-bom` | `4.4.1` |
+
+### 🚀 Improvements & Performance
+* **Zero-Bootstrap Query Declaration Scanning (`hibernate-base-persistence-tools`, `hibernate-orm-persistence-tools`, `hibernate-persistence-tools`):** Added `AbstractNamedQueryLinter.scanDeclarations()` and `DeclarationMetadata` to discover `@NamedQuery` and `@NamedStoredProcedureQuery` annotations in a single namespace-agnostic reflection pass—skipping Hibernate `SessionFactory` bootstrap entirely when no declarations exist, disabling caches, statistics, and bytecode providers during offline linting, and validating stored procedure parameters without opening a session.
+
 ## 4.4.0 - 2026-12-13
 
 ### 📦 Released Module Versions
