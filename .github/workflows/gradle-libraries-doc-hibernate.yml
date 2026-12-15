@@ -7,10 +7,16 @@ on:
         description: 'Release tag to checkout and publish (e.g., libs-v4.1.0, hibernate-v1.1.0, or hibernate-orm-v2.1.0)'
         required: true
         type: string
-      providerModule:
-        description: 'Provider module when using a unified libs-v* tag'
+      includeHibernate:
+        description: 'Publish Hibernate 5 (Legacy) Javadoc'
         required: false
-        type: string
+        type: boolean
+        default: true
+      includeHibernateOrm:
+        description: 'Publish Hibernate ORM 6 (Modern) Javadoc'
+        required: false
+        type: boolean
+        default: true
       releasedApiVersion:
         description: 'Published Persistence Tools API version for cross-linking'
         required: false
@@ -20,13 +26,16 @@ on:
         required: true
   workflow_dispatch:
     inputs:
-      providerModule:
-        description: 'Select the Hibernate Provider module to document'
-        required: true
-        type: choice
-        options:
-          - 'hibernate-persistence-tools'
-          - 'hibernate-orm-persistence-tools'
+      includeHibernate:
+        description: 'Publish Hibernate 5 (Legacy) Javadoc'
+        required: false
+        type: boolean
+        default: true
+      includeHibernateOrm:
+        description: 'Publish Hibernate ORM 6 (Modern) Javadoc'
+        required: false
+        type: boolean
+        default: true
       tag:
         description: 'Release tag to checkout (defaults to latest matching libs-v* or module release tag)'
         required: false
@@ -47,6 +56,7 @@ jobs:
   deploy:
     name: Deploy Hibernate Provider Documentation to GitHub Pages
     runs-on: ubuntu-latest
+    if: ${{ (inputs.includeHibernate || github.event.inputs.includeHibernate == 'true') || (inputs.includeHibernateOrm || github.event.inputs.includeHibernateOrm == 'true') }}
 
     steps:
       - name: Check out Repository History
@@ -54,18 +64,41 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Resolve Release Tag, Target Module, and Versions
+      - name: Resolve Release Tag, Targets, and Versions
         id: context
         run: |
           ACTIVE_TAG="${{ inputs.tag || github.event.inputs.tag }}"
-          SELECTED_MODULE="${{ inputs.providerModule || github.event.inputs.providerModule }}"
 
           if [ -z "${ACTIVE_TAG}" ] && [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             ACTIVE_TAG="${GITHUB_REF#refs/tags/}"
           fi
 
+          # Determine target flags (handles both boolean workflow_call inputs and string workflow_dispatch inputs)
+          RUN_HIB5="false"
+          RUN_HIB6="false"
+
+          if [[ "${ACTIVE_TAG}" == hibernate-orm-v* ]]; then
+            RUN_HIB6="true"
+          elif [[ "${ACTIVE_TAG}" == hibernate-v* ]]; then
+            RUN_HIB5="true"
+          else
+            if [ "${{ inputs.includeHibernate }}" == "true" ] || [ "${{ github.event.inputs.includeHibernate }}" == "true" ]; then
+              RUN_HIB5="true"
+            fi
+            if [ "${{ inputs.includeHibernateOrm }}" == "true" ] || [ "${{ github.event.inputs.includeHibernateOrm }}" == "true" ]; then
+              RUN_HIB6="true"
+            fi
+          fi
+
+          if [ "${RUN_HIB5}" != "true" ] && [ "${RUN_HIB6}" != "true" ]; then
+            echo "::error::At least one Hibernate provider (includeHibernate or includeHibernateOrm) must be selected."
+            exit 1
+          fi
+
           if [ -z "${ACTIVE_TAG}" ]; then
-            if [ "${SELECTED_MODULE}" == "hibernate-orm-persistence-tools" ]; then
+            if [ "${RUN_HIB5}" == "true" ] && [ "${RUN_HIB6}" == "true" ]; then
+              ACTIVE_TAG=$(git tag -l "libs-v*" | sort -V | tail -n1)
+            elif [ "${RUN_HIB6}" == "true" ]; then
               ACTIVE_TAG=$(git tag -l "libs-v*" "hibernate-orm-v*" | sort -V | tail -n1)
             else
               ACTIVE_TAG=$(git tag -l "libs-v*" "hibernate-v*" | sort -V | tail -n1)
@@ -80,21 +113,11 @@ jobs:
           echo "Checking out release tag: ${ACTIVE_TAG}"
           git checkout "refs/tags/${ACTIVE_TAG}"
 
-          if [[ "${ACTIVE_TAG}" == hibernate-orm-v* ]] || [ "${SELECTED_MODULE}" == "hibernate-orm-persistence-tools" ]; then
-            MODULE_DIR="hibernate-orm-persistence-tools"
-            SUBFOLDER="hibernate-orm"
-            TASK_NAME="aggregateModernHibernateJavadoc"
-          elif [[ "${ACTIVE_TAG}" == hibernate-v* ]] || [ "${SELECTED_MODULE}" == "hibernate-persistence-tools" ]; then
-            MODULE_DIR="hibernate-persistence-tools"
-            SUBFOLDER="hibernate"
-            TASK_NAME="aggregateLegacyHibernateJavadoc"
-          else
-            echo "::error::Cannot determine provider module from tag '${ACTIVE_TAG}'. Please specify providerModule."
-            exit 1
-          fi
+          HIB5_VERSION=$(grep '^version=' libraries/hibernate-persistence-tools/gradle.properties | cut -d'=' -f2)
+          HIB5_VERSION="${HIB5_VERSION%-SNAPSHOT}"
 
-          VERSION=$(grep '^version=' "libraries/${MODULE_DIR}/gradle.properties" | cut -d'=' -f2)
-          VERSION="${VERSION%-SNAPSHOT}"
+          HIB6_VERSION=$(grep '^version=' libraries/hibernate-orm-persistence-tools/gradle.properties | cut -d'=' -f2)
+          HIB6_VERSION="${HIB6_VERSION%-SNAPSHOT}"
 
           if [ -n "${{ inputs.releasedApiVersion || github.event.inputs.releasedApiVersion }}" ]; then
             API_VERSION="${{ inputs.releasedApiVersion || github.event.inputs.releasedApiVersion }}"
@@ -108,9 +131,10 @@ jobs:
             exit 1
           fi
 
-          echo "subfolder=${SUBFOLDER}" >> "$GITHUB_OUTPUT"
-          echo "task_name=${TASK_NAME}" >> "$GITHUB_OUTPUT"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "run_hib5=${RUN_HIB5}" >> "$GITHUB_OUTPUT"
+          echo "run_hib6=${RUN_HIB6}" >> "$GITHUB_OUTPUT"
+          echo "hib5_version=${HIB5_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "hib6_version=${HIB6_VERSION}" >> "$GITHUB_OUTPUT"
           echo "api_version=${API_VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java Development Kit
@@ -125,24 +149,34 @@ jobs:
       - name: Make Gradle Wrapper Executable
         run: chmod +x ./gradlew
 
-      - name: Generate Hibernate Provider Documentation
+      - name: Generate and Stage Selected Hibernate Javadocs
         working-directory: libraries
         run: |
-          TASK_NAME="${{ steps.context.outputs.task_name }}"
           API_VERSION="${{ steps.context.outputs.api_version }}"
-          ../gradlew "${TASK_NAME}" -PuseOnlineJavadoc=true -PreleasedApiVersion="${API_VERSION}"
 
-      - name: Prepare Versioned Site
-        run: |
-          SUBFOLDER="${{ steps.context.outputs.subfolder }}"
-          VERSION="${{ steps.context.outputs.version }}"
+          if [ "${{ steps.context.outputs.run_hib5 }}" == "true" ]; then
+            HIB5_VERSION="${{ steps.context.outputs.hib5_version }}"
+            ../gradlew aggregateLegacyHibernateJavadoc -PuseOnlineJavadoc=true -PreleasedApiVersion="${API_VERSION}"
 
-          mkdir -p "site/tools/${SUBFOLDER}/api/${VERSION}"
-          cp -r "libraries/build/docs/javadoc/${SUBFOLDER}"/* "site/tools/${SUBFOLDER}/api/${VERSION}/"
+            mkdir -p "../site/tools/hibernate/api/${HIB5_VERSION}"
+            cp -r build/docs/javadoc/hibernate/* "../site/tools/hibernate/api/${HIB5_VERSION}/"
 
-          mkdir -p "site/tools/${SUBFOLDER}/api/latest"
-          rm -rf "site/tools/${SUBFOLDER}/api/latest"/*
-          cp -r "site/tools/${SUBFOLDER}/api/${VERSION}"/* "site/tools/${SUBFOLDER}/api/latest/"
+            mkdir -p "../site/tools/hibernate/api/latest"
+            rm -rf ../site/tools/hibernate/api/latest/*
+            cp -r "../site/tools/hibernate/api/${HIB5_VERSION}"/* "../site/tools/hibernate/api/latest/"
+          fi
+
+          if [ "${{ steps.context.outputs.run_hib6 }}" == "true" ]; then
+            HIB6_VERSION="${{ steps.context.outputs.hib6_version }}"
+            ../gradlew aggregateModernHibernateJavadoc -PuseOnlineJavadoc=true -PreleasedApiVersion="${API_VERSION}"
+
+            mkdir -p "../site/tools/hibernate-orm/api/${HIB6_VERSION}"
+            cp -r build/docs/javadoc/hibernate-orm/* "../site/tools/hibernate-orm/api/${HIB6_VERSION}/"
+
+            mkdir -p "../site/tools/hibernate-orm/api/latest"
+            rm -rf ../site/tools/hibernate-orm/api/latest/*
+            cp -r "../site/tools/hibernate-orm/api/${HIB6_VERSION}"/* "../site/tools/hibernate-orm/api/latest/"
+          fi
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4

@@ -1,15 +1,15 @@
-name: Publish Hibernate Base Persistence Tools to Maven Central
+name: Publish Composite Bundle Libraries to Maven Central
 
 on:
   workflow_call:
     inputs:
       tag:
-        description: 'The version tag to checkout and publish (e.g., hibernate-base-v1.0.0)'
-        required: false
+        description: 'The release tag to checkout and publish (e.g., libs-v4.4.1)'
+        required: true
         type: string
-      releasedApiVersion:
-        description: 'Published Persistence Tools API version to link against'
-        required: false
+      modules:
+        description: 'Comma-separated list of module directories to publish (including persistence-tools-bom)'
+        required: true
         type: string
     secrets:
       SONATYPE_USERNAME:
@@ -26,11 +26,11 @@ permissions:
 
 jobs:
   publish:
-    name: Publish Hibernate Base Package
+    name: Publish Bundle Packages from Tag
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out Repository
+      - name: Check out Repository at Release Tag
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
@@ -47,7 +47,7 @@ jobs:
       - name: Make Gradle Wrapper Executable
         run: chmod +x ./gradlew
 
-      - name: Execute Maven Central Publication
+      - name: Execute Maven Central Publication for Selected Modules
         env:
           SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
           SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
@@ -55,27 +55,17 @@ jobs:
           GPG_SIGNING_PASSWORD: ${{ secrets.GPG_SIGNING_PASSWORD }}
         working-directory: libraries
         run: |
-          if [ -n "${{ inputs.tag }}" ]; then
-            PUBLISH_VERSION="${{ inputs.tag }}"
-            PUBLISH_VERSION="${PUBLISH_VERSION#hibernate-base-v}"
-          elif [[ "${GITHUB_REF}" == refs/tags/hibernate-base-v* ]]; then
-            PUBLISH_VERSION="${GITHUB_REF#refs/tags/hibernate-base-v}"
-          else
-            PUBLISH_VERSION=$(grep '^version=' hibernate-base-persistence-tools/gradle.properties | cut -d'=' -f2)
-          fi
+          IFS=',' read -ra MODULES <<< "${{ inputs.modules }}"
+          PUBLISH_TASKS=()
 
-          # Resolve API version from workflow input or clean snapshot suffix from local properties
-          if [ -n "${{ inputs.releasedApiVersion }}" ]; then
-            API_VERSION="${{ inputs.releasedApiVersion }}"
-          else
-            RAW_API=$(grep '^version=' persistence-tools-api/gradle.properties | cut -d'=' -f2)
-            API_VERSION="${RAW_API%-SNAPSHOT}"
-          fi
+          echo "Publishing composite bundle (${{ inputs.tag }}):"
+          for MODULE in "${MODULES[@]}"; do
+            MOD_VER=$(grep '^version=' "${MODULE}/gradle.properties" | cut -d'=' -f2)
+            echo "  - ${MODULE}: ${MOD_VER}"
+            PUBLISH_TASKS+=(":${MODULE}:publish")
+          done
 
-          ../gradlew :hibernate-base-persistence-tools:publish \
-            -Pversion="${PUBLISH_VERSION}" \
-            -PisHibernateRelease \
-            -PreleasedApiVersion="${API_VERSION}"
+          ../gradlew "${PUBLISH_TASKS[@]}"
 
       - name: Finalize Maven Central Deployment
         env:

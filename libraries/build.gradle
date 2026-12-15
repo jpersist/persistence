@@ -78,7 +78,7 @@ void configureModularJavadoc(Javadoc task, List<Project> targetProjects, Project
     task.modularity.inferModulePath = true
 
     // Separate output targets to prevent workspace overlap
-    task.destinationDir = file("${buildDir}/docs/javadoc/${destSubFolder}")
+    task.destinationDir = project.layout.buildDirectory.file("docs/javadoc/${destSubFolder}").get().asFile
 
     // Use the target project (the last one in the list) to resolve overview.html
     def targetProject = targetProjects.last()
@@ -129,8 +129,8 @@ void configureModularJavadoc(Javadoc task, List<Project> targetProjects, Project
         if (targetProjects.size() > 1) {
             def moduleMappings = [
                 "io.github.jpersist.tools.hibernate.base=${project(':hibernate-base-persistence-tools').file('src/main/java')}".toString(),
-                "io.github.jpersist.tools.hibernate=${project(':hibernate-persistence-tools').file('src/main/java')}".toString(),
-                "io.github.jpersist.tools.hibernate.orm=${project(':hibernate-orm-persistence-tools').file('src/main/java')}".toString()
+                "io.github.jpersist.tools.hibernate.orm=${project(':hibernate-orm-persistence-tools').file('src/main/java')}".toString(),
+                "io.github.jpersist.tools.hibernate=${project(':hibernate-persistence-tools').file('src/main/java')}".toString()
             ]
             // Filter mappings to only include modules present in targetProjects
             def activeMappings = moduleMappings.findAll { mapping ->
@@ -199,10 +199,19 @@ tasks.register('aggregateModernHibernateJavadoc', Javadoc) {
 
 tasks.register('aggregateAllJavadocs') {
     group = 'documentation'
-    description = 'Executes all three independent modular Javadoc generation tasks concurrently.'
+    description = 'Executes all independent modular Javadoc generation tasks concurrently.'
 
-    // Bind dependencies to trigger execution of all three standalone targets
+    // Bind dependencies to trigger execution of all standalone targets
     dependsOn tasks.named('aggregateApiJavadoc')
+    dependsOn tasks.named('aggregateLegacyHibernateJavadoc')
+    dependsOn tasks.named('aggregateModernHibernateJavadoc')
+}
+
+tasks.register('aggregateHibernateJavadocs') {
+    group = 'documentation'
+    description = 'Executes Hibernate independent modular Javadoc generation tasks concurrently.'
+
+    // Bind dependencies to trigger execution of Hibernate standalone targets
     dependsOn tasks.named('aggregateLegacyHibernateJavadoc')
     dependsOn tasks.named('aggregateModernHibernateJavadoc')
 }
@@ -215,5 +224,9 @@ tasks.named('aggregateLegacyHibernateJavadoc') {
 }
 
 tasks.named('aggregateModernHibernateJavadoc') {
+    mustRunAfter tasks.named('aggregateApiJavadoc')
+}
+
+tasks.named('aggregateHibernateJavadocs') {
     mustRunAfter tasks.named('aggregateApiJavadoc')
 }
