@@ -22,7 +22,7 @@
 <html>
 <head>
 
-<title>persist.jakarta.gradle.task (jPersist API)</title>
+<title>persist.jakarta.gradle.task (JPersist API)</title>
 <meta name="keywords" content="persist.jakarta.gradle.task package">
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <link rel ="stylesheet" TYPE="text/css" HREF="../../../../stylesheet.css" title="Style">
@@ -31,7 +31,7 @@
 <script type="text/javascript">
 function windowTitle()
 {
-    parent.document.title="persist.jakarta.gradle.task (jPersist API)";
+    parent.document.title="persist.jakarta.gradle.task (JPersist API)";
 }
 </script>
 <noscript>
@@ -101,25 +101,23 @@ function windowTitle()
          containing all discovered JPA entity metadata classes and mapping
          resources to support ahead-of-time (AOT) compilation and reflection.</li>
      <li>persist.jakarta.gradle.task.LintEntityModel &mdash;
-         Inspects compiled JPA entity classes using persistence.tools.EntityModelLinter
-         to detect mapping, structural, and performance anti-patterns at build time.
-         Uses worker isolation (modular JPMS process isolation or classloader
-         isolation) via Gradle's <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html' title='WorkerExecutor'>WorkerExecutor</a> and
-         delegates the actual analysis to
-         persist.jakarta.gradle.worker.EntityModelLintWorker.</li>
+         Inspects compiled JPA entity classes using <a href='https://jpersist.org/plugins/api/null/persistence/tools/EntityModelLinter.html' title='EntityModelLinter'>EntityModelLinter</a>
+         to detect mapping, structural, and performance anti-patterns. Shares
+         task inputs, worker setup, and JSON/SARIF report outputs through
+         <a href='../../../../persist/jakarta/gradle/task/AbstractLintTask.html' title='AbstractLintTask'>AbstractLintTask</a>; the worker writes
+         diagnostics, while attached post-task actions generate SARIF and check
+         <TT>failOnError</TT>.</li>
      <li>persist.jakarta.gradle.task.LintNamedQueries &mdash;
-         Executes a static, compile-time AST verification loop over all
-         <TT>@NamedQuery</TT> and <TT>@NamedStoredProcedureQuery</TT>
-         definitions discovered in the compiled source set output directories.
-         Uses worker isolation (modular JPMS process isolation or classloader
-         isolation) via Gradle's <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkerExecutor.html' title='WorkerExecutor'>WorkerExecutor</a> and
-         delegates the actual analysis to
-         persist.jakarta.gradle.worker.LintNamedQueriesWorker.</li>
+         Performs static compile-time verification of <TT>@NamedQuery</TT> and
+         <TT>@NamedStoredProcedureQuery</TT> definitions through the shared
+         <a href='../../../../persist/jakarta/gradle/task/AbstractLintTask.html' title='AbstractLintTask'>AbstractLintTask</a> pipeline and an
+         isolated persist.jakarta.gradle.worker.LintNamedQueriesWorker.</li>
      <li>persist.jakarta.gradle.task.GeneratePersistenceDDL &mdash;
          Exports offline SQL DDL scripts (<TT>CREATE</TT>, <TT>DROP</TT>, or
          <TT>BOTH</TT>) from compiled JPA entities without requiring a live
          database connection. Uses worker isolation and delegates script
-         generation to persist.jakarta.gradle.worker.SchemaExportWorker.</li>
+         generation to persist.jakarta.gradle.worker.SchemaExportWorker;
+         a post-task action can apply the configured delimiter and header comment.</li>
  </ul><DL><DT><B>since:</B></DT><DD>1.1.0</DD></DL><DL><DT><B>see:</B></DT><DD>persist.jakarta.gradle.task.delegate</DD></DL><DL><DT><B>see:</B></DT><DD>persist.jakarta.gradle.task.registry</DD></DL>
  
  </div>
@@ -140,6 +138,15 @@ function windowTitle()
                         <th class="colFirst" scope="col">Class</th>
                         <th class="colLast" scope="col">Description</th>
                     </tr>
+<tr class="altColor">
+                            <td class="colOne">
+                                <strong><a href="AbstractLintTask.html" title="class in persist/jakarta/gradle/task">
+                                    AbstractLintTask
+                                </a></strong>
+                            </td>
+                            <td>Base cacheable Gradle task for static compile-time JPA linting tasks
+ (<a href='../../../../persist/jakarta/gradle/task/LintEntityModel.html' title='LintEntityModel'>LintEntityModel</a> and <a href='../../../../persist/jakarta/gradle/task/LintNamedQueries.html' title='LintNamedQueries'>LintNamedQueries</a>).</td>
+                        </tr>
 <tr class="altColor">
                             <td class="colOne">
                                 <strong><a href="GenerateJPAGraalVMMetadata.html" title="class in persist/jakarta/gradle/task">
@@ -165,7 +172,7 @@ function windowTitle()
                                     LintEntityModel
                                 </a></strong>
                             </td>
-                            <td>Cacheable Gradle task that inspects compiled JPA entity classes via persistence.tools.EntityModelLinter
+                            <td>Cacheable Gradle task that inspects compiled JPA entity classes via <a href='https://jpersist.org/plugins/api/null/persistence/tools/EntityModelLinter.html' title='EntityModelLinter'>EntityModelLinter</a>
  to detect mapping, structural, and performance anti-patterns at build time.</td>
                         </tr>
 <tr class="altColor">
@@ -174,8 +181,9 @@ function windowTitle()
                                     LintNamedQueries
                                 </a></strong>
                             </td>
-                            <td>Executes a static, compile-time AST verification loop over all<DL><DT><B>NamedQuery:</B></DT><DD>definitions
- discovered inside the compiled source set output directories.</DD></DL> </td>
+                            <td>Cacheable Gradle task that performs static compile-time validation of JPA
+ <CODE>@NamedQuery</CODE> and <CODE>@NamedStoredProcedureQuery</CODE> definitions through
+ an isolated linter worker and the shared <a href='../../../../persist/jakarta/gradle/task/AbstractLintTask.html' title='AbstractLintTask'>AbstractLintTask</a> pipeline.</td>
                         </tr>
 <tr class="altColor">
                             <td class="colOne">
@@ -232,7 +240,7 @@ function windowTitle()
         </ul>
     </div>
 
-    <div class="aboutLanguage"><em>Copyright &copy; jPersist contributors. All rights reserved.</em></div>
+    <div class="aboutLanguage"><em>Copyright &copy; JPersist contributors. All rights reserved.</em></div>
     <a name="skip-navbar_bottom">
         <!--   -->
     </a></div>

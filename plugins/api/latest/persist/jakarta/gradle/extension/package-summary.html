@@ -22,7 +22,7 @@
 <html>
 <head>
 
-<title>persist.jakarta.gradle.extension (jPersist API)</title>
+<title>persist.jakarta.gradle.extension (JPersist API)</title>
 <meta name="keywords" content="persist.jakarta.gradle.extension package">
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <link rel ="stylesheet" TYPE="text/css" HREF="../../../../stylesheet.css" title="Style">
@@ -31,7 +31,7 @@
 <script type="text/javascript">
 function windowTitle()
 {
-    parent.document.title="persist.jakarta.gradle.extension (jPersist API)";
+    parent.document.title="persist.jakarta.gradle.extension (JPersist API)";
 }
 </script>
 <noscript>
@@ -90,9 +90,9 @@ function windowTitle()
          transformer output properties for formatting the generated descriptor,
          and a container of named persistence-unit configurations.</li>
      <li>persist.jakarta.gradle.extension.PersistenceUnitExtension &mdash;
-         Per-unit configuration attributes such as provider, transaction type,
-         data source, mapping files, JPA properties, and an <TT>enabled</TT>
-         flag to skip generation of individual persistence units.</li>
+         Per-unit configuration attributes such as provider, optional transaction
+         type, data source, mapping files, explicit managed classes, JPA properties,
+         and an <TT>enabled</TT> flag to skip generation of individual persistence units.</li>
      <li><a href='../../../../persist/jakarta/gradle/extension/ValidationExtension.html' title='ValidationExtension'>ValidationExtension</a> &mdash;
          Optional JDBC connection properties (URL, driver, user, password)
          used by the schema validation task. Defaults to an in-memory H2
@@ -103,18 +103,22 @@ function windowTitle()
          connection properties inside the <TT>validation.tenants</TT>
          container.</li>
      <li><a href='../../../../persist/jakarta/gradle/extension/LinterExtension.html' title='LinterExtension'>LinterExtension</a> &mdash;
-         Configuration options for static compile-time <TT>@NamedQuery</TT> and
-         entity model anti-pattern linters, including toggles for enabling
-         the linter, failing the build on errors, suppressing warnings, and
-         rule allow-list and suppression filters.</li>
+         Configuration options for static compile-time named-query, stored
+         procedure, and entity model linters, including rule allow- and deny-lists,
+         per-rule severity overrides, warning filtering, optional SARIF reports, and a
+         post-report failure check controlled by <TT>failOnError</TT>.</li>
      <li><a href='../../../../persist/jakarta/gradle/extension/DDLExtension.html' title='DDLExtension'>DDLExtension</a> &mdash;
          Configuration options for offline SQL DDL script generation,
-         including target database dialects, root destination directory,
-         per-action script output settings, and global vendor-specific settings.</li>
+         including target database dialects, output paths, global delimiter and
+         header comment defaults, and vendor-specific settings.</li>
+     <li>persist.jakarta.gradle.extension.DDLActionContainer &mdash;
+         Nested DSL builder for registering <TT>create</TT>, <TT>drop</TT>, and
+         <TT>both</TT> DDL actions.</li>
      <li>persist.jakarta.gradle.extension.DDLActionSpec &mdash;
          Configuration specification for individual DDL export actions
          (<TT>create</TT>, <TT>drop</TT>, or <TT>both</TT>), including customized
-         output file names and action-specific setting overrides.</li>
+         output file names, delimiter and header-comment overrides, and
+         action-specific settings that take precedence over global settings.</li>
  </ul><DL><DT><B>since:</B></DT><DD>1.1.0</DD></DL>
  
  </div>
@@ -122,32 +126,6 @@ function windowTitle()
 
 <div class="contentContainer">
 
-
-    <div class="summary">
-        <ul class="blockList">
-            <li class="blockList">
-                <table border="0" cellpadding="3" cellspacing="0" summary="Interface Summary">
-                    <caption><span>Interface Summary</span><span class="tabEnd">&nbsp;</span></caption>
-                    <tbody>
-                    <tr>
-                        <th class="colFirst" scope="col">Interface</th>
-                        <th class="colLast" scope="col">Description</th>
-                    </tr>
-<tr class="altColor">
-                            <td class="colOne">
-                                <strong><a href="LinterExtension.html" title="class in persist/jakarta/gradle/extension">
-                                    LinterExtension
-                                </a></strong>
-                            </td>
-                            <td>Named DSL extension for managing static compile-time query and entity model verification linters.</td>
-                        </tr>
-
-                    </tbody>
-                </table>
-            </li>
-            </ul>
-        </div>
-    
 
 
 
@@ -161,6 +139,15 @@ function windowTitle()
                         <th class="colFirst" scope="col">Class</th>
                         <th class="colLast" scope="col">Description</th>
                     </tr>
+<tr class="altColor">
+                            <td class="colOne">
+                                <strong><a href="DDLActionContainer.html" title="class in persist/jakarta/gradle/extension">
+                                    DDLActionContainer
+                                </a></strong>
+                            </td>
+                            <td>DSL container exposing <CODE>create</CODE>, <CODE>drop</CODE>, and <CODE>both</CODE> action
+ registration methods exclusively inside a <CODE>ddl { actions { ... </CODE> }} block.</td>
+                        </tr>
 <tr class="altColor">
                             <td class="colOne">
                                 <strong><a href="DDLActionSpec.html" title="class in persist/jakarta/gradle/extension">
@@ -179,11 +166,13 @@ function windowTitle()
                         </tr>
 <tr class="altColor">
                             <td class="colOne">
-                                <strong><a href="DDLExtension.Actions.html" title="class in persist/jakarta/gradle/extension">
-                                    DDLExtension.Actions
+                                <strong><a href="LinterExtension.html" title="class in persist/jakarta/gradle/extension">
+                                    LinterExtension
                                 </a></strong>
                             </td>
-                            <td>Container block configuring per-action DDL script outputs and optional base subdirectory.</td>
+                            <td>Named DSL extension for configuring static compile-time named-query, stored
+ procedure, and entity model linters, including rule filters, severity overrides,
+ and optional SARIF reports.</td>
                         </tr>
 <tr class="altColor">
                             <td class="colOne">
@@ -257,7 +246,7 @@ function windowTitle()
         </ul>
     </div>
 
-    <div class="aboutLanguage"><em>Copyright &copy; jPersist contributors. All rights reserved.</em></div>
+    <div class="aboutLanguage"><em>Copyright &copy; JPersist contributors. All rights reserved.</em></div>
     <a name="skip-navbar_bottom">
         <!--   -->
     </a></div>

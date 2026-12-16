@@ -524,6 +524,23 @@ table.CodeRay td.code{padding:0 0 0 .75em}
 .CodeRay .change .change{color:#66f}
 .CodeRay .head .head{color:#f4f}
 </style>
+<!--
+  ~ Copyright 2024-2026 JPersist
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
 .hidden {
     display: none;
@@ -605,7 +622,7 @@ $(addBlockSwitches);
 <div id="header">
 <h1>Configuration</h1>
 <div class="details">
-<span id="revnumber">version 1.11.0</span>
+<span id="revnumber">version 1.12.0</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -620,8 +637,9 @@ $(addBlockSwitches);
 <li><a href="#jpa-version-selection">2. JPA Version Selection</a></li>
 <li><a href="#java-platform-module-system">3. Java Platform Module System (JPMS)</a></li>
 <li><a href="#persistence-tools-version-overrides">4. Persistence Tools Platform &amp; Version Overrides</a></li>
-<li><a href="#gradle-configuration-cache">5. Gradle Configuration Cache</a></li>
-<li><a href="#ide-integration">6. IDE Integration</a></li>
+<li><a href="#gradle-build-cache">5. Gradle Build Cache</a></li>
+<li><a href="#gradle-configuration-cache">6. Gradle Configuration Cache</a></li>
+<li><a href="#ide-integration">7. IDE Integration</a></li>
 </ul>
 </div>
 </div>
@@ -647,7 +665,7 @@ Use the <code>jarFile</code> dependency configuration together with DSL jar-file
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
     id <span class="string"><span class="delimiter">'</span><span class="content">base</span><span class="delimiter">'</span></span>
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span> apply <span class="predefined-constant">false</span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.hibernate-persistence</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.12.0</span><span class="delimiter">'</span></span> apply <span class="predefined-constant">false</span>
 }
 
 subprojects {
@@ -662,7 +680,7 @@ subprojects {
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
     base
-    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.11.0&quot; apply false
+    id(&quot;io.github.jpersist.hibernate-persistence&quot;) version &quot;1.12.0&quot; apply false
 }
 
 subprojects {
@@ -863,7 +881,7 @@ The tasks execute in-process using <code>classLoaderIsolation</code>, avoiding p
 </ul>
 </div>
 <div class="paragraph">
-<p>In addition, persistence service provider interfaces (such as <code>SchemaValidatorFactory</code>, <code>SchemaExporterFactory</code>, <code>EntityModelLinterFactory</code>, and <code>NamedObjectParserFactory</code>) are resolved via <code>PersistenceServiceResolver</code>, which seamlessly discovers providers from either the JPMS boot layer (<code>ModuleLayer.boot()</code>) in modular environments or the current thread context classloader.</p>
+<p>In addition, persistence service provider interfaces (such as <code>SchemaValidatorFactory</code>, <code>SchemaExporterFactory</code>, <code>EntityModelLinterFactory</code>, and <code>NamedQueryLinterFactory</code>) are resolved via <code>PersistenceServiceResolver</code>, which seamlessly discovers providers from either the JPMS boot layer (<code>ModuleLayer.boot()</code>) in modular environments or the current thread context classloader.</p>
 </div>
 <div class="admonitionblock tip">
 <table>
@@ -886,10 +904,10 @@ If a modularized persistence module applies a model generator plugin, it must ei
 <p><em>Since 1.10.0</em></p>
 </div>
 <div class="paragraph">
-<p>JPersist aligns by default with the <code>io.github.jpersist.tools:persistence-tools-bom</code> platform version <code>4.3.0</code>, which provides modular Hibernate tooling, schema exporters, and AST linters.</p>
+<p>JPersist aligns by default with the <code>io.github.jpersist.tools:persistence-tools-bom</code> platform version <code>4.4.1</code>, which provides modular Hibernate tooling, schema exporters, named-query and stored-procedure linting, and entity-model linting.</p>
 </div>
 <div class="paragraph">
-<p>In enterprise or testing environments where a custom or patched Persistence Tools version is needed, you can dynamically override the tooling BOM version without modifying build scripts:</p>
+<p>In enterprise or testing environments where a compatible older, custom, or patched Persistence Tools version is needed, you can dynamically override the tooling BOM version without modifying build scripts:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -917,7 +935,34 @@ If a modularized persistence module applies a model generator plugin, it must ei
 </div>
 </div>
 <div class="sect1">
-<h2 id="gradle-configuration-cache">5. Gradle Configuration Cache</h2>
+<h2 id="gradle-build-cache">5. Gradle Build Cache</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Several core Jakarta plugin tasks declare their inputs and outputs and are cacheable. Gradle can reuse their outputs from a local or remote build cache when the declared inputs match:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>processPersistenceDescriptor</code></p>
+</li>
+<li>
+<p>The per-dialect and per-action <code>generatePersistenceDDL</code> tasks</p>
+</li>
+<li>
+<p><code>generateJPAGraalVMMetadata</code></p>
+</li>
+<li>
+<p><code>lintEntityModel</code> and <code>lintNamedQueries</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><code>validatePersistenceSchema</code> is deliberately not cacheable because it validates database state at execution time. Cacheability makes a task eligible for reuse; it does not guarantee a cache hit, and a build cache must be configured to share outputs between builds or machines.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="gradle-configuration-cache">6. Gradle Configuration Cache</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>All JPersist plugins are fully compatible with Gradle&#8217;s Configuration Cache.
@@ -926,7 +971,7 @@ No special configuration is required — the plugins use lazy <code>Property</co
 </div>
 </div>
 <div class="sect1">
-<h2 id="ide-integration">6. IDE Integration</h2>
+<h2 id="ide-integration">7. IDE Integration</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>JPersist automatically hooks into Buildship (Eclipse) and IntelliJ IDEA project synchronization.
@@ -937,8 +982,8 @@ Generated source directories for metamodel classes are registered as source root
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 1.11.0<br>
-Last updated 2026-12-07 19:41:53 UTC
+Version 1.12.0<br>
+Last updated 2026-12-16 13:30:48 UTC
 </div>
 </div>
 </body>

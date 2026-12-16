@@ -524,6 +524,23 @@ table.CodeRay td.code{padding:0 0 0 .75em}
 .CodeRay .change .change{color:#66f}
 .CodeRay .head .head{color:#f4f}
 </style>
+<!--
+  ~ Copyright 2024-2026 JPersist
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
 .hidden {
     display: none;
@@ -605,7 +622,7 @@ $(addBlockSwitches);
 <div id="header">
 <h1>Jakarta Persistence Plugin</h1>
 <div class="details">
-<span id="revnumber">version 1.11.0</span>
+<span id="revnumber">version 1.12.0</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -668,7 +685,7 @@ $(addBlockSwitches);
 </div>
 <div class="paragraph">
 <p>The <code>io.github.jpersist.jpa</code> plugin is the core implementation of the JPersist plugin suite and facilitates the integration of provider platform plugins such as EclipseLink, Hibernate, and OpenJPA.
-It automatically applies the <code>java</code> plugin, registers a <code>persistence</code> DSL extension, and creates per-source-set tasks for descriptor generation, schema validation, offline SQL DDL generation, GraalVM native image metadata generation, compile-time entity model anti-pattern linting, and static compile-time named query linting.</p>
+It automatically applies the <code>java</code> plugin, registers a <code>persistence</code> DSL extension, and creates per-source-set tasks for descriptor generation, schema validation, offline SQL DDL generation, GraalVM native image metadata generation, compile-time entity model anti-pattern linting, and static named-query and stored-procedure linting.</p>
 </div>
 </div>
 </div>
@@ -679,7 +696,7 @@ It automatically applies the <code>java</code> plugin, registers a <code>persist
 <div class="title">Groovy</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="groovy">plugins {
-    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.11.0</span><span class="delimiter">'</span></span>
+    id <span class="string"><span class="delimiter">'</span><span class="content">io.github.jpersist.jpa</span><span class="delimiter">'</span></span> version <span class="string"><span class="delimiter">'</span><span class="content">1.12.0</span><span class="delimiter">'</span></span>
 }</code></pre>
 </div>
 </div>
@@ -687,7 +704,7 @@ It automatically applies the <code>java</code> plugin, registers a <code>persist
 <div class="title">Kotlin</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="kotlin">plugins {
-    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.11.0&quot;
+    id(&quot;io.github.jpersist.jpa&quot;) version &quot;1.12.0&quot;
 }</code></pre>
 </div>
 </div>
@@ -872,7 +889,7 @@ The plugin automatically creates one entry per source set (e.g. <code>main</code
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>linter</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>LinterExtension</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>see below</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Nested configuration for compile-time JPA entity model anti-pattern and static <code>@NamedQuery</code> analysis linters.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nested configuration for compile-time JPA entity model, named-query, and stored-procedure linting.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>outputProperties</code></p></td>
@@ -962,8 +979,8 @@ The plugin automatically creates one entry per source set (e.g. <code>main</code
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>transactionType</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;String&gt;</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"RESOURCE_LOCAL"</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The JPA transaction type (<code>RESOURCE_LOCAL</code> or <code>JTA</code>).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>unset</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional JPA transaction type (<code>RESOURCE_LOCAL</code> or <code>JTA</code>). When set, it is emitted or overrides the template attribute; when unset, generation omits the attribute and merging preserves the template value.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>description</code></p></td>
@@ -996,6 +1013,12 @@ The plugin automatically creates one entry per source set (e.g. <code>main</code
 <td class="tableblock halign-left valign-top"><p class="tableblock">A list of ORM mapping file paths to include in the persistence unit.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>classNames</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ListProperty&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>[]</code> <em>(empty)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Explicit fully qualified managed class names to emit as <code>&lt;class&gt;</code> elements. During a merge, these are combined with existing template classes and, when enabled, discovered classes. <em>(Since 1.12.0)</em></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>jarFileMappings</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>MapProperty&lt;String, String&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>empty</em></p></td>
@@ -1011,7 +1034,7 @@ The plugin automatically creates one entry per source set (e.g. <code>main</code
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>includeAllClasses</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;Boolean&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Whether all discovered entity classes should be included automatically.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether discovered entity classes should be included automatically. Setting this to <code>false</code> does not remove existing template classes or explicit <code>classNames</code> entries.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sharedCacheMode</code></p></td>
@@ -1294,7 +1317,7 @@ All properties default to an in-memory H2 database whose name is derived from th
 <p><em>Since 1.6.0</em></p>
 </div>
 <div class="paragraph">
-<p>Configures both compile-time JPA entity model anti-pattern linting (<code>lintEntityModel</code>) and static <code>@NamedQuery</code> AST verification (<code>lintNamedQueries</code>).</p>
+<p>Configures compile-time JPA entity model linting (<code>lintEntityModel</code>) and static named-query and stored-procedure analysis (<code>lintNamedQueries</code>).</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -1316,13 +1339,13 @@ All properties default to an in-memory H2 database whose name is derived from th
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;Boolean&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Whether static <code>@NamedQuery</code> and entity model analysis tasks should execute.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether named-query, stored-procedure, and entity model analysis tasks should execute.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>failOnError</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;Boolean&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Whether discovering a query syntax error or entity model anti-pattern immediately fails the Gradle build. When <code>false</code>, errors are logged as warnings.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether the post-report check fails the Gradle build when a lint JSON report contains errors. When <code>false</code>, the check logs the error count as a warning; diagnostic severities are unchanged.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ignoreWarnings</code></p></td>
@@ -1334,19 +1357,31 @@ All properties default to an in-memory H2 database whose name is derived from th
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>includedRules</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>SetProperty&lt;String&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>[]</code> <em>(empty)</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Optional allow-list of specific entity model lint rule IDs to enforce (e.g. <code>['JPA001', 'JPA002']</code>). When empty, all rules are active. <em>(Since 1.10.0)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional allow-list of rule IDs to enforce for named-query and entity model linting (e.g. <code>['JPA001', 'JPA-Q002']</code>). When empty, all rules are active. <em>(Since 1.10.0)</em></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>excludedRules</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>SetProperty&lt;String&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>[]</code> <em>(empty)</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Optional set of rule IDs to suppress during entity model linting (e.g. <code>['JPA003', 'JPA007']</code>). <em>(Since 1.10.0)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional set of rule IDs to suppress during named-query and entity model linting (e.g. <code>['JPA003', 'JPA-Q007']</code>). <em>(Since 1.10.0)</em></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>settings</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>MapProperty&lt;String, Object&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>empty</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Vendor-specific configuration settings forwarded to the underlying <code>NamedObjectParserFactory</code> and <code>EntityModelLinterFactory</code> (e.g. <code>hibernate.dialect</code>, <code>hibernate.jpa.compliance.query</code>, or naming strategies). <em>(Since 1.9.0)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vendor-specific configuration settings forwarded to the underlying <code>NamedQueryLinterFactory</code> and <code>EntityModelLinterFactory</code> (e.g. <code>hibernate.dialect</code>, <code>hibernate.jpa.compliance.query</code>, or naming strategies). <em>(Since 1.9.0)</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>severityOverrides</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MapProperty&lt;String, String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>empty</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Per-rule severity overrides keyed by rule ID. Accepted values are <code>ERROR</code>, <code>WARNING</code>, <code>INFO</code>, and <code>OFF</code> (case-insensitive); <code>OFF</code> suppresses diagnostics for that rule. <em>(Since 1.12.0)</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sarifEnabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;Boolean&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether the lint tasks emit SARIF 2.1.0 reports alongside their JSON reports. <em>(Since 1.12.0)</em></p></td>
 </tr>
 </tbody>
 </table>
@@ -1361,6 +1396,8 @@ All properties default to an in-memory H2 database whose name is derived from th
             ignoreWarnings = <span class="predefined-constant">false</span>
             includedRules = [<span class="string"><span class="delimiter">'</span><span class="content">JPA001</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">JPA002</span><span class="delimiter">'</span></span>]
             excludedRules = [<span class="string"><span class="delimiter">'</span><span class="content">JPA005</span><span class="delimiter">'</span></span>]
+            severityOverrides = [<span class="string"><span class="delimiter">'</span><span class="content">JPA001</span><span class="delimiter">'</span></span>: <span class="string"><span class="delimiter">'</span><span class="content">WARNING</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">JPA-Q002</span><span class="delimiter">'</span></span>: <span class="string"><span class="delimiter">'</span><span class="content">OFF</span><span class="delimiter">'</span></span>]
+            sarifEnabled = <span class="predefined-constant">true</span>
             settings = [
                 <span class="string"><span class="delimiter">'</span><span class="content">hibernate.dialect</span><span class="delimiter">'</span></span>: <span class="string"><span class="delimiter">'</span><span class="content">org.hibernate.dialect.PostgreSQLDialect</span><span class="delimiter">'</span></span>,
                 <span class="string"><span class="delimiter">'</span><span class="content">hibernate.jpa.compliance.query</span><span class="delimiter">'</span></span>: <span class="string"><span class="delimiter">'</span><span class="content">false</span><span class="delimiter">'</span></span>
@@ -1381,12 +1418,18 @@ All properties default to an in-memory H2 database whose name is derived from th
             ignoreWarnings.set(false)
             includedRules.set(setOf(&quot;JPA001&quot;, &quot;JPA002&quot;))
             excludedRules.set(setOf(&quot;JPA005&quot;))
+            severityOverrides.put(&quot;JPA001&quot;, &quot;WARNING&quot;)
+            severityOverrides.put(&quot;JPA-Q002&quot;, &quot;OFF&quot;)
+            sarifEnabled.set(true)
             settings.put(&quot;hibernate.dialect&quot;, &quot;org.hibernate.dialect.PostgreSQLDialect&quot;)
             settings.put(&quot;hibernate.jpa.compliance.query&quot;, &quot;false&quot;)
         }
     }
 }</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>Both lint tasks write their JSON diagnostics first. When <code>sarifEnabled</code> is <code>true</code> (the default), a post-task action then writes a SARIF 2.1.0 report; a separate post-report check applies <code>failOnError</code>. Setting <code>failOnError = false</code> does not downgrade or remove error diagnostics from either report.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1432,8 +1475,20 @@ All properties default to an in-memory H2 database whose name is derived from th
 <td class="tableblock halign-left valign-top"><p class="tableblock">Optional relative sub-folder placed under <code>&lt;outputDir&gt;/&lt;dialect&gt;/</code> (e.g. <code>baseDir = 'schema'</code> produces <code>build/generated/ddl/main/postgres/schema/create.sql</code>).</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delimiter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>none</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional default SQL statement delimiter. An action-specific delimiter takes precedence. <em>(Since 1.12.0)</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>headerComment</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>none</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional default SQL header comment. Plain lines are prefixed with <code>--</code>; an action-specific header takes precedence. <em>(Since 1.12.0)</em></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>actions</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Actions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DDLActionContainer</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>see below</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Container for configuring per-action output options (<code>create</code>, <code>drop</code>, <code>both</code>).</p></td>
 </tr>
@@ -1543,10 +1598,22 @@ All properties default to an in-memory H2 database whose name is derived from th
 <td class="tableblock halign-left valign-top"><p class="tableblock">The output SQL script file name.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delimiter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>none</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional action-specific statement delimiter, overriding the global <code>ddl.delimiter</code>. <em>(Since 1.12.0)</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>headerComment</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>none</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional action-specific SQL header comment, overriding the global <code>ddl.headerComment</code>. <em>(Since 1.12.0)</em></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>settings</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>MapProperty&lt;String, Object&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>empty</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Action-specific vendor settings forwarded to <code>SchemaExporterFactory</code> (overrides global <code>ddl.settings</code>).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Action-specific vendor settings forwarded to <code>SchemaExporterFactory</code>; values override matching keys in global <code>ddl.settings</code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1558,10 +1625,15 @@ All properties default to an in-memory H2 database whose name is derived from th
         ddl {
             dialects = [<span class="string"><span class="delimiter">'</span><span class="content">postgres</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">oracle</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">h2</span><span class="delimiter">'</span></span>]
             baseDir = <span class="string"><span class="delimiter">'</span><span class="content">schema</span><span class="delimiter">'</span></span>
+            delimiter = <span class="string"><span class="delimiter">'</span><span class="content">GO</span><span class="delimiter">'</span></span>
+            headerComment = <span class="string"><span class="delimiter">'</span><span class="content">Generated by the build; review before applying.</span><span class="delimiter">'</span></span>
 
             actions {
                 create {
                     fileName = <span class="string"><span class="delimiter">'</span><span class="content">create-tables.sql</span><span class="delimiter">'</span></span>
+                    delimiter = <span class="string"><span class="delimiter">'</span><span class="content">/</span><span class="delimiter">'</span></span>
+                    headerComment = <span class="string"><span class="delimiter">'</span><span class="content">Create schema</span><span class="delimiter">'</span></span>
+                    settings = [<span class="string"><span class="delimiter">'</span><span class="content">hibernate.format_sql</span><span class="delimiter">'</span></span>: <span class="string"><span class="delimiter">'</span><span class="content">true</span><span class="delimiter">'</span></span>]
                 }
                 drop {
                     fileName = <span class="string"><span class="delimiter">'</span><span class="content">drop-tables.sql</span><span class="delimiter">'</span></span>
@@ -1572,7 +1644,7 @@ All properties default to an in-memory H2 database whose name is derived from th
             }
 
             settings = [
-                <span class="string"><span class="delimiter">'</span><span class="content">hibernate.format_sql</span><span class="delimiter">'</span></span>: <span class="string"><span class="delimiter">'</span><span class="content">true</span><span class="delimiter">'</span></span>
+                <span class="string"><span class="delimiter">'</span><span class="content">hibernate.format_sql</span><span class="delimiter">'</span></span>: <span class="string"><span class="delimiter">'</span><span class="content">false</span><span class="delimiter">'</span></span>
             ]
         }
     }
@@ -1587,10 +1659,15 @@ All properties default to an in-memory H2 database whose name is derived from th
         ddl {
             dialects.set(setOf(&quot;postgres&quot;, &quot;oracle&quot;, &quot;h2&quot;))
             baseDir.set(&quot;schema&quot;)
+            delimiter.set(&quot;GO&quot;)
+            headerComment.set(&quot;Generated by the build; review before applying.&quot;)
 
             actions {
                 create {
                     fileName.set(&quot;create-tables.sql&quot;)
+                    delimiter.set(&quot;/&quot;)
+                    headerComment.set(&quot;Create schema&quot;)
+                    settings.put(&quot;hibernate.format_sql&quot;, &quot;true&quot;)
                 }
                 drop {
                     fileName.set(&quot;drop-tables.sql&quot;)
@@ -1600,7 +1677,7 @@ All properties default to an in-memory H2 database whose name is derived from th
                 }
             }
 
-            settings.put(&quot;hibernate.format_sql&quot;, &quot;true&quot;)
+            settings.put(&quot;hibernate.format_sql&quot;, &quot;false&quot;)
         }
     }
 }</code></pre>
@@ -1799,7 +1876,7 @@ No additional configuration is needed — the plugin detects the legacy version 
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Merge mode:</strong> When a user-provided <code>src/main/resources/META-INF/persistence.xml</code> (or custom <code>sourceFile</code>) exists, the task parses it, applies extension-defined overrides (provider, data source, properties), injects resolved <code>&lt;class&gt;</code> and <code>&lt;jar-file&gt;</code> entries, and writes the result to the destination directory.</p>
+<p><strong>Merge mode:</strong> When a user-provided <code>src/main/resources/META-INF/persistence.xml</code> (or custom <code>sourceFile</code>) exists, the task preserves existing template class entries, adds explicitly configured <code>classNames</code>, and adds discovered classes only when <code>includeAllClasses</code> is enabled. Classes are de-duplicated and sorted. An explicitly configured <code>transactionType</code> overrides the template attribute; if unset, the template value is preserved. Resolved <code>&lt;jar-file&gt;</code> entries replace the template entries when any are configured.</p>
 </li>
 <li>
 <p><strong>Generate mode:</strong> When no source descriptor is present, the task builds a complete <code>persistence.xml</code> from scratch using the DSL configuration.</p>
@@ -2123,7 +2200,7 @@ The task depends on <code>sourceSet.classesTaskName</code> so that entity analys
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>failOnError</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;Boolean&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Whether discovering an entity model anti-pattern error immediately fails the Gradle build. When <code>false</code>, errors are logged as warnings.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether the post-report check fails the build when the JSON report contains errors. When <code>false</code>, the check logs the error count as a warning; diagnostic severities are unchanged.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ignoreWarnings</code></p></td>
@@ -2150,10 +2227,22 @@ The task depends on <code>sourceSet.classesTaskName</code> so that entity analys
 <td class="tableblock halign-left valign-top"><p class="tableblock">Fully qualified class names of discovered JPA entity classes to inspect.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>referencedEntityClasses</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ListProperty&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from <code>jarFile</code> config</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional list of external JPA managed class names discovered from <code>jarFile</code> dependencies so cross-module entity associations resolve cleanly during linting. <em>(Since 1.12.0)</em></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>settings</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>MapProperty&lt;String, Object&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>from extension</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Vendor-specific configuration settings forwarded to the underlying <code>EntityModelLinterFactory</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>severityOverrides</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MapProperty&lt;String, String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from extension</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Per-rule severity overrides keyed by rule ID (<code>ERROR</code>, <code>WARNING</code>, <code>INFO</code>, or <code>OFF</code>). <em>(Since 1.12.0)</em></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>classesDir</code></p></td>
@@ -2172,6 +2261,12 @@ The task depends on <code>sourceSet.classesTaskName</code> so that entity analys
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>RegularFileProperty</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>build/reports/persistence/lintEntityModel-report.json</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The output JSON file containing execution metrics and detailed rule violation diagnostics from the entity model lint analysis pass.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sarifReportFile</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>RegularFileProperty</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>build/reports/persistence/lintEntityModel.sarif</code> <em>(when enabled)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional SARIF 2.1.0 report output; enabled by default through <code>persistence.&lt;sourceSet&gt;.linter.sarifEnabled</code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2198,8 +2293,8 @@ The task is automatically skipped when the linter is disabled via <code>persiste
 <strong>Type:</strong> <code>LintNamedQueries</code></p>
 </div>
 <div class="paragraph">
-<p>Performs a static, compile-time AST verification pass over all <code>@NamedQuery</code> and <code>@NamedStoredProcedureQuery</code> definitions discovered in the compiled source set output.
-The task uses ASM bytecode scanning to locate query annotations, then validates JPQL/HQL syntax and parameter naming conventions using an ANTLR4-based parser loaded via SPI (resolved via <code>PersistenceServiceResolver</code>).
+<p>Performs static analysis of all <code>@NamedQuery</code> and <code>@NamedStoredProcedureQuery</code> definitions discovered in the compiled source set output.
+Performs static analysis of all <code>@NamedQuery</code> and <code>@NamedStoredProcedureQuery</code> definitions declared across discovered JPA entity classes using the named-query linter loaded via SPI (<code>NamedQueryLinterFactory</code>, resolved via <code>PersistenceServiceResolver</code>).
 Processing runs inside an isolated Gradle worker using hybrid execution isolation (<code>JPMSWorkerSupport</code>): for modular projects containing <code>module-info.class</code>, it runs in a forked process with <code>processIsolation</code> and module path configuration; for non-modular projects, it runs using <code>classLoaderIsolation</code>. <em>(Since 1.9.0)</em>
 The task depends on <code>sourceSet.classesTaskName</code> so query AST validation executes against enhanced/woven classes. <em>(Since 1.9.2)</em></p>
 </div>
@@ -2229,7 +2324,7 @@ The task depends on <code>sourceSet.classesTaskName</code> so query AST validati
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>failOnError</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;Boolean&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Whether discovering a syntax error or metamodel mismatch immediately fails the build.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether the post-report check fails the build when the JSON report contains errors. When <code>false</code>, the check logs the error count as a warning; diagnostic severities are unchanged.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ignoreWarnings</code></p></td>
@@ -2238,13 +2333,43 @@ The task depends on <code>sourceSet.classesTaskName</code> so query AST validati
 <td class="tableblock halign-left valign-top"><p class="tableblock">Whether sub-critical semantic validation warnings should be muted.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>includedRules</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SetProperty&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from extension</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional allow-list of specific rule IDs to enforce (e.g. <code>['JPQL001', 'JPQL002']</code>). When empty, all rules are active.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>excludedRules</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SetProperty&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from extension</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional suppression list of rule IDs to ignore during linting (e.g. <code>['JPQL003']</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>discoveredEntityClasses</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ListProperty&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>auto-discovered</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fully qualified class names of discovered JPA entity classes to inspect.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>referencedEntityClasses</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ListProperty&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from <code>jarFile</code> config</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional list of external JPA managed class names discovered from <code>jarFile</code> dependencies so cross-module entity associations resolve cleanly during linting. <em>(Since 1.12.0)</em></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>settings</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>MapProperty&lt;String, Object&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>from extension</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Vendor-specific configuration settings forwarded to the underlying <code>NamedObjectParserFactory</code>. <em>(Since 1.9.0)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vendor-specific configuration settings forwarded to the underlying <code>NamedQueryLinterFactory</code>. <em>(Since 1.12.0)</em></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>compiledClassesDir</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>severityOverrides</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MapProperty&lt;String, String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>from extension</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Per-rule severity overrides keyed by rule ID (<code>ERROR</code>, <code>WARNING</code>, <code>INFO</code>, or <code>OFF</code>). <em>(Since 1.12.0)</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>classesDir</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>DirectoryProperty</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>from source set output</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The directory containing compiled <code>.class</code> files to scan.</p></td>
@@ -2259,7 +2384,13 @@ The task depends on <code>sourceSet.classesTaskName</code> so query AST validati
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>lintReportFile</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>RegularFileProperty</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>build/reports/persistence/lintNamedQueries-report.json</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The output JSON file containing execution metrics (<code>inspectedClasses</code>, <code>inspectedQueries</code>, <code>inspectedProcedures</code>, <code>errorCount</code>, <code>warningCount</code>) and detailed diagnostic entries from the lint analysis pass. The report is written under the consolidated <code>reports/persistence/</code> directory.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The output JSON file containing execution metrics and detailed rule violation diagnostics from the entity model lint analysis pass.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sarifReportFile</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>RegularFileProperty</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>build/reports/persistence/lintNamedQueries.sarif</code> <em>(when enabled)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional SARIF 2.1.0 report output; enabled by default through <code>persistence.&lt;sourceSet&gt;.linter.sarifEnabled</code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2290,7 +2421,8 @@ The task is automatically skipped when the linter is disabled via <code>persiste
 The plugin registers a top-level lifecycle aggregator task (<code>generatePersistenceDDL</code> for <code>main</code>, or <code>generate&lt;SourceSet&gt;PersistenceDDL</code> for secondary source sets) and dynamically generates cacheable subtasks for each configured dialect and action pair (<code>generate&lt;Dialect&gt;&lt;Action&gt;PersistenceDDL</code>, such as <code>generatePostgresCreatePersistenceDDL</code> or <code>generateOracleDropAndCreatePersistenceDDL</code>).
 DDL generation is performed by an SPI-loaded <code>SchemaExporter</code> obtained via <code>SchemaExporterFactory</code> (resolved via <code>PersistenceServiceResolver</code>) running inside an isolated Gradle worker using hybrid execution isolation (<code>JPMSWorkerSupport</code>).
 The task depends on <code>sourceSet.classesTaskName</code> so that DDL generation executes against compiled and enhanced/woven bytecode.
-When external <code>&lt;jar-file&gt;</code> dependencies are declared via <code>jarFile</code> (or <code>&lt;sourceSet&gt;JarFile</code>), the task scans those archives via ASM and passes external referenced entity classes into <code>SchemaExporterFactory</code> so cross-module foreign keys resolve cleanly without duplicating external tables in the generated DDL output. <em>(Since 1.11.0)</em></p>
+When external <code>&lt;jar-file&gt;</code> dependencies are declared via <code>jarFile</code> (or <code>&lt;sourceSet&gt;JarFile</code>), the task scans those archives via ASM and passes external referenced entity classes into <code>SchemaExporterFactory</code> so cross-module foreign keys resolve cleanly without duplicating external tables in the generated DDL output. <em>(Since 1.11.0)</em>
+After the isolated exporter writes the SQL file, a post-task action applies the resolved delimiter and header comment, if configured. Per-action delimiter and header values override the corresponding global <code>ddl</code> values; action-specific exporter settings override matching global settings.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -2330,7 +2462,7 @@ When external <code>&lt;jar-file&gt;</code> dependencies are declared via <code>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>settings</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>MapProperty&lt;String, Object&gt;</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>merged from extension</em></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Vendor-specific exporter settings (such as <code>hibernate.dialect</code>, formatting flags, or naming strategies) merged from global <code>ddl.settings</code> and action-specific overrides.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vendor-specific exporter settings (such as <code>hibernate.dialect</code>, formatting flags, or naming strategies). The target dialect is inferred first, global <code>ddl.settings</code> values are applied next, and action-specific settings take precedence for matching keys.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>classesDir</code></p></td>
@@ -2349,6 +2481,18 @@ When external <code>&lt;jar-file&gt;</code> dependencies are declared via <code>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ConfigurableFileCollection</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><em>from <code>jarFile</code> config</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">External <code>&lt;jar-file&gt;</code> archives scanned for referenced JPA managed classes so cross-module foreign keys resolve without emitting DDL statements for external tables. <em>(Since 1.11.0)</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delimiter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>optional</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional SQL statement delimiter (e.g., <code>';'</code>, <code>'/'</code>, or <code>'GO'</code>) applied by <code>PersistenceDDLPostProcessAction</code> and tracked as a cache input. Action-level settings override global <code>ddl.delimiter</code>. <em>(Since 1.12.0)</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>headerComment</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Property&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>optional</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional SQL header comment prepended by <code>PersistenceDDLPostProcessAction</code> and tracked as a cache input. Action-level settings override global <code>ddl.headerComment</code>. <em>(Since 1.12.0)</em></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>outputFile</code></p></td>
@@ -2407,6 +2551,14 @@ This consolidated layout replaces scattered report locations and makes it easier
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>lintNamedQueries</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>build/reports/persistence/lintNamedQueries-report.json</code></p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lintEntityModel</code> (when SARIF is enabled)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>build/reports/persistence/lintEntityModel.sarif</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lintNamedQueries</code> (when SARIF is enabled)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>build/reports/persistence/lintNamedQueries.sarif</code></p></td>
+</tr>
 </tbody>
 </table>
 <div class="paragraph">
@@ -2417,8 +2569,8 @@ This consolidated layout replaces scattered report locations and makes it easier
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 1.11.0<br>
-Last updated 2026-12-07 19:41:53 UTC
+Version 1.12.0<br>
+Last updated 2026-12-16 13:30:48 UTC
 </div>
 </div>
 </body>

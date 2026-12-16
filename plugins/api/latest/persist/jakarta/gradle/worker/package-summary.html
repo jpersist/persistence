@@ -22,7 +22,7 @@
 <html>
 <head>
 
-<title>persist.jakarta.gradle.worker (jPersist API)</title>
+<title>persist.jakarta.gradle.worker (JPersist API)</title>
 <meta name="keywords" content="persist.jakarta.gradle.worker package">
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <link rel ="stylesheet" TYPE="text/css" HREF="../../../../stylesheet.css" title="Style">
@@ -31,7 +31,7 @@
 <script type="text/javascript">
 function windowTitle()
 {
-    parent.document.title="persist.jakarta.gradle.worker (jPersist API)";
+    parent.document.title="persist.jakarta.gradle.worker (JPersist API)";
 }
 </script>
 <noscript>
@@ -87,32 +87,38 @@ function windowTitle()
      <li>persist.jakarta.gradle.worker.SchemaValidationWorker &mdash;
          <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkAction.html' title='WorkAction'>WorkAction</a> that validates JPA entity
          mappings against the target database schemas across a multi-tenant matrix
-         using an SPI-loaded persistence.tools.SchemaValidator.</li>
-     <li><a href='../../../../persist/jakarta/gradle/worker/LintNamedQueriesParameters.html' title='LintNamedQueriesParameters'>LintNamedQueriesParameters</a> &mdash;
-         Parameter interface carrying the compiled classes directory, JPA
-         version, and linter options into the isolated worker process.</li>
+         using an SPI-loaded <a href='https://jpersist.org/plugins/api/null/persistence/tools/SchemaValidator.html' title='SchemaValidator'>SchemaValidator</a>.</li>
+     <li>persist.jakarta.gradle.worker.LintWorkParameters &mdash;
+         Shared parameter interface carrying the JPA version, discovered entity
+         names, rule filters, severity overrides, provider settings, warning
+         policy, and JSON report destination into either lint worker.</li>
+     <li><a href='../../../../persist/jakarta/gradle/worker/AbstractLintWorker.html' title='AbstractLintWorker'>AbstractLintWorker</a> &mdash;
+         Shared worker pipeline that invokes a persistence-tools linter, filters
+         diagnostics, and writes the deterministic JSON report.</li>
      <li><a href='../../../../persist/jakarta/gradle/worker/LintNamedQueriesWorker.html' title='LintNamedQueriesWorker'>LintNamedQueriesWorker</a> &mdash;
-         <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkAction.html' title='WorkAction'>WorkAction</a> that performs ASM bytecode
-         scanning to discover <TT>@NamedQuery</TT> and
-         <TT>@NamedStoredProcedureQuery</TT> annotations, then validates their
-         JPQL/HQL syntax and parameter naming conventions using an ANTLR4-based
-         parser loaded via SPI.</li>
-     <li><a href='../../../../persist/jakarta/gradle/worker/EntityModelLintParameters.html' title='EntityModelLintParameters'>EntityModelLintParameters</a> &mdash;
-         Parameter interface carrying the active JPA version, linter options,
-         rule filters, discovered entity classes, and JSON report destination
-         into the isolated worker process.</li>
+         <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkAction.html' title='WorkAction'>WorkAction</a> that delegates named query and
+         stored procedure analysis to the SPI-loaded
+         <a href='https://jpersist.org/plugins/api/null/persistence/tools/NamedQueryLinter.html' title='NamedQueryLinter'>NamedQueryLinter</a>.</li>
      <li><a href='../../../../persist/jakarta/gradle/worker/EntityModelLintWorker.html' title='EntityModelLintWorker'>EntityModelLintWorker</a> &mdash;
          <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkAction.html' title='WorkAction'>WorkAction</a> that audits compiled entity classes
          for structural, mapping, and performance anti-patterns using an SPI-loaded
-         persistence.tools.EntityModelLinter and generates a JSON diagnostic report.</li>
+         <a href='https://jpersist.org/plugins/api/null/persistence/tools/EntityModelLinter.html' title='EntityModelLinter'>EntityModelLinter</a>.</li>
      <li>persist.jakarta.gradle.worker.SchemaExportParameters &mdash;
          Parameter interface carrying the JPA version, export action,
          discovered entity class names, vendor settings, and output file
          location into the isolated worker process.</li>
      <li>persist.jakarta.gradle.worker.SchemaExportWorker &mdash;
          <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkAction.html' title='WorkAction'>WorkAction</a> that exports offline SQL DDL
-         scripts using an SPI-loaded persistence.tools.SchemaExporter.</li>
- </ul><DL><DT><B>since:</B></DT><DD>1.5.0</DD></DL><DL><DT><B>see:</B></DT><DD><a href='../../../../persist/jakarta/gradle/task/ValidatePersistenceSchema.html' title='ValidatePersistenceSchema'>ValidatePersistenceSchema</a></DD></DL><DL><DT><B>see:</B></DT><DD><a href='../../../../persist/jakarta/gradle/task/LintEntityModel.html' title='LintEntityModel'>LintEntityModel</a></DD></DL><DL><DT><B>see:</B></DT><DD><a href='../../../../persist/jakarta/gradle/task/LintNamedQueries.html' title='LintNamedQueries'>LintNamedQueries</a></DD></DL><DL><DT><B>see:</B></DT><DD><a href='../../../../persist/jakarta/gradle/task/GeneratePersistenceDDL.html' title='GeneratePersistenceDDL'>GeneratePersistenceDDL</a></DD></DL>
+         scripts using an SPI-loaded <a href='https://jpersist.org/plugins/api/null/persistence/tools/SchemaExporter.html' title='SchemaExporter'>SchemaExporter</a>;
+         delimiter and header-comment formatting is applied by a separate
+         <a href='../../../../persist/jakarta/gradle/action/PersistenceDDLPostProcessAction.html' title='PersistenceDDLPostProcessAction'>PersistenceDDLPostProcessAction</a>.</li>
+ </ul>
+ <p>
+ Worker queues use classloader isolation for classpath projects and process
+ isolation with the required module-path and reflective-access options for
+ projects that contain <TT>module-info.class</TT>. Lint failures are checked by
+ task actions outside the workers, after JSON and optional SARIF report handling.
+ </p><DL><DT><B>since:</B></DT><DD>1.5.0</DD></DL><DL><DT><B>see:</B></DT><DD><a href='../../../../persist/jakarta/gradle/task/ValidatePersistenceSchema.html' title='ValidatePersistenceSchema'>ValidatePersistenceSchema</a></DD></DL><DL><DT><B>see:</B></DT><DD><a href='../../../../persist/jakarta/gradle/task/LintEntityModel.html' title='LintEntityModel'>LintEntityModel</a></DD></DL><DL><DT><B>see:</B></DT><DD><a href='../../../../persist/jakarta/gradle/task/LintNamedQueries.html' title='LintNamedQueries'>LintNamedQueries</a></DD></DL><DL><DT><B>see:</B></DT><DD><a href='../../../../persist/jakarta/gradle/task/GeneratePersistenceDDL.html' title='GeneratePersistenceDDL'>GeneratePersistenceDDL</a></DD></DL>
  
  </div>
 
@@ -132,19 +138,11 @@ function windowTitle()
                     </tr>
 <tr class="altColor">
                             <td class="colOne">
-                                <strong><a href="EntityModelLintParameters.html" title="class in persist/jakarta/gradle/worker">
-                                    EntityModelLintParameters
+                                <strong><a href="LintWorkParameters.html" title="class in persist/jakarta/gradle/worker">
+                                    LintWorkParameters
                                 </a></strong>
                             </td>
-                            <td>Parameters passed to <a href='../../../../persist/jakarta/gradle/worker/EntityModelLintWorker.html' title='EntityModelLintWorker'>EntityModelLintWorker</a>.</td>
-                        </tr>
-<tr class="altColor">
-                            <td class="colOne">
-                                <strong><a href="LintNamedQueriesParameters.html" title="class in persist/jakarta/gradle/worker">
-                                    LintNamedQueriesParameters
-                                </a></strong>
-                            </td>
-                            <td>Parameters required by the <a href='../../../../persist/jakarta/gradle/worker/LintNamedQueriesWorker.html' title='LintNamedQueriesWorker'>LintNamedQueriesWorker</a>.</td>
+                            <td></td>
                         </tr>
 <tr class="altColor">
                             <td class="colOne">
@@ -184,12 +182,21 @@ function windowTitle()
                     </tr>
 <tr class="altColor">
                             <td class="colOne">
+                                <strong><a href="AbstractLintWorker.html" title="class in persist/jakarta/gradle/worker">
+                                    AbstractLintWorker
+                                </a></strong>
+                            </td>
+                            <td>Base Gradle <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkAction.html' title='WorkAction'>WorkAction</a> for static compile-time JPA linters
+ (<a href='../../../../persist/jakarta/gradle/worker/EntityModelLintWorker.html' title='EntityModelLintWorker'>EntityModelLintWorker</a> and <a href='../../../../persist/jakarta/gradle/worker/LintNamedQueriesWorker.html' title='LintNamedQueriesWorker'>LintNamedQueriesWorker</a>).</td>
+                        </tr>
+<tr class="altColor">
+                            <td class="colOne">
                                 <strong><a href="EntityModelLintWorker.html" title="class in persist/jakarta/gradle/worker">
                                     EntityModelLintWorker
                                 </a></strong>
                             </td>
-                            <td>Gradle <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkAction.html' title='WorkAction'>WorkAction</a> that executes persistence.tools.EntityModelLinter rules inside an
- isolated ClassLoader or JPMS worker process and writes a structured JSON diagnostic report.</td>
+                            <td>Gradle <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkAction.html' title='WorkAction'>WorkAction</a> that executes <a href='https://jpersist.org/plugins/api/null/persistence/tools/EntityModelLinter.html' title='EntityModelLinter'>EntityModelLinter</a>
+ rules inside an isolated ClassLoader or JPMS worker process.</td>
                         </tr>
 <tr class="altColor">
                             <td class="colOne">
@@ -197,24 +204,8 @@ function windowTitle()
                                     LintNamedQueriesWorker
                                 </a></strong>
                             </td>
-                            <td>An isolated Worker Action that performs bytecode sweeping and query AST
- validation inside an isolated worker process.</td>
-                        </tr>
-<tr class="altColor">
-                            <td class="colOne">
-                                <strong><a href="LintNamedQueriesWorker.StoredProcedureDataExtractor.1.html" title="class in persist/jakarta/gradle/worker">
-                                    LintNamedQueriesWorker.StoredProcedureDataExtractor.1
-                                </a></strong>
-                            </td>
-                            <td></td>
-                        </tr>
-<tr class="altColor">
-                            <td class="colOne">
-                                <strong><a href="LintNamedQueriesWorker.StoredProcedureDataExtractor.1.1.html" title="class in persist/jakarta/gradle/worker">
-                                    LintNamedQueriesWorker.StoredProcedureDataExtractor.1.1
-                                </a></strong>
-                            </td>
-                            <td></td>
+                            <td>Isolated <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkAction.html' title='WorkAction'>WorkAction</a> that executes <a href='https://jpersist.org/plugins/api/null/persistence/tools/NamedQueryLinter.html' title='NamedQueryLinter'>NamedQueryLinter</a>
+ rules over discovered JPA entity classes inside an isolated ClassLoader or JPMS worker process.</td>
                         </tr>
 <tr class="altColor">
                             <td class="colOne">
@@ -223,7 +214,7 @@ function windowTitle()
                                 </a></strong>
                             </td>
                             <td>Gradle <a href='https://docs.gradle.org/9.8.0/javadoc/org/gradle/workers/WorkAction.html' title='WorkAction'>WorkAction</a> that exports offline SQL DDL scripts via the
- persistence.tools.SchemaExporter SPI inside an isolated worker process or classloader.</td>
+ <a href='https://jpersist.org/plugins/api/null/persistence/tools/SchemaExporter.html' title='SchemaExporter'>SchemaExporter</a> SPI inside an isolated worker process or classloader.</td>
                         </tr>
 <tr class="altColor">
                             <td class="colOne">
@@ -272,7 +263,7 @@ function windowTitle()
         </ul>
     </div>
 
-    <div class="aboutLanguage"><em>Copyright &copy; jPersist contributors. All rights reserved.</em></div>
+    <div class="aboutLanguage"><em>Copyright &copy; JPersist contributors. All rights reserved.</em></div>
     <a name="skip-navbar_bottom">
         <!--   -->
     </a></div>

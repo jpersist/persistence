@@ -22,7 +22,7 @@
 <html>
 <head>
 
-<title>persist.jakarta.gradle.util (jPersist API)</title>
+<title>persist.jakarta.gradle.util (JPersist API)</title>
 <meta name="keywords" content="persist.jakarta.gradle.util package">
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <link rel ="stylesheet" TYPE="text/css" HREF="../../../../stylesheet.css" title="Style">
@@ -31,7 +31,7 @@
 <script type="text/javascript">
 function windowTitle()
 {
-    parent.document.title="persist.jakarta.gradle.util (jPersist API)";
+    parent.document.title="persist.jakarta.gradle.util (JPersist API)";
 }
 </script>
 <noscript>
@@ -73,7 +73,7 @@ function windowTitle()
 
 
 <h2 title="Package persist.jakarta.gradle.util Description" class="title">Package persist.jakarta.gradle.util Description</h2>
-<div class="header"> Internal utilities for Gradle worker execution isolation and persistence SPI resolution.
+<div class="header"> Internal utilities for Gradle worker isolation, persistence SPI resolution, and lint report processing.
  <p>
  This package provides helper facilities for configuring isolated worker executions
  and discovering persistence provider SPI implementations across classloader and
@@ -86,9 +86,12 @@ function windowTitle()
          standard classloader isolation, dynamically configuring JVM module arguments,
          module paths, and reflective <TT>--add-opens</TT> flags.</li>
      <li>persist.jakarta.gradle.util.PersistenceServiceResolver &mdash;
-         Resolves versioned persistence.tools.spi.PersistenceServiceProvider
+         Resolves versioned <a href='https://jpersist.org/plugins/api/null/persistence/tools/spi/PersistenceServiceProvider.html' title='PersistenceServiceProvider'>PersistenceServiceProvider</a>
          instances via <a href='https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/ServiceLoader.html' title='ServiceLoader'>ServiceLoader</a>, checking both modular JPMS boot layers
          and the current thread's context classloader.</li>
+     <li>persist.jakarta.gradle.util.LintSarifSupport &mdash;
+         Normalizes per-rule lint severities, including <TT>OFF</TT>, and serializes
+         diagnostic data as SARIF 2.1.0.</li>
  </ul><DL><DT><B>since:</B></DT><DD>1.9.0</DD></DL>
  
  </div>
@@ -119,11 +122,21 @@ function windowTitle()
                         </tr>
 <tr class="altColor">
                             <td class="colOne">
+                                <strong><a href="LintSarifSupport.html" title="class in persist/jakarta/gradle/util">
+                                    LintSarifSupport
+                                </a></strong>
+                            </td>
+                            <td>Shared utility for normalizing per-rule severity overrides and serializing
+ static lint diagnostics into SARIF 2.1.0 format for GitHub Code Scanning
+ and IDE integration. </td>
+                        </tr>
+<tr class="altColor">
+                            <td class="colOne">
                                 <strong><a href="PersistenceServiceResolver.html" title="class in persist/jakarta/gradle/util">
                                     PersistenceServiceResolver
                                 </a></strong>
                             </td>
-                            <td>Utility class for resolving persistence.tools.spi.PersistenceServiceProvider implementations via SPI.</td>
+                            <td>Utility class for resolving <a href='https://jpersist.org/plugins/api/null/persistence/tools/spi/PersistenceServiceProvider.html' title='PersistenceServiceProvider'>PersistenceServiceProvider</a> implementations via SPI.</td>
                         </tr>
 
                     </tbody>
@@ -163,7 +176,7 @@ function windowTitle()
         </ul>
     </div>
 
-    <div class="aboutLanguage"><em>Copyright &copy; jPersist contributors. All rights reserved.</em></div>
+    <div class="aboutLanguage"><em>Copyright &copy; JPersist contributors. All rights reserved.</em></div>
     <a name="skip-navbar_bottom">
         <!--   -->
     </a></div>

@@ -22,7 +22,7 @@
 
 <html>
 <head>
-<title>Overview (jPersist API)</title>
+<title>Overview (JPersist API)</title>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="keywords" content="Overview">
 <link rel ="stylesheet" type="text/css" href="stylesheet.css" title="Style">
@@ -32,7 +32,7 @@
 <body class="center">
 <script type="text/javascript"><!--
 if (location.href.indexOf('is-external=true') == -1) {
-    parent.document.title="Overview (jPersist API)";
+    parent.document.title="Overview (JPersist API)";
 }
 //-->
 </script>
@@ -66,12 +66,12 @@ if (location.href.indexOf('is-external=true') == -1) {
     </a></div>
 <!-- ========= END OF TOP NAVBAR ========= -->
 <div class="header">
-    <h1 class="title">jPersist — Jakarta Persistence Gradle Plugins</h1>
+    <h1 class="title">JPersist — Jakarta Persistence Gradle Plugins</h1>
 </div>
 
 <div class="header">
     <div class="subTitle">
-        <div class="block"><h1>jPersist &mdash; Jakarta Persistence Gradle Plugins</h1></div>
+        <div class="block"></div>
     </div>
     
     <p>See: <a href="#overview_description">Description</a></p>
@@ -141,66 +141,72 @@ if (location.href.indexOf('is-external=true') == -1) {
 
 
 <tr class="rowColor">
+    <td class="colFirst"><a href="persist/jakarta/gradle/action/package-summary.html">persist.jakarta.gradle.action</a></td>
+    <td class="colLast">Post-task actions for formatting generated persistence DDL and processing lint reports.</td>
+</tr>
+
+
+<tr class="altColor">
     <td class="colFirst"><a href="persist/jakarta/gradle/extension/package-summary.html">persist.jakarta.gradle.extension</a></td>
     <td class="colLast">DSL extension classes for configuring the Jakarta Persistence Gradle plugin.</td>
 </tr>
 
 
-<tr class="altColor">
+<tr class="rowColor">
     <td class="colFirst"><a href="persist/jakarta/gradle/plugin/package-summary.html">persist.jakarta.gradle.plugin</a></td>
     <td class="colLast">Gradle plugin implementation for Jakarta Persistence (JPA) integration.</td>
 </tr>
 
 
-<tr class="rowColor">
+<tr class="altColor">
     <td class="colFirst"><a href="persist/jakarta/gradle/task/package-summary.html">persist.jakarta.gradle.task</a></td>
     <td class="colLast">Custom Gradle task implementations for Jakarta Persistence descriptor processing.</td>
 </tr>
 
 
-<tr class="altColor">
+<tr class="rowColor">
     <td class="colFirst"><a href="persist/jakarta/gradle/task/delegate/package-summary.html">persist.jakarta.gradle.task.delegate</a></td>
     <td class="colLast">Version-specific strategy delegates for JPA persistence descriptor processing.</td>
 </tr>
 
 
-<tr class="rowColor">
+<tr class="altColor">
     <td class="colFirst"><a href="persist/jakarta/gradle/task/registry/package-summary.html">persist.jakarta.gradle.task.registry</a></td>
     <td class="colLast">Registry for mapping JPA specification versions to descriptor processing strategies.</td>
 </tr>
 
 
-<tr class="altColor">
+<tr class="rowColor">
     <td class="colFirst"><a href="persist/jakarta/gradle/util/package-summary.html">persist.jakarta.gradle.util</a></td>
-    <td class="colLast">Internal utilities for Gradle worker execution isolation and persistence SPI resolution.</td>
+    <td class="colLast">Internal utilities for Gradle worker isolation, persistence SPI resolution, and lint report processing.</td>
 </tr>
 
 
-<tr class="rowColor">
+<tr class="altColor">
     <td class="colFirst"><a href="persist/jakarta/gradle/worker/package-summary.html">persist.jakarta.gradle.worker</a></td>
     <td class="colLast">Gradle Worker API implementations for Jakarta Persistence build-time analysis.</td>
 </tr>
 
 
-<tr class="altColor">
+<tr class="rowColor">
     <td class="colFirst"><a href="persist/openjpa/gradle/action/package-summary.html">persist.openjpa.gradle.action</a></td>
     <td class="colLast">Gradle action implementations for Apache OpenJPA compile-time bytecode enhancement.</td>
 </tr>
 
 
-<tr class="rowColor">
+<tr class="altColor">
     <td class="colFirst"><a href="persist/openjpa/gradle/extension/package-summary.html">persist.openjpa.gradle.extension</a></td>
     <td class="colLast">DSL extension classes for configuring OpenJPA Gradle plugin behavior.</td>
 </tr>
 
 
-<tr class="altColor">
+<tr class="rowColor">
     <td class="colFirst"><a href="persist/openjpa/gradle/plugin/package-summary.html">persist.openjpa.gradle.plugin</a></td>
     <td class="colLast">Gradle plugin implementations for OpenJPA persistence integration.</td>
 </tr>
 
 
-<tr class="rowColor">
+<tr class="altColor">
     <td class="colFirst"><a href="persist/openjpa/gradle/task/package-summary.html">persist.openjpa.gradle.task</a></td>
     <td class="colLast">Custom Gradle task implementations for OpenJPA build-time processing.</td>
 </tr>
@@ -217,7 +223,6 @@ if (location.href.indexOf('is-external=true') == -1) {
 
     <div class="subTitle">
         <div class="block">
-<h1>jPersist &mdash; Jakarta Persistence Gradle Plugins</h1>
 <p>
     <strong>jPersist</strong> is a suite of Gradle plugins that simplify development with
     Jakarta Persistence API (JPA) frameworks. It automates key build-time tasks &mdash;
@@ -308,34 +313,40 @@ if (location.href.indexOf('is-external=true') == -1) {
     </tr>
 </table>
 
-<h2>What's New in v1.11.0</h2>
+<h2>What's New in v1.12.0</h2>
 
 <p>
-    Version 1.11.0 introduces <strong>cross-module offline SQL DDL generation for &lt;jar-file&gt; dependencies</strong>,
-    <strong>conditional GraalVM persistence descriptor resource registration</strong>, and <strong>Persistence Tools 4.3.0
-    platform alignment</strong>:
+    Version 1.12.0 updates the Persistence Tools platform to <code>4.4.1</code> and introduces shared lint reporting,
+    configurable DDL post-processing, and more precise persistence descriptor merging:
 </p>
 
 <ul>
-    <li><strong>Cross-Module Offline SQL DDL Generation (&lt;jar-file&gt; Dependencies)</strong> — Extends
-        <a href="persist/jakarta/gradle/task/GeneratePersistenceDDL.html">GeneratePersistenceDDL</a> and
-        <a href="persist/jakarta/gradle/worker/SchemaExportWorker.html">SchemaExportWorker</a> to scan resolved
-        <code>jarFile</code> archives via ASM bytecode inspection and pass external referenced entity class names into
-        <code>SchemaExporterFactory</code>. Cross-module foreign key relationships now resolve cleanly while generated
-        DDL scripts remain strictly scoped to the target module's own tables.
+    <li><strong>Shared Linting and Reports</strong> —
+        <a href="persist/jakarta/gradle/task/LintNamedQueries.html">LintNamedQueries</a> validates named queries and
+        stored procedures, while <a href="persist/jakarta/gradle/task/LintEntityModel.html">LintEntityModel</a>
+        checks entity mappings and model anti-patterns through a common task pipeline. The
+        <a href="persist/jakarta/gradle/extension/LinterExtension.html">linter configuration</a> supports rule
+        inclusion and exclusion, severity overrides (including <code>OFF</code>), and warning handling. Tasks emit
+        JSON diagnostics and SARIF 2.1.0 reports; a separate post-report check applies <code>failOnError</code>.
     </li>
-    <li><strong>Conditional GraalVM Persistence Descriptor Resource Registration</strong> — Replaces
-        <code>mappingFiles</code> with <code>resourceFiles</code> on
-        <a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html">GenerateJPAGraalVMMetadata</a> (retaining
-        <code>mappingFiles</code> as deprecated with convention delegation) and updates
-        <a href="persist/jakarta/gradle/plugin/JakartaPersistencePlugin.html">JakartaPersistencePlugin</a> to register
-        <code>META-INF/persistence.xml</code> (alongside <code>META-INF/orm.xml</code> and
-        <code>&lt;mapping-file&gt;</code> entries) only when enabled persistence units are configured or a template
-        descriptor exists on disk, while always registering discovered managed entity <code>.class</code> bytecode
-        resources.
+    <li><strong>Configurable DDL Post-Processing</strong> —
+        <a href="persist/jakarta/gradle/task/GeneratePersistenceDDL.html">GeneratePersistenceDDL</a> supports global
+        delimiter and header-comment defaults, with per-action overrides through
+        <a href="persist/jakarta/gradle/extension/DDLActionSpec.html">DDLActionSpec</a>. Action-specific vendor settings
+        override matching global <code>ddl.settings</code> entries. A post-task action applies the resolved delimiter
+        and header comment to the generated SQL script.
     </li>
-    <li><strong>Persistence Tools 4.3.0 Platform Alignment</strong> — Aligns default tooling dependencies with
-        <code>io.github.jpersist.tools:persistence-tools-bom</code> version <code>4.3.0</code>.
+    <li><strong>Persistence Descriptor Merge Behavior</strong> —
+        <a href="persist/jakarta/gradle/task/delegate/DescriptorProcessorDelegate.html">Descriptor processing</a>
+        retains template class entries and adds explicitly configured classes. Discovered classes are included when
+        <code>includeAllClasses</code> is enabled; an unset transaction type leaves the template value unchanged.
+        These options are configured on the
+        <a href="persist/jakarta/gradle/extension/PersistenceUnitExtension.html">persistence unit extension</a>.
+    </li>
+    <li><strong>Persistence Tools 4.4.1 Platform Alignment</strong> — Aligns default tooling dependencies with
+        <code>io.github.jpersist.tools:persistence-tools-bom</code> version <code>4.4.1</code>, bringing unified
+        <code>NamedQueryLinter</code> SPI diagnostics and zero-bootstrap query declaration scanning when no
+        <code>@NamedQuery</code> or <code>@NamedStoredProcedureQuery</code> annotations exist.
     </li>
 </ul>
 
@@ -359,6 +370,19 @@ dependencies {
         with Gradle's Configuration Cache for maximum build performance.</li>
     <li><strong>Incremental build support</strong> &mdash; Tasks use proper input/output tracking and
         produce <code>UP-TO-DATE</code> or <code>NO-SOURCE</code> outcomes when appropriate.</li>
+    <li><strong>Build cache support</strong> &mdash; Input/output-declared tasks including
+        <a href="persist/jakarta/gradle/task/ProcessPersistenceDescriptor.html">descriptor processing</a>,
+        <a href="persist/jakarta/gradle/task/GeneratePersistenceDDL.html">offline DDL generation</a>,
+        <a href="persist/jakarta/gradle/task/GenerateJPAGraalVMMetadata.html">GraalVM metadata generation</a>, and
+        <a href="persist/jakarta/gradle/task/LintEntityModel.html">entity model linting</a> and
+        <a href="persist/jakarta/gradle/task/LintNamedQueries.html">named query linting</a> are cacheable and eligible
+        for build-cache reuse when their declared inputs are unchanged. Schema validation is deliberately not cached because
+        it checks database state at execution time; see
+        <a href="persist/jakarta/gradle/task/ValidatePersistenceSchema.html">ValidatePersistenceSchema</a>.</li>
+    <li><strong>JPMS-aware worker isolation</strong> &mdash; Schema validation, offline DDL generation, and lint tasks
+        run in isolated Gradle workers. Modular projects use process isolation with module-path and package-opening
+        configuration, while classpath projects use classloader isolation; see
+        <a href="persist/jakarta/gradle/util/JPMSWorkerSupport.html">JPMSWorkerSupport</a>.</li>
     <li><strong>Per-source-set configuration</strong> &mdash; Plugins automatically configure tasks
         for every source set (<code>main</code>, <code>test</code>, custom variants).</li>
     <li><strong>Eclipse IDE integration</strong> &mdash; Plugins hook into Eclipse Buildship to register
@@ -378,7 +402,8 @@ dependencies {
     <li><a href="persist/jakarta/gradle/extension/package-summary.html">persist.jakarta.gradle.extension</a> &mdash; Jakarta Persistence DSL extension configuration model, including XML formatting, DDL generation, and query/entity model linter options.</li>
     <li><a href="persist/jakarta/gradle/task/package-summary.html">persist.jakarta.gradle.task</a> &mdash; Jakarta Persistence build-time task implementations, including schema validation, GraalVM metadata generation, offline DDL generation, entity model linting, and named query linting.</li>
     <li><a href="persist/jakarta/gradle/worker/package-summary.html">persist.jakarta.gradle.worker</a> &mdash; Gradle Worker API implementations for isolated JPA schema validation, offline DDL export, entity model linting, and named query analysis.</li>
-    <li><a href="persist/jakarta/gradle/util/package-summary.html">persist.jakarta.gradle.util</a> &mdash; Internal utilities for hybrid JPMS worker isolation and SPI service provider resolution.</li>
+    <li><a href="persist/jakarta/gradle/action/package-summary.html">persist.jakarta.gradle.action</a> &mdash; Post-task actions for DDL formatting and lint report processing.</li>
+    <li><a href="persist/jakarta/gradle/util/package-summary.html">persist.jakarta.gradle.util</a> &mdash; Internal utilities for hybrid JPMS worker isolation, SPI service provider resolution, and lint report processing.</li>
     <li><a href="persist/jakarta/gradle/task/delegate/package-summary.html">persist.jakarta.gradle.task.delegate</a> &mdash; Version-specific strategy delegates for JPA persistence descriptor processing.</li>
     <li><a href="persist/jakarta/gradle/task/registry/package-summary.html">persist.jakarta.gradle.task.registry</a> &mdash; Registry for mapping JPA specification versions to descriptor processing strategies.</li>
     <li><a href="persist/eclipse/gradle/plugin/package-summary.html">persist.eclipse.gradle.plugin</a> &mdash; EclipseLink plugin implementations.</li>
@@ -398,7 +423,7 @@ dependencies {
 
 <p>
     For more information, visit the
-    <a href="https://github.com/jpersist/persistence">jPersist GitHub repository</a>.
+    <a href="https://github.com/jpersist/persistence">JPersist GitHub repository</a>.
 </p>
 </div>
     </div>
@@ -425,7 +450,7 @@ dependencies {
         <li><a href="index.html?overview-summary.html" target="_top">Frames</a></li>
         <li><a href="overview-summary.html" target="_top">No Frames</a></li>
     </ul>
-    <div class="aboutLanguage"><em>Copyright &copy; jPersist contributors. All rights reserved.</em></div>
+    <div class="aboutLanguage"><em>Copyright &copy; JPersist contributors. All rights reserved.</em></div>
     <a name="skip-navbar_bottom">
         <!--   -->
     </a></div>

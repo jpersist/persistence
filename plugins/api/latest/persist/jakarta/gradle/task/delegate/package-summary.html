@@ -22,7 +22,7 @@
 <html>
 <head>
 
-<title>persist.jakarta.gradle.task.delegate (jPersist API)</title>
+<title>persist.jakarta.gradle.task.delegate (JPersist API)</title>
 <meta name="keywords" content="persist.jakarta.gradle.task.delegate package">
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <link rel ="stylesheet" TYPE="text/css" HREF="../../../../../stylesheet.css" title="Style">
@@ -31,7 +31,7 @@
 <script type="text/javascript">
 function windowTitle()
 {
-    parent.document.title="persist.jakarta.gradle.task.delegate (jPersist API)";
+    parent.document.title="persist.jakarta.gradle.task.delegate (JPersist API)";
 }
 </script>
 <noscript>
@@ -77,14 +77,18 @@ function windowTitle()
  <p>
  This package contains the persist.jakarta.gradle.task.delegate.DescriptorProcessorDelegate
  strategy interface and its implementations, each handling descriptor generation
- and merging for a specific set of JPA specification versions.
+ and merging for a specific set of JPA specification versions. When merging a
+ template, configured transaction types are applied only when explicitly set;
+ managed classes combine existing template entries, explicit DSL classes, and
+ discovered classes when <TT>includeAllClasses</TT> is enabled.
  </p>
  <ul>
      <li>persist.jakarta.gradle.task.delegate.DescriptorProcessorDelegate &mdash;
          Strategy interface governing the descriptor generation and merge phases.</li>
      <li><a href='../../../../../persist/jakarta/gradle/task/delegate/AbstractDescriptorProcessorDelegate.html' title='AbstractDescriptorProcessorDelegate'>AbstractDescriptorProcessorDelegate</a> &mdash;
-         Base implementation providing common merge and generate logic for all
-         JPA specification versions.</li>
+         Base implementation providing common merge and generate logic, including
+         preservation and de-duplication of template classes and conditional
+         inclusion of discovered classes.</li>
      <li><a href='../../../../../persist/jakarta/gradle/task/delegate/JPA20DescriptorProcessorDelegate.html' title='JPA20DescriptorProcessorDelegate'>JPA20DescriptorProcessorDelegate</a> &mdash;
          Delegate for the JPA 2.0 specification.</li>
      <li><a href='../../../../../persist/jakarta/gradle/task/delegate/JPA21DescriptorProcessorDelegate.html' title='JPA21DescriptorProcessorDelegate'>JPA21DescriptorProcessorDelegate</a> &mdash;
@@ -229,7 +233,7 @@ function windowTitle()
         </ul>
     </div>
 
-    <div class="aboutLanguage"><em>Copyright &copy; jPersist contributors. All rights reserved.</em></div>
+    <div class="aboutLanguage"><em>Copyright &copy; JPersist contributors. All rights reserved.</em></div>
     <a name="skip-navbar_bottom">
         <!--   -->
     </a></div>
