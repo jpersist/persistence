@@ -4,7 +4,7 @@
 Plugin ID: `io.github.jpersist.jpa`
 
 The `io.github.jpersist.jpa` plugin is the core implementation of the JPersist plugin suite and facilitates the integration of provider platform plugins such as EclipseLink, Hibernate, and OpenJPA.
-It automatically applies the `java` plugin, registers a `persistence` DSL extension, and creates per-source-set tasks for descriptor generation, schema validation, offline SQL DDL generation, GraalVM native image metadata generation, compile-time entity model anti-pattern linting, and static compile-time named query linting.
+It automatically applies the `java` plugin, registers a `persistence` DSL extension, and creates per-source-set tasks for descriptor generation, schema validation, offline SQL DDL generation, GraalVM native image metadata generation, compile-time entity model anti-pattern linting, and static named-query and stored-procedure linting.
 
 [#applying-the-plugin-1]
 == Applying the Plugin
@@ -182,7 +182,7 @@ persistence {
 | `linter`
 | `LinterExtension`
 | _see below_
-| Nested configuration for compile-time JPA entity model anti-pattern and static `@NamedQuery` analysis linters.
+| Nested configuration for compile-time JPA entity model, named-query, and stored-procedure linting.
 
 | `outputProperties`
 | `MapProperty<String, String>`
@@ -243,8 +243,8 @@ persistence {
 
 | `transactionType`
 | `Property<String>`
-| `"RESOURCE_LOCAL"`
-| The JPA transaction type (`RESOURCE_LOCAL` or `JTA`).
+| _unset_
+| Optional JPA transaction type (`RESOURCE_LOCAL` or `JTA`). When set, it is emitted or overrides the template attribute; when unset, generation omits the attribute and merging preserves the template value.
 
 | `description`
 | `Property<String>`
@@ -271,6 +271,11 @@ persistence {
 | _empty_
 | A list of ORM mapping file paths to include in the persistence unit.
 
+| `classNames`
+| `ListProperty<String>`
+| `[]` _(empty)_
+| Explicit fully qualified managed class names to emit as `<class>` elements. During a merge, these are combined with existing template classes and, when enabled, discovered classes. _(Since 1.12.0)_
+
 | `jarFileMappings`
 | `MapProperty<String, String>`
 | _empty_
@@ -284,7 +289,7 @@ persistence {
 | `includeAllClasses`
 | `Property<Boolean>`
 | `true`
-| Whether all discovered entity classes should be included automatically.
+| Whether discovered entity classes should be included automatically. Setting this to `false` does not remove existing template classes or explicit `classNames` entries.
 
 | `sharedCacheMode`
 | `Property<String>`
@@ -518,7 +523,7 @@ All properties default to an in-memory H2 database whose name is derived from th
 
 _Since 1.6.0_
 
-Configures both compile-time JPA entity model anti-pattern linting (`lintEntityModel`) and static `@NamedQuery` AST verification (`lintNamedQueries`).
+Configures compile-time JPA entity model linting (`lintEntityModel`) and static named-query and stored-procedure analysis (`lintNamedQueries`).
 
 [cols="2,2,2,4"]
 |===
@@ -527,12 +532,12 @@ Configures both compile-time JPA entity model anti-pattern linting (`lintEntityM
 | `enabled`
 | `Property<Boolean>`
 | `true`
-| Whether static `@NamedQuery` and entity model analysis tasks should execute.
+| Whether named-query, stored-procedure, and entity model analysis tasks should execute.
 
 | `failOnError`
 | `Property<Boolean>`
 | `true`
-| Whether discovering a query syntax error or entity model anti-pattern immediately fails the Gradle build. When `false`, errors are logged as warnings.
+| Whether the post-report check fails the Gradle build when a lint JSON report contains errors. When `false`, the check logs the error count as a warning; diagnostic severities are unchanged.
 
 | `ignoreWarnings`
 | `Property<Boolean>`
@@ -542,17 +547,27 @@ Configures both compile-time JPA entity model anti-pattern linting (`lintEntityM
 | `includedRules`
 | `SetProperty<String>`
 | `[]` _(empty)_
-| Optional allow-list of specific entity model lint rule IDs to enforce (e.g. `['JPA001', 'JPA002']`). When empty, all rules are active. _(Since 1.10.0)_
+| Optional allow-list of rule IDs to enforce for named-query and entity model linting (e.g. `['JPA001', 'JPA-Q002']`). When empty, all rules are active. _(Since 1.10.0)_
 
 | `excludedRules`
 | `SetProperty<String>`
 | `[]` _(empty)_
-| Optional set of rule IDs to suppress during entity model linting (e.g. `['JPA003', 'JPA007']`). _(Since 1.10.0)_
+| Optional set of rule IDs to suppress during named-query and entity model linting (e.g. `['JPA003', 'JPA-Q007']`). _(Since 1.10.0)_
 
 | `settings`
 | `MapProperty<String, Object>`
 | _empty_
-| Vendor-specific configuration settings forwarded to the underlying `NamedObjectParserFactory` and `EntityModelLinterFactory` (e.g. `hibernate.dialect`, `hibernate.jpa.compliance.query`, or naming strategies). _(Since 1.9.0)_
+| Vendor-specific configuration settings forwarded to the underlying `NamedQueryLinterFactory` and `EntityModelLinterFactory` (e.g. `hibernate.dialect`, `hibernate.jpa.compliance.query`, or naming strategies). _(Since 1.9.0)_
+
+| `severityOverrides`
+| `MapProperty<String, String>`
+| _empty_
+| Per-rule severity overrides keyed by rule ID. Accepted values are `ERROR`, `WARNING`, `INFO`, and `OFF` (case-insensitive); `OFF` suppresses diagnostics for that rule. _(Since 1.12.0)_
+
+| `sarifEnabled`
+| `Property<Boolean>`
+| `true`
+| Whether the lint tasks emit SARIF 2.1.0 reports alongside their JSON reports. _(Since 1.12.0)_
 |===
 
 [source,groovy,indent=0,role="primary"]
@@ -566,6 +581,8 @@ persistence {
             ignoreWarnings = false
             includedRules = ['JPA001', 'JPA002']
             excludedRules = ['JPA005']
+            severityOverrides = ['JPA001': 'WARNING', 'JPA-Q002': 'OFF']
+            sarifEnabled = true
             settings = [
                 'hibernate.dialect': 'org.hibernate.dialect.PostgreSQLDialect',
                 'hibernate.jpa.compliance.query': 'false'
@@ -586,12 +603,17 @@ persistence {
             ignoreWarnings.set(false)
             includedRules.set(setOf("JPA001", "JPA002"))
             excludedRules.set(setOf("JPA005"))
+            severityOverrides.put("JPA001", "WARNING")
+            severityOverrides.put("JPA-Q002", "OFF")
+            sarifEnabled.set(true)
             settings.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect")
             settings.put("hibernate.jpa.compliance.query", "false")
         }
     }
 }
 ----
+
+Both lint tasks write their JSON diagnostics first. When `sarifEnabled` is `true` (the default), a post-task action then writes a SARIF 2.1.0 report; a separate post-report check applies `failOnError`. Setting `failOnError = false` does not downgrade or remove error diagnostics from either report.
 
 [#ddlextension-properties]
 === `DDLExtension` Properties
@@ -619,8 +641,18 @@ The `ddl` block configures offline, build-time SQL DDL script generation (`gener
 | _none_
 | Optional relative sub-folder placed under `<outputDir>/<dialect>/` (e.g. `baseDir = 'schema'` produces `build/generated/ddl/main/postgres/schema/create.sql`).
 
+| `delimiter`
+| `Property<String>`
+| _none_
+| Optional default SQL statement delimiter. An action-specific delimiter takes precedence. _(Since 1.12.0)_
+
+| `headerComment`
+| `Property<String>`
+| _none_
+| Optional default SQL header comment. Plain lines are prefixed with `--`; an action-specific header takes precedence. _(Since 1.12.0)_
+
 | `actions`
-| `Actions`
+| `DDLActionContainer`
 | _see below_
 | Container for configuring per-action output options (`create`, `drop`, `both`).
 
@@ -692,10 +724,20 @@ Each export action (`create`, `drop`, `both`) can be configured via `actions { .
 | `"create.sql"` / `"drop.sql"` / `"drop-and-create.sql"`
 | The output SQL script file name.
 
+| `delimiter`
+| `Property<String>`
+| _none_
+| Optional action-specific statement delimiter, overriding the global `ddl.delimiter`. _(Since 1.12.0)_
+
+| `headerComment`
+| `Property<String>`
+| _none_
+| Optional action-specific SQL header comment, overriding the global `ddl.headerComment`. _(Since 1.12.0)_
+
 | `settings`
 | `MapProperty<String, Object>`
 | _empty_
-| Action-specific vendor settings forwarded to `SchemaExporterFactory` (overrides global `ddl.settings`).
+| Action-specific vendor settings forwarded to `SchemaExporterFactory`; values override matching keys in global `ddl.settings`.
 |===
 
 [source,groovy,indent=0,role="primary"]
@@ -706,10 +748,15 @@ persistence {
         ddl {
             dialects = ['postgres', 'oracle', 'h2']
             baseDir = 'schema'
+            delimiter = 'GO'
+            headerComment = 'Generated by the build; review before applying.'
 
             actions {
                 create {
                     fileName = 'create-tables.sql'
+                    delimiter = '/'
+                    headerComment = 'Create schema'
+                    settings = ['hibernate.format_sql': 'true']
                 }
                 drop {
                     fileName = 'drop-tables.sql'
@@ -720,7 +767,7 @@ persistence {
             }
 
             settings = [
-                'hibernate.format_sql': 'true'
+                'hibernate.format_sql': 'false'
             ]
         }
     }
@@ -735,10 +782,15 @@ persistence {
         ddl {
             dialects.set(setOf("postgres", "oracle", "h2"))
             baseDir.set("schema")
+            delimiter.set("GO")
+            headerComment.set("Generated by the build; review before applying.")
 
             actions {
                 create {
                     fileName.set("create-tables.sql")
+                    delimiter.set("/")
+                    headerComment.set("Create schema")
+                    settings.put("hibernate.format_sql", "true")
                 }
                 drop {
                     fileName.set("drop-tables.sql")
@@ -748,7 +800,7 @@ persistence {
                 }
             }
 
-            settings.put("hibernate.format_sql", "true")
+            settings.put("hibernate.format_sql", "false")
         }
     }
 }
@@ -897,7 +949,7 @@ NOTE: _(Since 1.7.0)_ Per-source-set tasks and configurations are only registere
 
 Generates or merges the `persistence.xml` descriptor for the source set prior to Java compilation.
 
-* **Merge mode:** When a user-provided `src/main/resources/META-INF/persistence.xml` (or custom `sourceFile`) exists, the task parses it, applies extension-defined overrides (provider, data source, properties), injects resolved `<class>` and `<jar-file>` entries, and writes the result to the destination directory.
+* **Merge mode:** When a user-provided `src/main/resources/META-INF/persistence.xml` (or custom `sourceFile`) exists, the task preserves existing template class entries, adds explicitly configured `classNames`, and adds discovered classes only when `includeAllClasses` is enabled. Classes are de-duplicated and sorted. An explicitly configured `transactionType` overrides the template attribute; if unset, the template value is preserved. Resolved `<jar-file>` entries replace the template entries when any are configured.
 * **Generate mode:** When no source descriptor is present, the task builds a complete `persistence.xml` from scratch using the DSL configuration.
 
 The task automatically discovers JPA entity classes annotated with `@Entity`, `@Embeddable`, `@MappedSuperclass`, or `@Converter` directly from Java source files. _(Since 1.9.2, previously scanned compiled classes)_
@@ -1091,7 +1143,7 @@ The task depends on `sourceSet.classesTaskName` so that entity analysis executes
 | `failOnError`
 | `Property<Boolean>`
 | `true`
-| Whether discovering an entity model anti-pattern error immediately fails the Gradle build. When `false`, errors are logged as warnings.
+| Whether the post-report check fails the build when the JSON report contains errors. When `false`, the check logs the error count as a warning; diagnostic severities are unchanged.
 
 | `ignoreWarnings`
 | `Property<Boolean>`
@@ -1113,10 +1165,20 @@ The task depends on `sourceSet.classesTaskName` so that entity analysis executes
 | _auto-discovered_
 | Fully qualified class names of discovered JPA entity classes to inspect.
 
+| `referencedEntityClasses`
+| `ListProperty<String>`
+| _from `jarFile` config_
+| Optional list of external JPA managed class names discovered from `jarFile` dependencies so cross-module entity associations resolve cleanly during linting. _(Since 1.12.0)_
+
 | `settings`
 | `MapProperty<String, Object>`
 | _from extension_
 | Vendor-specific configuration settings forwarded to the underlying `EntityModelLinterFactory`.
+
+| `severityOverrides`
+| `MapProperty<String, String>`
+| _from extension_
+| Per-rule severity overrides keyed by rule ID (`ERROR`, `WARNING`, `INFO`, or `OFF`). _(Since 1.12.0)_
 
 | `classesDir`
 | `DirectoryProperty`
@@ -1132,6 +1194,11 @@ The task depends on `sourceSet.classesTaskName` so that entity analysis executes
 | `RegularFileProperty`
 | `build/reports/persistence/lintEntityModel-report.json`
 | The output JSON file containing execution metrics and detailed rule violation diagnostics from the entity model lint analysis pass.
+
+| `sarifReportFile`
+| `RegularFileProperty`
+| `build/reports/persistence/lintEntityModel.sarif` _(when enabled)_
+| Optional SARIF 2.1.0 report output; enabled by default through `persistence.<sourceSet>.linter.sarifEnabled`.
 |===
 
 TIP: The task is automatically skipped when the linter is disabled via `persistence.main.linter.enabled = false` or when no JPA entity classes are discovered in the project.
@@ -1144,8 +1211,8 @@ _Since 1.6.0_
 **Group:** `verification` +
 **Type:** `LintNamedQueries`
 
-Performs a static, compile-time AST verification pass over all `@NamedQuery` and `@NamedStoredProcedureQuery` definitions discovered in the compiled source set output.
-The task uses ASM bytecode scanning to locate query annotations, then validates JPQL/HQL syntax and parameter naming conventions using an ANTLR4-based parser loaded via SPI (resolved via `PersistenceServiceResolver`).
+Performs static analysis of all `@NamedQuery` and `@NamedStoredProcedureQuery` definitions discovered in the compiled source set output.
+Performs static analysis of all `@NamedQuery` and `@NamedStoredProcedureQuery` definitions declared across discovered JPA entity classes using the named-query linter loaded via SPI (`NamedQueryLinterFactory`, resolved via `PersistenceServiceResolver`).
 Processing runs inside an isolated Gradle worker using hybrid execution isolation (`JPMSWorkerSupport`): for modular projects containing `module-info.class`, it runs in a forked process with `processIsolation` and module path configuration; for non-modular projects, it runs using `classLoaderIsolation`. _(Since 1.9.0)_
 The task depends on `sourceSet.classesTaskName` so query AST validation executes against enhanced/woven classes. _(Since 1.9.2)_
 
@@ -1161,19 +1228,44 @@ The task depends on `sourceSet.classesTaskName` so query AST validation executes
 | `failOnError`
 | `Property<Boolean>`
 | `true`
-| Whether discovering a syntax error or metamodel mismatch immediately fails the build.
+| Whether the post-report check fails the build when the JSON report contains errors. When `false`, the check logs the error count as a warning; diagnostic severities are unchanged.
 
 | `ignoreWarnings`
 | `Property<Boolean>`
 | `false`
 | Whether sub-critical semantic validation warnings should be muted.
 
+| `includedRules`
+| `SetProperty<String>`
+| _from extension_
+| Optional allow-list of specific rule IDs to enforce (e.g. `['JPQL001', 'JPQL002']`). When empty, all rules are active.
+
+| `excludedRules`
+| `SetProperty<String>`
+| _from extension_
+| Optional suppression list of rule IDs to ignore during linting (e.g. `['JPQL003']`).
+
+| `discoveredEntityClasses`
+| `ListProperty<String>`
+| _auto-discovered_
+| Fully qualified class names of discovered JPA entity classes to inspect.
+
+| `referencedEntityClasses`
+| `ListProperty<String>`
+| _from `jarFile` config_
+| Optional list of external JPA managed class names discovered from `jarFile` dependencies so cross-module entity associations resolve cleanly during linting. _(Since 1.12.0)_
+
 | `settings`
 | `MapProperty<String, Object>`
 | _from extension_
-| Vendor-specific configuration settings forwarded to the underlying `NamedObjectParserFactory`. _(Since 1.9.0)_
+| Vendor-specific configuration settings forwarded to the underlying `NamedQueryLinterFactory`. _(Since 1.12.0)_
 
-| `compiledClassesDir`
+| `severityOverrides`
+| `MapProperty<String, String>`
+| _from extension_
+| Per-rule severity overrides keyed by rule ID (`ERROR`, `WARNING`, `INFO`, or `OFF`). _(Since 1.12.0)_
+
+| `classesDir`
 | `DirectoryProperty`
 | _from source set output_
 | The directory containing compiled `.class` files to scan.
@@ -1186,7 +1278,12 @@ The task depends on `sourceSet.classesTaskName` so query AST validation executes
 | `lintReportFile`
 | `RegularFileProperty`
 | `build/reports/persistence/lintNamedQueries-report.json`
-| The output JSON file containing execution metrics (`inspectedClasses`, `inspectedQueries`, `inspectedProcedures`, `errorCount`, `warningCount`) and detailed diagnostic entries from the lint analysis pass. The report is written under the consolidated `reports/persistence/` directory.
+| The output JSON file containing execution metrics and detailed rule violation diagnostics from the entity model lint analysis pass.
+
+| `sarifReportFile`
+| `RegularFileProperty`
+| `build/reports/persistence/lintNamedQueries.sarif` _(when enabled)_
+| Optional SARIF 2.1.0 report output; enabled by default through `persistence.<sourceSet>.linter.sarifEnabled`.
 |===
 
 TIP: The task is automatically skipped when the linter is disabled via `persistence.main.linter.enabled = false` or when no JPA entity classes are discovered in the project. _(Since 1.9.2)_
@@ -1204,6 +1301,7 @@ The plugin registers a top-level lifecycle aggregator task (`generatePersistence
 DDL generation is performed by an SPI-loaded `SchemaExporter` obtained via `SchemaExporterFactory` (resolved via `PersistenceServiceResolver`) running inside an isolated Gradle worker using hybrid execution isolation (`JPMSWorkerSupport`).
 The task depends on `sourceSet.classesTaskName` so that DDL generation executes against compiled and enhanced/woven bytecode.
 When external `<jar-file>` dependencies are declared via `jarFile` (or `<sourceSet>JarFile`), the task scans those archives via ASM and passes external referenced entity classes into `SchemaExporterFactory` so cross-module foreign keys resolve cleanly without duplicating external tables in the generated DDL output. _(Since 1.11.0)_
+After the isolated exporter writes the SQL file, a post-task action applies the resolved delimiter and header comment, if configured. Per-action delimiter and header values override the corresponding global `ddl` values; action-specific exporter settings override matching global settings.
 
 [cols="2,2,2,4"]
 |===
@@ -1227,7 +1325,7 @@ When external `<jar-file>` dependencies are declared via `jarFile` (or `<sourceS
 | `settings`
 | `MapProperty<String, Object>`
 | _merged from extension_
-| Vendor-specific exporter settings (such as `hibernate.dialect`, formatting flags, or naming strategies) merged from global `ddl.settings` and action-specific overrides.
+| Vendor-specific exporter settings (such as `hibernate.dialect`, formatting flags, or naming strategies). The target dialect is inferred first, global `ddl.settings` values are applied next, and action-specific settings take precedence for matching keys.
 
 | `classesDir`
 | `DirectoryProperty`
@@ -1243,6 +1341,16 @@ When external `<jar-file>` dependencies are declared via `jarFile` (or `<sourceS
 | `ConfigurableFileCollection`
 | _from `jarFile` config_
 | External `<jar-file>` archives scanned for referenced JPA managed classes so cross-module foreign keys resolve without emitting DDL statements for external tables. _(Since 1.11.0)_
+
+| `delimiter`
+| `Property<String>`
+| _optional_
+| Optional SQL statement delimiter (e.g., `';'`, `'/'`, or `'GO'`) applied by `PersistenceDDLPostProcessAction` and tracked as a cache input. Action-level settings override global `ddl.delimiter`. _(Since 1.12.0)_
+
+| `headerComment`
+| `Property<String>`
+| _optional_
+| Optional SQL header comment prepended by `PersistenceDDLPostProcessAction` and tracked as a cache input. Action-level settings override global `ddl.headerComment`. _(Since 1.12.0)_
 
 | `outputFile`
 | `RegularFileProperty`
@@ -1272,6 +1380,12 @@ This consolidated layout replaces scattered report locations and makes it easier
 
 | `lintNamedQueries`
 | `build/reports/persistence/lintNamedQueries-report.json`
+
+| `lintEntityModel` (when SARIF is enabled)
+| `build/reports/persistence/lintEntityModel.sarif`
+
+| `lintNamedQueries` (when SARIF is enabled)
+| `build/reports/persistence/lintNamedQueries.sarif`
 |===
 
 Provider-specific tasks (EclipseLink, Hibernate, OpenJPA) that produce build artifacts continue to write to their own conventional output directories, while the core JPA verification reports are unified here.

@@ -1,3 +1,19 @@
+/*
+ * Copyright 2024-2026 JPersist
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package persist.jakarta.gradle.plugin
 
 import groovy.xml.XmlParser
@@ -12,6 +28,7 @@ import org.gradle.api.file.FileTree
 import org.gradle.api.file.FileTreeElement
 import org.gradle.api.plugins.JavaLibraryPlugin
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.TaskProvider
 import org.gradle.language.base.plugins.LifecycleBasePlugin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -24,8 +41,12 @@ import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassVisitor
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
+import persist.jakarta.gradle.action.LintFailureCheckAction
+import persist.jakarta.gradle.action.LintSarifReportAction
+import persist.jakarta.gradle.action.PersistenceDDLPostProcessAction
 import persist.jakarta.gradle.extension.DDLActionSpec
 import persist.jakarta.gradle.extension.PersistenceExtension
+import persist.jakarta.gradle.task.AbstractLintTask
 import persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata
 import persist.jakarta.gradle.task.GeneratePersistenceDDL
 import persist.jakarta.gradle.task.LintEntityModel
@@ -261,7 +282,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
                 configureLintEntityModelTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
 
-                configureLintNamedQueriesTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
+                configureLintNamedQueriesTask(project, sourceSet, extension, discoveredClassesProvider, jarFileConfigProvider, persistenceToolsFilesProvider)
 
                 configureGeneratePersistenceDDLTask(project, sourceSet, extension, discoveredClassesProvider, jarFileConfigProvider, persistenceToolsFilesProvider)
 
@@ -286,6 +307,17 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                                                                   PersistenceExtension extension,
                                                                   Provider<List<String>> discoveredClassesProvider,
                                                                   Provider<Configuration> jarFileConfigProvider) {
+        def configuredUnits = extension.persistenceUnits.matching { it.enabled.getOrElse(true) }
+
+        // Aggregate custom jarFileMappings lazily across all enabled persistence units
+        Provider<Map<String, String>> customJarFileMappingsProvider = project.providers.provider {
+            Map<String, String> aggregated = [:]
+            configuredUnits.each {
+                aggregated.putAll(it.jarFileMappings.getOrElse([:]))
+            }
+            return aggregated
+        }
+
         // Register standard descriptors processor task
         def processTaskName = sourceSet.getTaskName('process', 'PersistenceDescriptor')
         def processTaskProvider = project.tasks.register(processTaskName, ProcessPersistenceDescriptor) { task ->
@@ -298,7 +330,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.transformerSettings.set(extension.outputProperties)
 
             // Lazily filter out disabled units or clear out the list if the root extension is disabled
-            task.units.set(extension.persistenceUnits.matching { it.enabled.getOrElse(true)})
+            task.units.set(configuredUnits)
 
             // Natively skip task execution when the units collection list evaluates to empty
             task.onlyIf {
@@ -310,8 +342,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.includedClasses.set(discoveredClassesProvider)
 
             // Resolve first level declared jars
-            task.jarFileNames.set(jarFileConfigProvider.map { config ->
-                resolveFirstLevelJarFileNames(config, task)
+            task.jarFileNames.set(jarFileConfigProvider.zip(customJarFileMappingsProvider) { config, customMappings ->
+                resolveFirstLevelJarFileNames(config, customMappings)
             })
 
             // Safe input lookup tracking direct source files — only set when the file exists
@@ -528,48 +560,22 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                                                       SourceSet sourceSet,
                                                       PersistenceExtension extension,
                                                       Provider<List<String>> discoveredClassesProvider,
+                                                      Provider<Configuration> jarFileConfigProvider,
                                                       Provider<Configuration> persistenceToolsFilesProvider) {
-        // Enforce a strict named convention pattern (e.g., lintNamedQueries or lintTestNamedQueries)
-        String linterTaskName = sourceSet.getTaskName('lint', 'NamedQueries')
-
-        project.tasks.register(linterTaskName, LintNamedQueries) { task ->
-            task.group = LifecycleBasePlugin.VERIFICATION_GROUP
-            task.description = "Lints and validates static JPQL/HQL strings inside @NamedQuery definitions for the ${sourceSet.name} source set."
-
-            // Only run if the user hasn't explicitly disabled the linter configuration
-            // or discovered JPA classes list is not empty
-            task.onlyIf {
-                return extension.linter.enabled.getOrElse(true) && !discoveredClassesProvider.get().isEmpty()
-            }
-
-            task.dependsOn(sourceSet.classesTaskName)
-
-            // Pass the active spec version string from the top-level extension configuration block
-            task.jpaVersion.set(extension.version)
-
-            // Sync structural configuration boundaries from our new LinterExtension block
-            task.failOnError.set(extension.linter.failOnError)
-            task.ignoreWarnings.set(extension.linter.ignoreWarnings)
-            task.settings.set(extension.linter.settings)
-
-            // Target the sourceSet's standard compiled classes output directory (post-weaving/enhancement)
-            task.compiledClassesDir.set(sourceSet.java.destinationDirectory)
-
-            // Feed compilation runtime configurations safely using execution views
-            task.classpath.from(sourceSet.output.classesDirs)
-            task.classpath.from(project.configurations.named(sourceSet.compileClasspathConfigurationName))
-            task.classpath.from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
-
-            // Ensure the plugin's own compiled files directory is attached to locate the worker classes
-            task.classpath.from(persistenceToolsFilesProvider)
-
-            // Automatically routes the JSON report file output to the standard build reports layout
-            task.lintReportFile.set(project.layout.buildDirectory.file("reports/persistence/${linterTaskName}-report.json"))
-        }
-
-        // Link the linter task straight into Gradle's native check lifecycle
-        project.tasks.named(LifecycleBasePlugin.CHECK_TASK_NAME) { checkTask ->
-            checkTask.dependsOn(linterTaskName)
+        configureLintTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider, LintNamedQueries, [
+            taskName   : sourceSet.getTaskName('lint', 'NamedQueries'),
+            toolName   : 'JPersist NamedQueryLinter',
+            label      : 'JPersist Named Query Linter',
+            target     : 'NamedQuery',
+            description: "Lints and validates static JPQL/HQL strings inside @NamedQuery definitions for the ${sourceSet.name} source set."
+        ]).configure { task ->
+            task.referencedEntityClasses.set(extension.version.zip(jarFileConfigProvider) { version, jarFileConfig ->
+                String namespacePrefix = isLegacyJpaVersion(version) ? 'javax' : 'jakarta'
+                return discoverJpaClassesFromJars(
+                    jarFileConfig.getFiles(),
+                    namespacePrefix
+                )
+            })
         }
     }
 
@@ -582,6 +588,10 @@ class JakartaPersistencePlugin implements Plugin<Project> {
      * dynamically creates one cacheable {@link GeneratePersistenceDDL} subtask per configured
      * dialect and registered action ({@code generate<Dialect><Action>PersistenceDDL}) once the
      * {@code persistence.<sourceSet>.ddl} block has been evaluated.
+     * Each subtask writes under {@code <outputDir>/<dialect>/[<baseDir>/]<fileName>} and then
+     * applies the resolved delimiter and header comment in a post-task action. Export settings
+     * are combined in precedence order: inferred dialect defaults, global settings, then
+     * action-specific settings.
      * </p>
      *
      * @param project                       The target Gradle project.
@@ -607,7 +617,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         extension.ddl.outputDir.convention(defaultOutputDir)
 
         def dialectsProp = extension.ddl.dialects
-        def registeredSpecs = extension.ddl.actions.registeredSpecs
+        def registeredSpecs = extension.ddl.registeredSpecs
 
         // 1. Register the top-level lifecycle aggregator task upfront so it is always visible
         //    in './gradlew tasks' and can be wired into custom build pipelines before afterEvaluate.
@@ -627,7 +637,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         //    DSL declarations inside persistence.<sourceSet>.ddl { dialects = ...; actions { ... } } are populated.
         project.afterEvaluate {
             Set<String> configuredDialects = dialectsProp.getOrElse([] as Set<String>)
-            Map<String, DDLActionSpec> actionSpecs = extension.ddl.actions.registeredSpecs
+            Map<String, DDLActionSpec> actionSpecs = extension.ddl.registeredSpecs
 
             // Short-circuit task registration if the user did not configure both dialects and actions
             if (configuredDialects.isEmpty() || actionSpecs.isEmpty()) {
@@ -659,6 +669,9 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                     }
                     def outputFileProvider = extension.ddl.outputDir.file(relativeFilePathProvider)
 
+                    def resolvedDelimiterProvider = actionSpec.delimiter.orElse(extension.ddl.delimiter)
+                    def resolvedHeaderProvider = actionSpec.headerComment.orElse(extension.ddl.headerComment)
+
                     // Merge provider settings in strict precedence order:
                     // 1. Inferred 'hibernate.dialect' from the target dialect token
                     // 2. Global settings from persistence.<sourceSet>.ddl.settings
@@ -689,7 +702,12 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                         return combined
                     }
 
-                    // 3. Register the dedicated cacheable subtask for this (dialect, action) pair
+                    // 4. Define Persistence DDL post processing action
+                    def postProcessAction = it.objects.newInstance(PersistenceDDLPostProcessAction)
+                    postProcessAction.delimiter.set(resolvedDelimiterProvider)
+                    postProcessAction.headerComment.set(resolvedHeaderProvider)
+
+                    // 5. Register the dedicated cacheable subtask for this (dialect, action) pair
                     def subTaskProvider = project.tasks.register(subTaskName, GeneratePersistenceDDL) { task ->
                         task.group = 'jakarta persistence'
                         task.description = "Generates ${actionKey} SQL DDL script for dialect '${dialectToken}' (${sourceSet.name})."
@@ -715,6 +733,12 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                         task.classpath.from(persistenceToolsFilesProvider)
 
                         task.jarFiles.from(jarFileConfigProvider)
+
+                        // Register delimiter & header comment inputs for accurate caching
+                        task.inputs.property('persistenceDDLDelimiter', resolvedDelimiterProvider).optional(true)
+                        task.inputs.property('persistenceDDLHeaderComment', resolvedHeaderProvider).optional(true)
+
+                        task.doLast('persistenceDDLPostProcess', postProcessAction)
                     }
 
                     // 4. Wire the subtask into the lifecycle aggregator task
@@ -748,16 +772,75 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         Provider<List<String>> discoveredClassesProvider,
         Provider<Configuration> persistenceToolsFilesProvider
     ) {
-        String taskName = sourceSet.getTaskName('lint', 'EntityModel')
+        configureLintTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider, LintEntityModel, [
+            taskName   : sourceSet.getTaskName('lint', 'EntityModel'),
+            toolName   : 'JPersist EntityModelLinter',
+            label      : 'Jpersist Entity Model Linter',
+            target     : 'EntityModel',
+            description: "Audits compiled JPA entities for structural and mapping anti-patterns in '${sourceSet.name}'."
+        ])
+    }
 
-        def linterEnabled = extension.linter.enabled
+    /**
+     * Registers a worker-backed lint task with shared inputs, report outputs, and lifecycle wiring.
+     * <p>
+     * The worker writes {@code build/reports/persistence/<task>-report.json}; when enabled,
+     * a post-task action writes the corresponding {@code .sarif} file before a separate
+     * failure-check action evaluates the report. The task is skipped when linting is disabled
+     * or no entity classes were discovered, and otherwise participates in Gradle's {@code check} task.
+     * </p>
+     *
+     * @param project                       The Gradle project being configured.
+     * @param sourceSet                     The source set whose entities are being linted.
+     * @param extension                     The persistence extension associated with the source set.
+     * @param discoveredClassesProvider     Lazy provider emitting discovered JPA entity class names.
+     * @param persistenceToolsFilesProvider Lazy provider emitting the resolved Persistence Tools classpath.
+     * @param taskType                      The concrete lint task type to register.
+     * @param info                          Task naming, report, and description metadata.
+     * @since 1.12.0
+     */
+    private static <T extends AbstractLintTask> TaskProvider<T> configureLintTask(
+        Project project,
+        SourceSet sourceSet,
+        PersistenceExtension extension,
+        Provider<List<String>> discoveredClassesProvider,
+        Provider<Configuration> persistenceToolsFilesProvider,
+        Class<T> taskType,
+        Map<String, String> info
+    ) {
+        def rootDir = project.rootProject.layout.projectDirectory
+        def rootPath = rootDir.asFile.toPath().toAbsolutePath().normalize()
+        def buildPath = project.layout.buildDirectory.get().asFile.toPath().toAbsolutePath().normalize()
+        List<String> sourceRootPaths = sourceSet.java.srcDirs.collect { File srcDir ->
+            def srcPath = srcDir.toPath().toAbsolutePath().normalize()
+            if (srcPath.startsWith(buildPath) || !srcPath.startsWith(rootPath)) {
+                return null
+            }
+            return rootPath.relativize(srcPath).toString().replace('\\', '/')
+        }.findAll { it != null && !it.isEmpty() }
 
-        project.tasks.register(taskName, LintEntityModel) { task ->
+        def taskName = info.taskName
+
+        def taskProvider = project.tasks.register(taskName, taskType) { task ->
+            def sarifAction = project.objects.newInstance(LintSarifReportAction)
+            sarifAction.toolName.set(info.toolName)
+            sarifAction.lintReportFile.set(task.lintReportFile)
+            sarifAction.sarifReportFile.set(task.sarifReportFile)
+            sarifAction.sourceRoots.set(sourceRootPaths)
+            sarifAction.rootDirectory.set(rootDir)
+
+            def failureCheckAction = project.objects.newInstance(LintFailureCheckAction)
+            failureCheckAction.linterLabel.set(info.label)
+            failureCheckAction.failOnError.set(extension.linter.failOnError)
+            failureCheckAction.lintReportFile.set(task.lintReportFile)
+
             task.group = LifecycleBasePlugin.VERIFICATION_GROUP
-            task.description = "Audits compiled JPA entities for structural and mapping anti-patterns in '${sourceSet.name}'."
+            task.description = info.description
 
+            // Only run if the user hasn't explicitly disabled the linter configuration
+            // or discovered JPA classes list is not empty
             task.onlyIf {
-                linterEnabled.getOrElse(true) && !discoveredClassesProvider.getOrElse([]).isEmpty()
+                extension.linter.enabled.getOrElse(true) && !discoveredClassesProvider.getOrElse([]).isEmpty()
             }
 
             task.dependsOn(sourceSet.classesTaskName)
@@ -769,19 +852,33 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.excludedRules.set(extension.linter.excludedRules)
             task.discoveredEntityClasses.set(discoveredClassesProvider)
             task.settings.set(extension.linter.settings)
-            task.classesDir.set(sourceSet.java.destinationDirectory)
+            task.severityOverrides.set(extension.linter.severityOverrides)
+
             task.lintReportFile.set(project.layout.buildDirectory.file("reports/persistence/${taskName}-report.json"))
+            task.sarifReportFile.set(extension.linter.sarifEnabled.map { enabled ->
+                enabled ? project.layout.buildDirectory.file("reports/persistence/${taskName}.sarif").get() : null
+            })
+
+            // Target the sourceSet's standard compiled classes output directory (post-weaving/enhancement)
+            task.classesDir.set(sourceSet.java.destinationDirectory)
 
             task.classpath.from(sourceSet.output.classesDirs)
             task.classpath.from(project.configurations.named(sourceSet.compileClasspathConfigurationName))
             task.classpath.from(project.configurations.named(sourceSet.runtimeClasspathConfigurationName))
+
+            // Ensure the plugin's own compiled files directory is attached to locate the worker classes
             task.classpath.from(persistenceToolsFilesProvider)
+
+            task.doLast("write${info.target}SarifReport", sarifAction)
+            task.doLast("verify${info.target}LintOutcome", failureCheckAction)
         }
 
-        // Hook into Gradle's standard check lifecycle alongside lintNamedQueries
+        // Hook into Gradle's standard check lifecycle
         project.tasks.named(LifecycleBasePlugin.CHECK_TASK_NAME) { checkTask ->
             checkTask.dependsOn(taskName)
         }
+
+        return taskProvider
     }
 
     /**
@@ -810,8 +907,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         def providerArtifact = isLegacy ? "hibernate-persistence-tools" : "hibernate-orm-persistence-tools"
 
         // Resolution priority:
-        // 1. Gradle property (-Pjpersist.tools.version=... or gradle.properties)
-        // 2. JVM system property (-Djpersist.tools.version=...)
+        // 1. Gradle property (-Pjpersist.persistence.tools.version=... or gradle.properties)
+        // 2. JVM system property (-Djpersist.persistence.tools.version=...)
         // 3. Embedded persistence-plugin-info.properties baked into the plugin JAR
         def toolsVersion = project.providers.gradleProperty("jpersist.persistence.tools.version")
             .orElse(project.providers.systemProperty("jpersist.persistence.tools.version"))
@@ -1020,15 +1117,15 @@ class JakartaPersistencePlugin implements Plugin<Project> {
     /**
      * Resolves the first-level JAR file dependency names from the given
      * configuration, applying custom location overrides from both the
-     * {@link #JAR_LOCATION_ATTRIBUTE} variant attribute and the per-unit
+     * {@link #JAR_LOCATION_ATTRIBUTE} variant attribute and the aggregated
      * {@link persist.jakarta.gradle.extension.PersistenceUnitExtension#getJarFileMappings() jarFileMappings} DSL map.
      *
-     * @param jarFileConfig The jar-file dependency configuration.
-     * @param processTask   The descriptor processor task carrying unit configurations.
+     * @param jarFileConfig         The jar-file dependency configuration.
+     * @param customJarFileMappings The aggregated map of custom project/module JAR path overrides.
      * @return A list of resolved JAR file name strings (possibly with custom path prefixes).
      */
     private static List<String> resolveFirstLevelJarFileNames(Configuration jarFileConfig,
-                                                              ProcessPersistenceDescriptor processTask) {
+                                                              Map<String, String> customJarFileMappings) {
         if (jarFileConfig.isEmpty()) return []
 
         // 1. Build a robust path map using the unified component selection graph
@@ -1055,12 +1152,6 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                     }
                 }
             }
-        }
-
-        // Aggregate unique mappings across all active persistence units configured for the task
-        Map<String, String> customJarFileMappings = [:]
-        processTask.units.get().each { unit ->
-            customJarFileMappings.putAll(unit.jarFileMappings.getOrElse([:]))
         }
 
         // 2. Loop over resolved artifacts and apply matching path configurations

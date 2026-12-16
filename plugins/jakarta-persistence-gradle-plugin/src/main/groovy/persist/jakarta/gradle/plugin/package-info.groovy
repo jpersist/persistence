@@ -26,7 +26,13 @@
  *         {@code lintNamedQueries} task for static compile-time verification
  *         of {@code @NamedQuery} and {@code @NamedStoredProcedureQuery}
  *         definitions, and a {@code generatePersistenceDDL} task for offline
- *         SQL DDL script generation.</li>
+ *         SQL DDL script generation. Lint tasks write JSON diagnostics and
+ *         optionally SARIF reports under {@code build/reports/persistence};
+ *         a separate post-report action applies the {@code failOnError} policy.
+ *         DDL aggregation tasks create per-dialect, per-action exporters that
+ *         write under {@code build/generated/ddl/<sourceSet>} by default, then
+ *         apply configured delimiter and header-comment formatting. Global
+ *         DDL settings can be overridden by action-specific settings.</li>
  * </ul>
  * <p>
  * The plugin is designed as a replacement for the deprecated

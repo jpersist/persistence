@@ -41,10 +41,9 @@ abstract class PersistenceUnitExtension {
     PersistenceUnitExtension(String name) {
         this.name = name
         this.enabled.convention(true)
-        // Set sane defaults aligning with JPA specification standards
-        this.transactionType.convention("RESOURCE_LOCAL")
         this.excludedUnlistedClasses.convention(false)
         this.includeAllClasses.convention(true)
+        this.classNames.convention([])
     }
 
     /**
@@ -81,14 +80,18 @@ abstract class PersistenceUnitExtension {
     abstract Property<Boolean> getEnabled()
 
     /**
-     * The JPA transaction type ({@code RESOURCE_LOCAL} or {@code JTA}).
+     * The optional JPA transaction type ({@code RESOURCE_LOCAL} or {@code JTA}).
      * <p>
-     * Defaults to {@code "RESOURCE_LOCAL"}.
+     * Has no default convention: when unset, the {@code transaction-type}
+     * attribute is omitted when generating from scratch (allowing Jakarta EE /
+     * container environments to default to {@code JTA}), or preserved as-is when
+     * merging an existing template descriptor.
      * </p>
      *
      * @return The lazy property tracking the transaction type.
      */
     @Input
+    @Optional
     abstract Property<String> getTransactionType()
 
     /**
@@ -146,6 +149,17 @@ abstract class PersistenceUnitExtension {
     abstract ListProperty<String> getMappingFiles()
 
     /**
+     * Explicit managed class names to emit as {@code <class>} elements, alongside
+     * template entries and discovered classes configured for inclusion.
+     *
+     * @return The lazy list property tracking explicit managed class names.
+     * @since 1.12.0
+     */
+    @Input
+    @Optional
+    abstract ListProperty<String> getClassNames()
+
+    /**
      * Map tracking custom jar-file element layout translations.
      * <p>
      * Key: Project path (e.g. {@code ":ejb-module"}) or group:artifact coordinates (e.g. {@code "com.example:core"}).
@@ -156,6 +170,7 @@ abstract class PersistenceUnitExtension {
      * @since 1.5.0
      */
     @Input
+    @Optional
     abstract MapProperty<String, String> getJarFileMappings()
 
     /**
@@ -170,7 +185,9 @@ abstract class PersistenceUnitExtension {
     abstract Property<Boolean> getExcludedUnlistedClasses()
 
     /**
-     * Whether all discovered entity classes should be included.
+     * Whether all discovered entity classes should be included in this persistence unit.
+     * Explicit {@link #getClassNames()} entries and classes already present in a
+     * template descriptor are retained when this is {@code false}.
      * <p>
      * Defaults to {@code true}.
      * </p>
@@ -218,6 +235,42 @@ abstract class PersistenceUnitExtension {
      */
     @Input
     abstract MapProperty<String, String> getProperties()
+
+    /**
+     * DSL helper to add a single explicit managed class name to this persistence unit.
+     *
+     * @param className The fully qualified managed class name.
+     * @since 1.12.0
+     */
+    void className(String className) {
+        if (className != null && !className.trim().isEmpty()) {
+            this.classNames.add(className.trim())
+        }
+    }
+
+    /**
+     * DSL helper to add multiple explicit managed class names to this persistence unit.
+     *
+     * @param classNames The fully qualified managed class names.
+     * @since 1.12.0
+     */
+    void classNames(String... classNames) {
+        if (classNames != null) {
+            classNames.each { String name -> className(name) }
+        }
+    }
+
+    /**
+     * DSL helper to add a collection of explicit managed class names to this persistence unit.
+     *
+     * @param classNames The iterable of fully qualified managed class names.
+     * @since 1.12.0
+     */
+    void classNames(Iterable<String> classNames) {
+        if (classNames != null) {
+            classNames.each { String name -> className(name) }
+        }
+    }
 
     /**
      * Declaratively configures a local project dependency layout mapping inside the descriptor.

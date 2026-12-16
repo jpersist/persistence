@@ -3,14 +3,18 @@
  * <p>
  * This package contains the {@link persist.jakarta.gradle.task.delegate.DescriptorProcessorDelegate}
  * strategy interface and its implementations, each handling descriptor generation
- * and merging for a specific set of JPA specification versions.
+ * and merging for a specific set of JPA specification versions. When merging a
+ * template, configured transaction types are applied only when explicitly set;
+ * managed classes combine existing template entries, explicit DSL classes, and
+ * discovered classes when {@code includeAllClasses} is enabled.
  * </p>
  * <ul>
  *     <li>{@link persist.jakarta.gradle.task.delegate.DescriptorProcessorDelegate} &mdash;
  *         Strategy interface governing the descriptor generation and merge phases.</li>
  *     <li>{@link persist.jakarta.gradle.task.delegate.AbstractDescriptorProcessorDelegate} &mdash;
- *         Base implementation providing common merge and generate logic for all
- *         JPA specification versions.</li>
+ *         Base implementation providing common merge and generate logic, including
+ *         preservation and de-duplication of template classes and conditional
+ *         inclusion of discovered classes.</li>
  *     <li>{@link persist.jakarta.gradle.task.delegate.JPA20DescriptorProcessorDelegate} &mdash;
  *         Delegate for the JPA 2.0 specification.</li>
  *     <li>{@link persist.jakarta.gradle.task.delegate.JPA21DescriptorProcessorDelegate} &mdash;

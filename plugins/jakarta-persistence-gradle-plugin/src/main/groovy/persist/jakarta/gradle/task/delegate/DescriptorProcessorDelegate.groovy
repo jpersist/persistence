@@ -18,13 +18,16 @@ interface DescriptorProcessorDelegate {
 
     /**
      * Processes the persistence descriptor by either merging an existing
-     * source file or generating a new one from scratch.
+     * source file or generating a new one from scratch. During a merge, existing
+     * template classes are retained, explicit configured classes are added, and
+     * discovered classes are added only for units with {@code includeAllClasses}
+     * enabled; an unset transaction type leaves the template attribute unchanged.
      *
      * @param source          The user-provided source descriptor, or {@code null} for generation mode.
      * @param target          The destination file to write.
-     * @param managedClasses  The list of managed JPA class names.
+     * @param managedClasses  The list of discovered managed JPA class names, included according to each unit's configuration.
      * @param resolvedJars    The list of resolved JAR file names.
-     * @param configuredUnits The persistence-unit extension configurations.
+     * @param configuredUnits The persistence-unit extension configurations, including optional overrides and explicit classes.
      * @param settings        The XML transformer output property overrides.
      * @param xmlVersion      The JPA specification version for the root element.
      */

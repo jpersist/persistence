@@ -101,12 +101,13 @@ abstract class PersistenceExtension {
     abstract MapProperty<String, String> getOutputProperties()
 
     /**
-     * Nested configuration for the static compile-time {@code @NamedQuery}
-     * analysis linter.
+     * Nested configuration for the static compile-time named-query, stored
+     * procedure, and entity model linters.
      * <p>
      * Configurable via the {@link #linter(org.gradle.api.Action)} DSL method.
-     * By default the linter is enabled, fails the build on errors, and reports
-     * warnings.
+     * By default linting is enabled, warnings are retained, SARIF reports are
+     * generated alongside JSON reports, and errors fail the build in a separate
+     * post-report check.
      * </p>
      *
      * @since 1.6.0
@@ -148,12 +149,6 @@ abstract class PersistenceExtension {
 
         // Initialize the linter configuration container and map its conventions safely
         this.linter = objects.newInstance(LinterExtension)
-        this.linter.enabled.convention(true)
-        this.linter.failOnError.convention(true)
-        this.linter.ignoreWarnings.convention(false)
-        this.linter.includedRules.convention([])
-        this.linter.excludedRules.convention([])
-        this.linter.settings.convention([:])
 
         this.ddl = objects.newInstance(DDLExtension)
     }
@@ -272,7 +267,7 @@ abstract class PersistenceExtension {
 
     // Expose programmatic Action DSL configuration routing for the linter block
     /**
-     * Configures the static @NamedQuery analysis linter options.
+     * Configures named-query, stored procedure, and entity model lint options.
      *
      * @param action The configuration action to apply to the linter extension parameters.
      * @since 1.6.0

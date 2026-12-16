@@ -102,6 +102,7 @@ final class JPMSWorkerSupport {
                 List<String> jvmArgs = [
                     '--module-path', modulePath,
                     '--add-modules', 'ALL-MODULE-PATH',
+                    '--add-reads', 'org.jboss.logging=java.logging',
                     '--add-opens', "java.base/java.lang=${targetHibernateModule}".toString(),
                     '--add-opens', "java.base/java.util=${targetHibernateModule}".toString(),
                     '--add-opens', "java.base/java.time=${targetHibernateModule}".toString()
@@ -151,7 +152,7 @@ final class JPMSWorkerSupport {
 
             descriptor.packages().each { String pkg ->
                 jvmArgs.add('--add-opens')
-                jvmArgs.add("${moduleName}/${pkg}=${targetHibernateModule}".toString())
+                jvmArgs.add("${moduleName}/${pkg}=${targetHibernateModule},org.hibernate.orm.core,ALL-UNNAMED".toString())
             }
         } catch (Exception ignored) {
             // Safe fallback if module-info.class cannot be parsed

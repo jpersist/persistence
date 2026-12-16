@@ -28,24 +28,22 @@
  *         resources to support ahead-of-time (AOT) compilation and reflection.</li>
  *     <li>{@link persist.jakarta.gradle.task.LintEntityModel} &mdash;
  *         Inspects compiled JPA entity classes using {@link persistence.tools.EntityModelLinter}
- *         to detect mapping, structural, and performance anti-patterns at build time.
- *         Uses worker isolation (modular JPMS process isolation or classloader
- *         isolation) via Gradle's {@link org.gradle.workers.WorkerExecutor} and
- *         delegates the actual analysis to
- *         {@link persist.jakarta.gradle.worker.EntityModelLintWorker}.</li>
+ *         to detect mapping, structural, and performance anti-patterns. Shares
+ *         task inputs, worker setup, and JSON/SARIF report outputs through
+ *         {@link persist.jakarta.gradle.task.AbstractLintTask}; the worker writes
+ *         diagnostics, while attached post-task actions generate SARIF and check
+ *         {@code failOnError}.</li>
  *     <li>{@link persist.jakarta.gradle.task.LintNamedQueries} &mdash;
- *         Executes a static, compile-time AST verification loop over all
- *         {@code @NamedQuery} and {@code @NamedStoredProcedureQuery}
- *         definitions discovered in the compiled source set output directories.
- *         Uses worker isolation (modular JPMS process isolation or classloader
- *         isolation) via Gradle's {@link org.gradle.workers.WorkerExecutor} and
- *         delegates the actual analysis to
- *         {@link persist.jakarta.gradle.worker.LintNamedQueriesWorker}.</li>
+ *         Performs static compile-time verification of {@code @NamedQuery} and
+ *         {@code @NamedStoredProcedureQuery} definitions through the shared
+ *         {@link persist.jakarta.gradle.task.AbstractLintTask} pipeline and an
+ *         isolated {@link persist.jakarta.gradle.worker.LintNamedQueriesWorker}.</li>
  *     <li>{@link persist.jakarta.gradle.task.GeneratePersistenceDDL} &mdash;
  *         Exports offline SQL DDL scripts ({@code CREATE}, {@code DROP}, or
  *         {@code BOTH}) from compiled JPA entities without requiring a live
  *         database connection. Uses worker isolation and delegates script
- *         generation to {@link persist.jakarta.gradle.worker.SchemaExportWorker}.</li>
+ *         generation to {@link persist.jakarta.gradle.worker.SchemaExportWorker};
+ *         a post-task action can apply the configured delimiter and header comment.</li>
  * </ul>
  *
  * @since 1.1.0

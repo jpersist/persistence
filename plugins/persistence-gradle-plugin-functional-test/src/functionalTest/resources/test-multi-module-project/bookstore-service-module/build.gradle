@@ -31,6 +31,8 @@ persistence {
                     "lib/${jarTask.archiveFileName.get()}"
                 }
 
+                className 'com.example.entity.Identifiable'
+
                 properties {
                     property 'eclipselink.weaving', 'static'
                 }

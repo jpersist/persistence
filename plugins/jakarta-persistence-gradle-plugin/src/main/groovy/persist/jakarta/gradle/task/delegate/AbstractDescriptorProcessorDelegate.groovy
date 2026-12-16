@@ -17,10 +17,13 @@ import javax.xml.transform.stream.StreamSource
  * common merge and generate logic for all JPA specification versions.
  * <p>
  * Concrete subclasses only need to declare which specification versions they
- * support via {@link DescriptorProcessorDelegate#getSupportedVersions()}. All XML node manipulation is
- * isolated inside the static {@code Helper} inner class to prevent Groovy's
- * dynamic method dispatch from routing calls through Gradle's decorated task
- * proxy.
+ * support via {@link DescriptorProcessorDelegate#getSupportedVersions()}. When
+ * merging a template, it retains and de-duplicates existing class entries, adds
+ * explicit DSL classes, and adds discovered classes only when configured for the
+ * unit; an unset transaction type preserves the template attribute. All XML node
+ * manipulation is isolated inside the static {@code Helper} inner class to
+ * prevent Groovy's dynamic method dispatch from routing calls through Gradle's
+ * decorated task proxy.
  * </p>
  *
  * @since 1.4.0
@@ -107,6 +110,11 @@ abstract class AbstractDescriptorProcessorDelegate implements DescriptorProcesso
 
                 PersistenceUnitExtension extensionConfig = configuredUnits.find { it.name == unitName }
 
+                // 0. Transaction Type attribute (override only when explicitly set in DSL; preserve template value otherwise)
+                if (extensionConfig?.transactionType?.isPresent()) {
+                    unitNode.attributes().put("transaction-type", extensionConfig.transactionType.get())
+                }
+
                 // 1. Description & Provider Scalars
                 mergeScalarNode(unitNode, "provider", extensionConfig?.provider?.orNull)
                 mergeScalarNode(unitNode, "description", extensionConfig?.description?.orNull)
@@ -146,17 +154,34 @@ abstract class AbstractDescriptorProcessorDelegate implements DescriptorProcesso
                     }
                 }
 
-                // 5. Classes (Always override completely if includeAllClasses is toggled on)
-                if (extensionConfig?.includeAllClasses?.orElse(false)) {
-                    if (!managedClasses.isEmpty()) {
-                        List<?> classesList = (List<?>) unitNode.get("class")
-                        new ArrayList<>(classesList).each { Object jarNode ->
-                            unitNode.remove((Node) jarNode)
-                        }
-                        managedClasses.each { String className ->
-                            unitNode.appendNode("class", className)
+                // 5. Classes (Merge existing template <class> elements, DSL classNames, and discovered classes in sorted order)
+                Set<String> mergedClasses = new TreeSet<>()
+                List<?> classesList = (List<?>) unitNode.get("class")
+                new ArrayList<>(classesList).each { Object classNode ->
+                    String existingClass = ((Node) classNode).text()?.trim()
+                    if (existingClass) {
+                        mergedClasses.add(existingClass)
+                    }
+                    unitNode.remove((Node) classNode)
+                }
+
+                if (extensionConfig != null) {
+                    extensionConfig.classNames.getOrElse([]).each { String explicitClass ->
+                        if (explicitClass != null && !explicitClass.trim().isEmpty()) {
+                            mergedClasses.add(explicitClass.trim())
                         }
                     }
+                    if (extensionConfig.includeAllClasses.getOrElse(false)) {
+                        managedClasses.each { String discoveredClass ->
+                            if (discoveredClass != null && !discoveredClass.trim().isEmpty()) {
+                                mergedClasses.add(discoveredClass.trim())
+                            }
+                        }
+                    }
+                }
+
+                mergedClasses.each { String className ->
+                    unitNode.appendNode("class", className)
                 }
 
                 // 6. Exclude Unlisted Classes (Emits empty structural marker tag if flag matches true)
@@ -266,7 +291,12 @@ abstract class AbstractDescriptorProcessorDelegate implements DescriptorProcesso
 
             xml.persistence(rootAttributes) {
                 configuredUnits.each { PersistenceUnitExtension unit ->
-                    "persistence-unit"([name: unit.name, "transaction-type": unit.transactionType.get()]) {
+                    Map<String, String> puAttributes = [name: unit.name]
+                    if (unit.transactionType.isPresent()) {
+                        puAttributes['transaction-type'] = unit.transactionType.get()
+                    }
+
+                    "persistence-unit"(puAttributes) {
                         if (unit.description.isPresent()) xml.invokeMethod("description", unit.description.get())
                         if (unit.provider.isPresent()) xml.invokeMethod("provider", unit.provider.get())
 
@@ -289,10 +319,21 @@ abstract class AbstractDescriptorProcessorDelegate implements DescriptorProcesso
                             "jar-file"(jarName)
                         }
 
-                        if (unit.includeAllClasses.getOrElse(false)) {
-                            managedClasses.each { String className ->
-                                "class"(className)
+                        Set<String> allClasses = new TreeSet<>()
+                        unit.classNames.getOrElse([]).each { String explicitClass ->
+                            if (explicitClass != null && !explicitClass.trim().isEmpty()) {
+                                allClasses.add(explicitClass.trim())
                             }
+                        }
+                        if (unit.includeAllClasses.getOrElse(false)) {
+                            managedClasses.each { String discoveredClass ->
+                                if (discoveredClass != null && !discoveredClass.trim().isEmpty()) {
+                                    allClasses.add(discoveredClass.trim())
+                                }
+                            }
+                        }
+                        allClasses.each { String className ->
+                            "class"(className)
                         }
 
                         if (unit.excludedUnlistedClasses.isPresent() && unit.excludedUnlistedClasses.get()) {

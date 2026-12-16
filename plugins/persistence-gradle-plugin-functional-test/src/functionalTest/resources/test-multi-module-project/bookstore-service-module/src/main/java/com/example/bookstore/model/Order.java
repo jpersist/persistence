@@ -1,4 +1,4 @@
-package com.example.bookstore.entity;
+package com.example.bookstore.model;
 
 import com.example.entity.Identifiable;
 
