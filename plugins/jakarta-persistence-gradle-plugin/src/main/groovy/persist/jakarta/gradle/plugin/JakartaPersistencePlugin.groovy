@@ -808,6 +808,17 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         Class<T> taskType,
         Map<String, String> info
     ) {
+        def rootDir = project.rootProject.layout.projectDirectory
+        def rootPath = rootDir.asFile.toPath().toAbsolutePath().normalize()
+        def buildPath = project.layout.buildDirectory.get().asFile.toPath().toAbsolutePath().normalize()
+        List<String> sourceRootPaths = sourceSet.java.srcDirs.collect { File srcDir ->
+            def srcPath = srcDir.toPath().toAbsolutePath().normalize()
+            if (srcPath.startsWith(buildPath) || !srcPath.startsWith(rootPath)) {
+                return null
+            }
+            return rootPath.relativize(srcPath).toString().replace('\\', '/')
+        }.findAll { it != null && !it.isEmpty() }
+
         def taskName = info.taskName
 
         def taskProvider = project.tasks.register(taskName, taskType) { task ->
@@ -815,6 +826,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             sarifAction.toolName.set(info.toolName)
             sarifAction.lintReportFile.set(task.lintReportFile)
             sarifAction.sarifReportFile.set(task.sarifReportFile)
+            sarifAction.sourceRoots.set(sourceRootPaths)
+            sarifAction.rootDirectory.set(rootDir)
 
             def failureCheckAction = project.objects.newInstance(LintFailureCheckAction)
             failureCheckAction.linterLabel.set(info.label)

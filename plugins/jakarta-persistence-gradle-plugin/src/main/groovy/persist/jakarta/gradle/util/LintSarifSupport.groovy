@@ -35,30 +35,6 @@ final class LintSarifSupport {
     }
 
     /**
-     * Resolves the effective severity string ({@code "ERROR"}, {@code "WARNING"}, {@code "INFO"}, or {@code "OFF"})
-     * for a diagnostic rule by checking {@code severityOverrides} (case-insensitive key match)
-     * and falling back to {@code defaultSeverity}.
-     *
-     * @param ruleId            The diagnostic rule identifier (e.g., {@code "JPA006"}).
-     * @param defaultSeverity   The default severity emitted by the linter SPI.
-     * @param severityOverrides Map of rule IDs to overridden severity levels.
-     * @return The normalized uppercase severity ({@code "ERROR"}, {@code "WARNING"}, {@code "INFO"}, or {@code "OFF"}).
-     */
-    static String resolveEffectiveSeverity(String ruleId,
-                                           String defaultSeverity,
-                                           Map<String, String> severityOverrides) {
-        if (ruleId != null && severityOverrides != null && !severityOverrides.isEmpty()) {
-            String rawOverride = severityOverrides.find { key, val ->
-                key != null && key.trim().equalsIgnoreCase(ruleId.trim())
-            }?.value
-            if (rawOverride != null && !rawOverride.trim().isEmpty()) {
-                return normalizeSeverity(rawOverride)
-            }
-        }
-        return normalizeSeverity(defaultSeverity)
-    }
-
-    /**
      * Normalizes user or SPI severity tokens into canonical {@code ERROR}, {@code WARNING}, {@code INFO}, or {@code OFF}.
      *
      * @param rawSeverity The input severity string.
@@ -95,19 +71,21 @@ final class LintSarifSupport {
     }
 
     /**
-     * Writes a deterministic SARIF 2.1.0 report file from normalized diagnostic map entries.
-     * <p>
-     * The writer uses these fields from each entry in {@code diagnostics}:
-     * {@code severity} ({@code ERROR}/{@code WARNING}/{@code INFO}),
-     * {@code ruleId}, {@code className}, optional {@code attributeName} or {@code target},
-     * and {@code message}.
-     * </p>
+     * Writes a deterministic SARIF 2.1.0 report file from normalized diagnostic map entries,
+     * resolving physical source URIs relative to {@code %SRCROOT%} using {@code sourceRoots}.
      *
-     * @param sarifFile   The destination {@code .sarif} file to write.
-     * @param toolName    The logical SARIF driver name (e.g., {@code "JPersist EntityModelLinter"}).
-     * @param diagnostics The list of normalized diagnostic maps.
+     * @param sarifFile     The destination {@code .sarif} file to write.
+     * @param toolName      The logical SARIF driver name (e.g., {@code "JPersist EntityModelLinter"}).
+     * @param diagnostics   The list of normalized diagnostic maps.
+     * @param sourceRoots   Root-project-relative source directory paths (e.g., {@code ["subproject/src/main/java"]}).
+     * @param rootDirectory Optional root project directory used to disambiguate multiple source roots on disk.
+     * @since 1.12.0
      */
-    static void writeSarifReport(File sarifFile, String toolName, List<Map<String, Object>> diagnostics) {
+    static void writeSarifReport(File sarifFile,
+                                 String toolName,
+                                 List<Map<String, Object>> diagnostics,
+                                 List<String> sourceRoots,
+                                 File rootDirectory) {
         sarifFile.parentFile?.mkdirs()
 
         Map<String, Map<String, Object>> rulesById = new LinkedHashMap<>()
@@ -119,20 +97,23 @@ final class LintSarifSupport {
             String sarifLevel = toSarifLevel(severity)
             String messageText = (diag.message ?: '').toString()
             String className = (diag.className ?: '').toString()
-            String memberName = (diag.attributeName ?: diag.target ?: '').toString()
+            String subjectType = (diag.subjectType ?: '').toString()
+            String memberName = (diag.subjectName ?: diag.attributeName ?: diag.target ?: '').toString()
+            boolean isMemberLocation = !memberName.isEmpty() && subjectType != 'ENTITY'
 
             rulesById.computeIfAbsent(ruleId) {
                 [
-                    id              : ruleId,
-                    shortDescription: [text: "JPersist JPA Lint Rule ${ruleId}".toString()],
+                    id                  : ruleId,
+                    shortDescription    : [text: "JPersist JPA Lint Rule ${ruleId}".toString()],
                     defaultConfiguration: [level: sarifLevel]
                 ]
             }
 
-            String relativeSourceUri = className
+            String packageRelativeUri = className
                 ? "${className.replace('.', '/')}.java"
                 : 'unknown'
-            String logicalFqn = memberName ? "${className}#${memberName}" : className
+            String relativeSourceUri = resolveSourceUri(packageRelativeUri, sourceRoots, rootDirectory)
+            String logicalFqn = isMemberLocation ? "${className}#${memberName}" : className
 
             Map<String, Object> location = [
                 physicalLocation: [
@@ -150,7 +131,7 @@ final class LintSarifSupport {
                 location.put('logicalLocations', [
                     [
                         fullyQualifiedName: logicalFqn,
-                        kind              : memberName ? 'member' : 'type'
+                        kind              : isMemberLocation ? 'member' : 'type'
                     ]
                 ])
             }
@@ -181,6 +162,33 @@ final class LintSarifSupport {
         ]
 
         sarifFile.setText(JsonOutput.prettyPrint(JsonOutput.toJson(sarifRoot)), 'UTF-8')
+    }
+
+    /**
+     * Resolves a package-relative Java source URI (e.g., {@code "com/example/Order.java"})
+     * against the configured root-relative {@code sourceRoots}, verifying physical file
+     * existence under {@code rootDirectory} when multiple source roots are present.
+     *
+     * @param packageRelativeUri The package-relative Java source path (or {@code "unknown"}).
+     * @param sourceRoots        Root-project-relative source directory paths.
+     * @param rootDirectory      Optional root project directory used to disambiguate source roots.
+     * @return The resolved root-relative source URI, or {@code packageRelativeUri} if no source root applies.
+     */
+    private static String resolveSourceUri(String packageRelativeUri,
+                                           List<String> sourceRoots,
+                                           File rootDirectory) {
+        if (packageRelativeUri == 'unknown' || sourceRoots == null || sourceRoots.isEmpty()) {
+            return packageRelativeUri
+        }
+        if (rootDirectory != null) {
+            String matchedRoot = sourceRoots.find { String rootPrefix ->
+                new File(rootDirectory, "${rootPrefix}/${packageRelativeUri}").exists()
+            }
+            if (matchedRoot != null) {
+                return "${matchedRoot}/${packageRelativeUri}"
+            }
+        }
+        return "${sourceRoots[0]}/${packageRelativeUri}"
     }
 
 }

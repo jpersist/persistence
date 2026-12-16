@@ -37,12 +37,29 @@ import org.gradle.api.tasks.PathSensitivity
  */
 abstract class LintFailureCheckAction implements Action<Task> {
 
+    /**
+     * Human-readable linter label used in build failure and completion log messages
+     * (e.g., {@code "JPersist Entity Model Linter"}).
+     *
+     * @return The lazy property tracking the linter display label.
+     */
     @Input
     abstract Property<String> getLinterLabel()
 
+    /**
+     * Controls whether detecting one or more errors ({@code errorCount > 0}) fails
+     * the Gradle task with a {@link GradleException} or logs a warning instead.
+     *
+     * @return The lazy property tracking the build failure strategy on lint errors.
+     */
     @Input
     abstract Property<Boolean> getFailOnError()
 
+    /**
+     * The input JSON diagnostic report file produced by the lint worker.
+     *
+     * @return The lazy file property tracking the input JSON report.
+     */
     @InputFile
     @PathSensitive(PathSensitivity.RELATIVE)
     abstract RegularFileProperty getLintReportFile()
