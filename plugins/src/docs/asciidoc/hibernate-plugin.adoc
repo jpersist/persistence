@@ -4,7 +4,7 @@
 Plugin ID: `io.github.jpersist.hibernate-persistence`
 
 The `io.github.jpersist.hibernate-persistence` plugin provides a complete Hibernate persistence pipeline out-of-the-box.
-It automatically applies the core `io.github.jpersist.jpa` plugin (see xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin]), the Hibernate JPA static metamodel generator, and compile-time bytecode enhancement for Hibernate-based projects.
+It automatically applies the core `io.github.jpersist.jpa` plugin (see xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin]), the Hibernate JPA & Jakarta Data static metamodel generator, and compile-time bytecode enhancement for Hibernate-based projects.
 
 [#applying-the-plugin-2]
 == Applying the Plugin
@@ -38,7 +38,8 @@ dependencies {
 ----
 
 TIP: The `jpa` configuration is provided by the core Jakarta Persistence plugin (applied transitively).
-Use it to declare a Hibernate platform BOM so that all Hibernate module versions are aligned automatically.
+Use it to declare a Hibernate platform BOM (Hibernate 6+) so that all Hibernate module versions are aligned automatically.
+For Hibernate 5 projects without a platform BOM, declare `implementation 'org.hibernate:hibernate-core:<version>'` directly — JPersist automatically propagates the version to `org.hibernate:hibernate-jpamodelgen`.
 
 [#sub-plugins-2]
 == Sub-Plugins
@@ -47,16 +48,17 @@ The aggregate `io.github.jpersist.hibernate-persistence` plugin is a convenience
 
 [cols="2,4"]
 |===
+
 | Plugin ID | Description
 
 | `io.github.jpersist.jpa`
 | The core Jakarta Persistence plugin — registers the `persistence` DSL extension, generates or merges `persistence.xml` descriptors, validates persistence schema, exports offline SQL DDL scripts, generates GraalVM native image metadata, and performs static query and entity model linting. See xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin].
 
 | `io.github.jpersist.hibernate-jpamodelgen`
-| Configures Hibernate's JPA static metamodel generator (`hibernate-jpamodelgen`) as an annotation processor for every source set, enabling type-safe Criteria API queries.
+| Idempotently registers the `hibernate` DSL extension and configures Hibernate's static metamodel generator (`org.hibernate:hibernate-jpamodelgen` for Hibernate 5.x, `org.hibernate.orm:hibernate-jpamodelgen` for Hibernate 6.x, or `org.hibernate.orm:hibernate-processor` for Hibernate 7.0+) as an annotation processor for every source set, enabling type-safe Jakarta/Java Persistence (`Entity_`) Criteria API queries and Jakarta Data (`_Entity` / `@Repository`) metamodels.
 
 | `io.github.jpersist.hibernate-enhancement`
-| Registers the `hibernate` DSL extension and configures compile-time in-place bytecode enhancement via `HibernateEnhanceAction` (attached to `compileJava.doLast`) for every source set whose Java source directories physically exist on disk, enabling compile-time lazy initialization, dirty tracking, and association management.
+| Idempotently registers the `hibernate` DSL extension and configures compile-time in-place bytecode enhancement via `HibernateEnhanceAction` (attached to `compileJava.doLast`) for every source set whose Java source directories physically exist on disk, enabling compile-time lazy initialization, dirty tracking, and association management.
 |===
 
 You can apply sub-plugins individually if you only need a subset of the functionality:
@@ -78,30 +80,41 @@ plugins {
 ----
 
 [#jpa-static-metamodel-generation-2]
-== JPA Static Metamodel Generation
+== JPA & Jakarta Data Static Metamodel Generation
 
 The `io.github.jpersist.hibernate-jpamodelgen` sub-plugin automatically:
 
-* Applies the `java` plugin.
-* Adds `org.hibernate.orm:hibernate-jpamodelgen` to the unified global `modelgenProcessor` configuration container (registered by the `io.github.jpersist.jpa` plugin), but only if the user has not declared any custom dependencies in the `modelgenProcessor` configuration. This allows user overrides inside `modelgenProcessor` to propagate cleanly and safely skip the built-in default. _(Since 1.7.0, previously targeted `annotationProcessor` directly since 1.5.2)_
+* Applies the `java` plugin and idempotently registers the shared `hibernate` DSL extension.
+* Provisions the version-appropriate Hibernate annotation processor into the unified global `modelgenProcessor` configuration container (registered by the `io.github.jpersist.jpa` plugin) via `defaultDependencies`, only if no custom processor dependency has been declared in `modelgenProcessor` and no `processorArtifact` override is configured:
+** `org.hibernate:hibernate-jpamodelgen` for Hibernate 5.x (automatically propagating the declared version when no BOM is used).
+** `org.hibernate.orm:hibernate-jpamodelgen` for Hibernate 6.x (propagating the declared version when `hibernate-core` is declared without `hibernate-platform`).
+** `org.hibernate.orm:hibernate-processor` for Hibernate 7.0+ (propagating the declared version when `hibernate-core` is declared without `hibernate-platform`).
+_(Auto-detection of Hibernate 5 and 7+ added in 1.13.0; `modelgenProcessor` target introduced in 1.7.0, previously targeted `annotationProcessor` directly since 1.5.2)_
+* Lazily binds `hibernate.modelgen` properties onto all `JavaCompile` tasks as `javac` annotation processor options (`-A...`). _(Since 1.13.0)_
 * Registers the annotation processor generated source directory (`build/generated/sources/annotationProcessor/java/<sourceSet>`) into the source set's Java source directories for seamless IDE indexing.
 
-No additional configuration is needed — the annotation processor version is resolved from the Hibernate platform BOM declared through the `jpa` configuration.
+No additional configuration is needed — the annotation processor coordinate and version are resolved automatically from your declared Hibernate platform BOM or `hibernate-core` dependency.
 
-For each JPA entity class annotated with `@Entity`, `@Embeddable`, or `@MappedSuperclass`, Hibernate generates a corresponding static metamodel class (e.g. `Person_`) that provides compile-time-safe attribute references for Criteria API queries.
+For each JPA entity class annotated with `@Entity`, `@Embeddable`, or `@MappedSuperclass`, Hibernate generates a corresponding Jakarta/Java Persistence static metamodel class (e.g. `Person_`) that provides compile-time-safe attribute references for Criteria API queries.
+When `jakarta.data:jakarta.data-api` is also present on the compilation classpath (Hibernate 6.5+ / 7.0+), Hibernate automatically generates Jakarta Data static metamodel classes (e.g. `_Person`) and `@Repository` implementations in the same compilation pass unless suppressed via `hibernate.modelgen.suppressJakartaData = true`.
 
-TIP: If a modularized persistence module applies a model generator plugin, it must either add `requires static java.compiler;` in the `module-info.java` or disable adding `@Generated` annotation on generated static metamodel classes using provider Java compiler options.
+TIP: If a modularized persistence module applies a model generator plugin, it must either add `requires static java.compiler;` in `module-info.java` or set `hibernate.modelgen.addGeneratedAnnotation = false` to omit `@Generated` annotations on generated static metamodel classes.
 
 [#dsl-extension-hibernate]
 == DSL Extension: `hibernate`
 
-The `io.github.jpersist.hibernate-enhancement` sub-plugin registers a `hibernate` DSL extension block at the project level.
-It exposes a nested `enhancement` sub-block to control compile-time bytecode transformation behavior.
+Both `io.github.jpersist.hibernate-jpamodelgen` and `io.github.jpersist.hibernate-enhancement` idempotently register the shared `hibernate` DSL extension block at the project level.
+It exposes nested `modelgen` and `enhancement` sub-blocks to control compile-time static metamodel generation and bytecode transformation behavior.
 
 [source,groovy,indent=0,role="primary"]
 .Groovy
 ----
 hibernate {
+    modelgen {
+        suppressJakartaData = false
+        addGeneratedAnnotation = false
+        addGenerationDate = false
+    }
     enhancement {
         enableLazyInitialization = true
         enableDirtyTracking = true
@@ -115,6 +128,11 @@ hibernate {
 .Kotlin
 ----
 hibernate {
+    modelgen {
+        suppressJakartaData.set(false)
+        addGeneratedAnnotation.set(false)
+        addGenerationDate.set(false)
+    }
     enhancement {
         enableLazyInitialization.set(true)
         enableDirtyTracking.set(true)
@@ -129,13 +147,78 @@ hibernate {
 
 [cols="2,2,2,4"]
 |===
+
 | Property | Type | Default | Description
+
+| `modelgen`
+| `ModelgenExtension`
+| _see below_
+| Nested configuration block controlling Hibernate static metamodel annotation processor options. _(Since 1.13.0)_
 
 | `enhancement`
 | `EnhancementExtension`
 | _see below_
 | Nested configuration block controlling Hibernate compile-time bytecode enhancement options.
 |===
+
+[#modelgenextension-properties]
+=== `ModelgenExtension` Properties
+
+_Since 1.13.0_
+
+[cols="2,2,2,4"]
+|===
+
+| Property | Type | Default | Description
+
+| `suppressJakartaData`
+| `Property<Boolean>`
+| `false`
+| Suppresses Jakarta Data static metamodel generation (`_Entity`) even when `jakarta.data:jakarta.data-api` is present on the compilation classpath. Passes `-AsuppressJakartaDataMetamodel=true` to `javac`.
+
+| `addGeneratedAnnotation`
+| `Property<Boolean>`
+| _unset (processor default)_
+
+| Controls whether `@Generated` annotations are emitted on generated static metamodel classes (`-AaddGeneratedAnnotation=<true\|false>`). Setting this to `false` avoids declaring `requires static java.compiler;` in modular (`module-info.java`) projects.
+
+| `addGenerationDate`
+| `Property<Boolean>`
+| _unset (processor default)_
+
+| Controls whether ISO-8601 timestamps are included in `@Generated(date = ...)` annotations (`-AaddGenerationDate=<true\|false>`). Disabling timestamps ensures reproducible build outputs across machines.
+
+| `processorArtifact`
+| `Property<String>`
+| _auto-detected_
+| Optional override for the default annotation processor Maven coordinate provisioned into `modelgenProcessor` when no custom dependency is declared (e.g. `'org.hibernate.orm:hibernate-processor'`). When unset, auto-selects `org.hibernate:hibernate-jpamodelgen` (Hibernate 5.x), `org.hibernate.orm:hibernate-jpamodelgen` (Hibernate 6.x), or `org.hibernate.orm:hibernate-processor` (Hibernate 7.0+).
+|===
+
+Example configuring Jakarta Data suppression and JPMS-friendly metamodel generation:
+
+[source,groovy,indent=0,role="primary"]
+.Groovy
+----
+hibernate {
+    modelgen {
+        suppressJakartaData = true
+        addGeneratedAnnotation = false
+        addGenerationDate = false
+    }
+}
+----
+
+[source,kotlin,indent=0,role="secondary"]
+.Kotlin
+----
+hibernate {
+    modelgen {
+        suppressJakartaData.set(true)
+        addGeneratedAnnotation.set(false)
+        addGenerationDate.set(false)
+    }
+}
+----
 
 [#enhancementextension-properties]
 === `EnhancementExtension` Properties
@@ -200,7 +283,7 @@ The plugin wires in-place compile-time bytecode enhancement directly into the `c
 
 NOTE: _(Since 1.7.0)_ Enhancement configuration is only registered for source sets whose `java.srcDirs` contain at least one directory that physically exists on disk. Source sets with no on-disk Java source directories are silently skipped, preventing clean IDE workspaces from being cluttered with empty tasks (e.g. `hibernateEnhanceTestClasses`).
 
-In addition, all tasks inherited from the core `io.github.jpersist.jpa` plugin (`processPersistenceDescriptor`, `validatePersistenceSchema`, `generateJPAGraalVMMetadata`, `lintNamedQueries`) are also available. See xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin] for their documentation.
+In addition, all tasks inherited from the core `io.github.jpersist.jpa` plugin (`processPersistenceDescriptor`, `validatePersistenceSchema`, `generateJPAGraalVMMetadata`, `lintEntityModel`, `lintNamedQueries`, `generatePersistenceDDL`) are also available. See xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin] for their documentation.
 
 [#hibernateenhanceaction]
 === In-Place Bytecode Enhancement (`HibernateEnhanceAction`)
