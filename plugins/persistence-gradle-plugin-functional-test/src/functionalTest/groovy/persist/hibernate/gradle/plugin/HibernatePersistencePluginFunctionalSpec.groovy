@@ -102,6 +102,143 @@ class HibernatePersistencePluginFunctionalSpec extends Specification {
         secondResult.task(":jar").outcome == TaskOutcome.UP_TO_DATE
     }
 
+    def "plugin generates both JPA and Jakarta Data static metamodels when jakarta-data-api is present"() {
+        given: "a build script adding jakarta.data:jakarta.data-api alongside Hibernate 6.6"
+        new File(projectDir.toFile(), "build.gradle").text = """
+            plugins {
+                id 'java-library'
+                id 'io.github.jpersist.hibernate-persistence'
+            }
+
+            dependencies {
+                jpa platform('org.hibernate.orm:hibernate-platform:6.6.56.Final')
+
+                compileOnly 'jakarta.data:jakarta.data-api:1.0.1'
+                implementation 'org.hibernate.orm:hibernate-core'
+            }
+
+            repositories {
+                mavenCentral()
+            }
+        """.stripIndent()
+
+        when:
+        def result = createRunner().build()
+
+        then:
+        result.task(":compileJava").outcome == TaskOutcome.SUCCESS
+        result.task(":processPersistenceDescriptor").outcome == TaskOutcome.SUCCESS
+        result.task(":jar").outcome == TaskOutcome.SUCCESS
+
+        // Verify bytecode enhancer leaves both metamodel classes untouched
+        result.output.contains('Successfully enhanced class : org.hibernate.persistence.entity.Person')
+        result.output.contains('Skipping class (unmodified) : org.hibernate.persistence.entity.Person_')
+        result.output.contains('Skipping class (unmodified) : org.hibernate.persistence.entity._Person')
+
+        and: "both JPA (Person_) and Jakarta Data (_Person) metamodel classes are packaged in the JAR"
+        File jarFile = new File(projectDir.toFile(), "build/libs/test-hibernate-persistence-module.jar")
+        jarFile.exists()
+        JarFile archive = new JarFile(jarFile)
+        try {
+            assert archive.getJarEntry('org/hibernate/persistence/entity/Person.class') != null
+            assert archive.getJarEntry('org/hibernate/persistence/entity/Person_.class') != null
+            assert archive.getJarEntry('org/hibernate/persistence/entity/_Person.class') != null
+        } finally {
+            archive.close()
+        }
+    }
+
+    def "plugin suppresses Jakarta Data static metamodel when suppressJakartaData is true"() {
+        given: "a build script with jakarta-data-api on classpath but suppressJakartaData enabled"
+        new File(projectDir.toFile(), "build.gradle").text = """
+            plugins {
+                id 'java-library'
+                id 'io.github.jpersist.hibernate-persistence'
+            }
+
+            hibernate {
+                modelgen {
+                    suppressJakartaData = true
+                    addGeneratedAnnotation = false
+                }
+            }
+
+            dependencies {
+                jpa platform('org.hibernate.orm:hibernate-platform:6.6.56.Final')
+
+                compileOnly 'jakarta.data:jakarta.data-api:1.0.1'
+                implementation 'org.hibernate.orm:hibernate-core'
+            }
+
+            repositories {
+                mavenCentral()
+            }
+        """.stripIndent()
+
+        when:
+        def result = createRunner().build()
+
+        then:
+        result.task(":compileJava").outcome == TaskOutcome.SUCCESS
+        result.task(":jar").outcome == TaskOutcome.SUCCESS
+
+        and: "JPA metamodel Person_ is generated without @Generated while Jakarta Data _Person is omitted"
+        File generatedPersonMetamodel = new File(
+            projectDir.toFile(),
+            "build/generated/sources/annotationProcessor/java/main/org/hibernate/persistence/entity/Person_.java"
+        )
+        generatedPersonMetamodel.exists()
+        !generatedPersonMetamodel.text.contains('@Generated')
+
+        File jarFile = new File(projectDir.toFile(), "build/libs/test-hibernate-persistence-module.jar")
+        JarFile archive = new JarFile(jarFile)
+        try {
+            assert archive.getJarEntry('org/hibernate/persistence/entity/Person_.class') != null
+            assert archive.getJarEntry('org/hibernate/persistence/entity/_Person.class') == null
+        } finally {
+            archive.close()
+        }
+    }
+
+    def "plugin auto-selects hibernate-processor and generates Jakarta Data metamodel for Hibernate 7"() {
+        given: "a build script targeting Hibernate ORM 7.0+ with jakarta-data-api"
+        new File(projectDir.toFile(), "build.gradle").text = """
+            plugins {
+                id 'java-library'
+                id 'io.github.jpersist.hibernate-persistence'
+            }
+
+            dependencies {
+                jpa platform('org.hibernate.orm:hibernate-platform:7.0.0.Final')
+
+                compileOnly 'jakarta.data:jakarta.data-api:1.0.1'
+                implementation 'org.hibernate.orm:hibernate-core'
+            }
+
+            repositories {
+                mavenCentral()
+            }
+        """.stripIndent()
+
+        when:
+        def result = createRunner().build()
+
+        then:
+        result.task(":compileJava").outcome == TaskOutcome.SUCCESS
+        result.task(":jar").outcome == TaskOutcome.SUCCESS
+
+        and: "Hibernate 7 processor generates both JPA and Jakarta Data metamodel classes"
+        File jarFile = new File(projectDir.toFile(), "build/libs/test-hibernate-persistence-module.jar")
+        JarFile archive = new JarFile(jarFile)
+        try {
+            assert archive.getJarEntry('org/hibernate/persistence/entity/Person.class') != null
+            assert archive.getJarEntry('org/hibernate/persistence/entity/Person_.class') != null
+            assert archive.getJarEntry('org/hibernate/persistence/entity/_Person.class') != null
+        } finally {
+            archive.close()
+        }
+    }
+
     private GradleRunner createRunner() {
         def jacocoAgentJvmArg = System.getProperty('jacocoAgentJvmArg')
         def jacocoDestFile = System.getProperty('jacocoDestFile')

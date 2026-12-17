@@ -10,12 +10,16 @@ import javax.inject.Inject
  * <p>
  * This extension serves as the entry-point DSL namespace {@code hibernate { ... }}
  * inside your build scripts, exposing nested configuration sub-blocks to customize
- * programmatic bytecode enhancement parameters.
+ * static metamodel generation and programmatic bytecode enhancement parameters.
  * </p>
  * <p>
- * Example usage in build.gradle:
+ * Example usage in {@code build.gradle}:
  * <pre>
  * hibernate {
+ *     modelgen {
+ *         suppressJakartaData = false
+ *         addGeneratedAnnotation = false
+ *     }
  *     enhancement {
  *         enableLazyInitialization = true
  *         enableDirtyTracking = true
@@ -27,6 +31,18 @@ import javax.inject.Inject
  * @since 1.0.0
  */
 class HibernateExtension {
+
+    /**
+     * The underlying static metamodel generator configuration extension instance.
+     * <p>
+     * Manages annotation processor options such as Jakarta Data metamodel suppression,
+     * {@code @Generated} annotation emission, and default processor artifact selection.
+     * </p>
+     *
+     * @return The nested modelgen extension configuration instance.
+     * @since 1.13.0
+     */
+    final ModelgenExtension modelgen
 
     /**
      * The underlying enhancement configuration extension instance.
@@ -43,15 +59,36 @@ class HibernateExtension {
      * Constructs a new {@code HibernateExtension} instance.
      * <p>
      * Employs Gradle dependency injection to pass an {@link ObjectFactory} service,
-     * which instantiates the nested {@link EnhancementExtension} interface dynamically
-     * at runtime while remaining compliant with the Configuration Cache rules.
+     * which instantiates the nested {@link ModelgenExtension} and {@link EnhancementExtension}
+     * types dynamically at runtime while remaining compliant with Configuration Cache rules.
      * </p>
      *
      * @param objects The injected object factory used to instantiate nested extension types.
      */
     @Inject
     HibernateExtension(ObjectFactory objects) {
+        this.modelgen = objects.newInstance(ModelgenExtension)
         this.enhancement = objects.newInstance(EnhancementExtension)
+    }
+
+    /**
+     * Configures the Hibernate static metamodel generator sub-block parameters via a DSL configuration closure.
+     * <p>
+     * For example, inside a target subproject build script:
+     * <pre>
+     * hibernate {
+     *     modelgen {
+     *         suppressJakartaData = true
+     *     }
+     * }
+     * </pre>
+     * </p>
+     *
+     * @param action The configuration action mapping execution targets to {@link ModelgenExtension}.
+     * @since 1.13.0
+     */
+    void modelgen(Action<? super ModelgenExtension> action) {
+        action.execute(this.modelgen)
     }
 
     /**

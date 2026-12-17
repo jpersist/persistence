@@ -68,7 +68,8 @@ class HibernateEnhancementPlugin implements Plugin<Project> {
     void apply(Project project) {
         project.plugins.apply(JavaPlugin)
 
-        def hibernate = project.extensions.create('hibernate', HibernateExtension)
+        def hibernate = HibernatePersistencePlugin.findOrCreateExtension(project)
+
         hibernate.enhancement { enhancement ->
             enhancement.enableLazyInitialization.convention(true)
             enhancement.enableDirtyTracking.convention(true)
