@@ -40,7 +40,7 @@ dependencies {
 ----
 
 TIP: The `jpa` configuration is provided by the core Jakarta Persistence plugin (applied transitively).
-Use it to declare an OpenJPA platform BOM so that all OpenJPA module versions are aligned automatically.
+Because Apache OpenJPA does not publish a Maven platform BOM, declaring `jpa 'org.apache.openjpa:openjpa:<version>'` (or `openjpa-persistence` / `openjpa-kernel`) automatically propagates that version to the default `modelgenProcessor` dependency (`org.apache.openjpa:openjpa:<version>`).
 
 [#sub-plugins-4]
 == Sub-Plugins
@@ -49,16 +49,17 @@ The aggregate `io.github.jpersist.openjpa-persistence` plugin is a convenience m
 
 [cols="2,4"]
 |===
+
 | Plugin ID | Description
 
 | `io.github.jpersist.jpa`
 | The core Jakarta Persistence plugin — registers the `persistence` DSL extension, generates or merges `persistence.xml` descriptors, validates persistence schema, exports offline SQL DDL scripts, generates GraalVM native image metadata, and performs static query and entity model linting. See xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin].
 
 | `io.github.jpersist.openjpa-metamodelgen`
-| Configures the OpenJPA annotation processor for static canonical metamodel class generation (e.g., `Entity_`), enabling type-safe Criteria API queries.
+| Idempotently registers the `openjpa` DSL extension container and configures the OpenJPA annotation processor (`org.apache.openjpa:openjpa`, automatically propagating the version declared on OpenJPA dependencies when present) for static canonical metamodel class generation (e.g., `Entity_`), enabling type-safe Criteria API queries.
 
 | `io.github.jpersist.openjpa-enhancement`
-| Registers the `openjpa` DSL extension and configures compile-time in-place bytecode enhancement via `OpenJPAEnhanceAction` (attached to `compileJava.doLast`) for every source set whose Java source directories physically exist on disk, executing the OpenJPA `PCEnhancer` tool in an isolated JVM process.
+| Idempotently registers the `openjpa` DSL extension and configures compile-time in-place bytecode enhancement via `OpenJPAEnhanceAction` (attached to `compileJava.doLast`) for every source set whose Java source directories physically exist on disk, executing the OpenJPA `PCEnhancer` tool in an isolated JVM process.
 |===
 
 You can apply sub-plugins individually if you only need a subset of the functionality:
@@ -84,21 +85,21 @@ plugins {
 
 The `io.github.jpersist.openjpa-metamodelgen` sub-plugin automatically:
 
-* Applies the `java` plugin.
-* Adds `org.apache.openjpa:openjpa` to the unified global `modelgenProcessor` configuration container (registered by the `io.github.jpersist.jpa` plugin), but only if the user has not declared any custom dependencies in the `modelgenProcessor` configuration. This allows user overrides inside `modelgenProcessor` to propagate cleanly and safely skip the built-in default.
+* Applies the `java` plugin and idempotently registers the `openjpa` DSL extension container.
+* Provisions `org.apache.openjpa:openjpa` into the unified global `modelgenProcessor` configuration container (registered by the `io.github.jpersist.jpa` plugin) via `defaultDependencies`, automatically propagating the version declared on `openjpa`, `openjpa-persistence`, or `openjpa-kernel` when present — only if no custom dependency is declared in `modelgenProcessor` and no `processorArtifact` override is configured. _(Version propagation and `defaultDependencies` added in 1.13.0)_
 * Registers the annotation processor generated source directory (`build/generated/sources/annotationProcessor/java/<sourceSet>`) into the source set's Java source directories for seamless IDE indexing.
-* Wires per-source-set compiler arguments derived from the `metamodel` DSL block (log level, source version, naming conventions, etc.) into each `compileJava` task.
+* Lazily binds per-source-set compiler arguments derived from the `metamodel` DSL block (log level, source version, naming conventions, etc.) into each `compileJava` task via a Configuration Cache-safe `CommandLineArgumentProvider`. _(Since 1.13.0)_
 
-No additional configuration is needed — the annotation processor version is resolved from the OpenJPA platform BOM declared through the `jpa` configuration.
+No additional configuration is needed — the annotation processor version is resolved automatically from your declared OpenJPA dependency or BOM.
 
 For each JPA entity class annotated with `@Entity`, `@Embeddable`, or `@MappedSuperclass`, OpenJPA generates a corresponding static metamodel class (e.g. `Person_`) that provides compile-time-safe attribute references for Criteria API queries.
 
-TIP: If a modularized persistence module applies a model generator plugin, it must either add `requires static java.compiler;` in the `module-info.java` or disable adding `@Generated` annotation on generated static metamodel classes using provider Java compiler options.
+TIP: If a modularized persistence module applies a model generator plugin, it must either add `requires static java.compiler;` in `module-info.java` or set `addGeneratedAnnotation = 'false'` inside `openjpa.<sourceSet>.metamodel` to omit `@Generated` annotations on generated static metamodel classes.
 
 [#dsl-extension-openjpa]
 == DSL Extension: `openjpa`
 
-The `io.github.jpersist.openjpa-enhancement` sub-plugin registers an `openjpa` DSL extension block at the project level.
+Both `io.github.jpersist.openjpa-metamodelgen` and `io.github.jpersist.openjpa-enhancement` idempotently register the shared `openjpa` DSL extension block at the project level.
 It is a `NamedDomainObjectContainer` scoped per Java source set, exposing nested `metamodel` and `enhancement` sub-blocks to control metamodel generation and compile-time bytecode transformation behavior.
 
 [source,groovy,indent=0,role="primary"]
@@ -160,6 +161,7 @@ openjpa {
 
 [cols="2,2,2,4"]
 |===
+
 | Property | Type | Default | Description
 
 | `enabled`
@@ -191,6 +193,11 @@ openjpa {
 | `Property<String>`
 | _none_
 | Configures whether the `@Generated` annotation should be added to the generated metamodel classes. Forwarded as the `-Aopenjpa.addGeneratedAnnotation` compiler argument.
+
+| `processorArtifact`
+| `Property<String>`
+| _auto-detected_
+| Optional override for the default annotation processor Maven coordinate provisioned into `modelgenProcessor` when no custom dependency is declared (e.g. `'org.apache.openjpa:openjpa:4.0.1'`). When unset, auto-provisions `org.apache.openjpa:openjpa` with the version declared on `openjpa`, `openjpa-persistence`, or `openjpa-kernel` when present. _(Since 1.13.0)_
 |===
 
 [#enhancementextension-properties-2]

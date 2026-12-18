@@ -1,5 +1,6 @@
 package persist.eclipse.gradle.plugin
 
+import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPlugin
@@ -15,7 +16,7 @@ import persist.eclipse.gradle.extension.EclipselinkExtension
  * This plugin automates the generation of the JPA static canonical metamodel using
  * the EclipseLink JpaModelgen Annotation Processor. It applies the standard
  * Gradle {@link org.gradle.api.plugins.JavaPlugin}, provisions the required processing
- * dependencies safely using a lazy version fallback mechanism, dynamically injects
+ * dependencies safely using {@code defaultDependencies}, dynamically injects
  * compiler arguments targeting the appropriate <code>persistence.xml</code> configuration file path,
  * and registers the annotation processor generated source directory into each source set
  * so that IDEs such as Eclipse and IntelliJ can compile and link the generated static
@@ -48,10 +49,21 @@ import persist.eclipse.gradle.extension.EclipselinkExtension
  * dependencies, allowing user overrides inside {@code modelgenProcessor} to propagate
  * cleanly and safely skip the built-in default.
  * </p>
+ * <p>
+ * <b>Since 1.13.0:</b> Replaces {@code afterEvaluate} with Configuration Cache-safe
+ * {@code defaultDependencies} on {@code modelgenProcessor}, automatically propagates the version
+ * declared on {@code org.eclipse.persistence.jpa} or {@code eclipselink} when no BOM is used,
+ * supports overriding via {@code eclipselink.<sourceSet>.jpaModelgen.processorArtifact}, and
+ * idempotently registers the {@code eclipselink} extension container.
+ * </p>
  *
  * @see EclipselinkExtension
  */
 class EclipseJpaModelgenPlugin implements Plugin<Project> {
+
+    private static final String ECLIPSELINK_GROUP = 'org.eclipse.persistence'
+    private static final String ECLIPSELINK_PROCESSOR = 'org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor'
+    private static final List<String> ECLIPSELINK_ARTIFACTS = ['org.eclipse.persistence.jpa', 'eclipselink']
 
     /**
      * Applies the EclipseLink JPA Modelgen annotation processor configuration to the target project.
@@ -70,13 +82,15 @@ class EclipseJpaModelgenPlugin implements Plugin<Project> {
 
         def objects = project.objects
 
-        // 1. Create a NamedDomainObjectContainer using Gradle's ObjectFactory
-        def container = project.objects.domainObjectContainer(EclipselinkExtension)
+        // Idempotently retrieve or register the 'eclipselink' NamedDomainObjectContainer
+        def container =
+            project.extensions.findByName('eclipselink') as NamedDomainObjectContainer<EclipselinkExtension>
+        if (container == null) {
+            container = project.objects.domainObjectContainer(EclipselinkExtension)
+            project.extensions.add('eclipselink', container)
+        }
 
-        // 2. Expose the container as the top-level 'eclipselink' extension block
-        project.extensions.add('eclipselink', container)
-
-        // 3. Automatically listen for source sets to prepopulate conventions and wire dependencies
+        // Automatically listen for source sets to prepopulate conventions and wire dependencies
         project.extensions.getByType(SourceSetContainer).configureEach { sourceSet ->
             // Automatically initialize a configuration instance inside the container matching the source set name
             // (e.g., this instantly builds 'eclipselink.main' and 'eclipselink.test')
@@ -91,22 +105,22 @@ class EclipseJpaModelgenPlugin implements Plugin<Project> {
 
             // Default persistenceXml convention to the processed resources output (includes generated/merged descriptors)
             extension.jpaModelgen { jpaModelgen ->
-                jpaModelgen.persistenceXml.convention(
-                    processResourcesDestinationDir.map { dir -> dir.file('META-INF/persistence.xml') }
-                )
+                jpaModelgen.resourcesDirectory.convention(processResourcesDestinationDir)
             }
 
             // Explicitly expose the standard annotation processor source folder to the Java source set path.
             // This ensures the Eclipse IDE compiles and links generated static metamodels (e.g. Customer_.java) seamlessly.
-            sourceSet.java.srcDir(project.layout.buildDirectory.dir("generated/sources/annotationProcessor/java/${sourceSet.name}"))
+            sourceSet.java.srcDir(
+                project.layout.buildDirectory.dir("generated/sources/annotationProcessor/${sourceSet.java.name}/${sourceSet.name}")
+            )
 
-            // 4. Safely configure JavaCompile arguments using the source-set-specific path
+            // Safely configure JavaCompile arguments using the source-set-specific path
             project.tasks.named(sourceSet.compileJavaTaskName, JavaCompile) { compileTask ->
                 // Ensure processResources (and any upstream descriptor generation) completes before compileJava
                 compileTask.dependsOn(processResourcesName)
 
                 // Use a lazy CommandLineArgumentProvider (Configuration Cache safe, captures no Project reference)
-                def persistenceXmlProp = extension.jpaModelgen.persistenceXml
+                def persistenceXmlProp = extension.jpaModelgen.resourcesDirectory.file('META-INF/persistence.xml')
                 def optionsProp = extension.jpaModelgen.options
 
                 compileTask.inputs.property("eclipselinkModelgenOptions", optionsProp)
@@ -129,15 +143,36 @@ class EclipseJpaModelgenPlugin implements Plugin<Project> {
             }
         }
 
-        // Sync fallback directly to the unified global configuration container
-        project.afterEvaluate {
-            def globalConfigName = 'modelgenProcessor'
-            if (project.configurations.names.contains(globalConfigName)) {
-                project.configurations.named(globalConfigName).configure { config ->
-                    if (config.dependencies.isEmpty()) {
-                        project.dependencies.add(globalConfigName, 'org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor')
-                    }
+        // Lazily provision the default processor when modelgenProcessor has no user-declared dependencies
+        project.configurations.matching { it.name == 'modelgenProcessor' }.configureEach { config ->
+            config.defaultDependencies { deps ->
+                String notation = container.find { it.name == 'main' }?.jpaModelgen?.processorArtifact?.orNull?.trim()
+                if (!notation) {
+                    notation = resolveDefaultProcessor(project)
                 }
+                deps.add(project.dependencies.create(notation))
+            }
+        }
+    }
+
+    /**
+     * Inspects declared dependencies in {@code jpa}, {@code compileOnly}, {@code compileOnlyApi},
+     * and {@code implementation} configurations to resolve the EclipseLink metamodel processor
+     * coordinate, propagating the declared version from {@code org.eclipse.persistence.jpa}
+     * or {@code eclipselink} when present.
+     *
+     * @param project The target Gradle project.
+     * @return The resolved Maven coordinate notation for the EclipseLink annotation processor
+     *         (with {@code :<version>} appended when declared on a matching dependency).
+     */
+    private static String resolveDefaultProcessor(Project project) {
+        List<String> candidateConfigs = ['jpa', 'compileOnly', 'compileOnlyApi', 'implementation']
+        return candidateConfigs.findResult(ECLIPSELINK_PROCESSOR) { configName ->
+            project.configurations.find { it.name == configName }?.dependencies?.findResult { dep ->
+                if (dep.group == ECLIPSELINK_GROUP && dep.name in ECLIPSELINK_ARTIFACTS) {
+                    return dep.version ? "${ECLIPSELINK_PROCESSOR}:${dep.version}".toString() : ECLIPSELINK_PROCESSOR
+                }
+                return null
             }
         }
     }

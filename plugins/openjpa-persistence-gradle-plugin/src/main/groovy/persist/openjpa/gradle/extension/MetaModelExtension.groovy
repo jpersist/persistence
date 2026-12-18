@@ -9,7 +9,8 @@ import org.gradle.api.tasks.Optional
  * <p>
  * This interface exposes lazy {@link Property} attributes that control how the OpenJPA
  * annotation processor generates JPA static metamodel classes (e.g., {@code Entity_})
- * from annotated entity sources during the compilation phase.
+ * from annotated entity sources during the compilation phase, as well as an optional
+ * override for the default annotation processor Maven coordinate.
  * </p>
  * <p>
  * Example configuration block inside a build script:
@@ -19,7 +20,8 @@ import org.gradle.api.tasks.Optional
  *         metamodel {
  *             enabled = true
  *             logLevel = 'TRACE'
- *             source = 8
+ *             source = 17
+ *             processorArtifact = 'org.apache.openjpa:openjpa:4.0.1'
  *         }
  *     }
  * }
@@ -108,6 +110,23 @@ interface MetaModelExtension {
     @Optional
     @Input
     Property<String> getAddGeneratedAnnotation()
+
+    /**
+     * Optional override for the default annotation processor Maven coordinate provisioned into
+     * the {@code modelgenProcessor} configuration when no custom processor dependency is declared.
+     * <p>
+     * When unset, {@link persist.openjpa.gradle.plugin.OpenJPAMetaModelGenerationPlugin} provisions
+     * {@code org.apache.openjpa:openjpa}, propagating the version declared on OpenJPA runtime
+     * dependencies when present.
+     * </p>
+     *
+     * @return A lazy property holding the overriding Maven coordinate notation
+     *         (e.g., {@code "org.apache.openjpa:openjpa:4.0.1"}).
+     * @since 1.13.0
+     */
+    @Optional
+    @Input
+    Property<String> getProcessorArtifact()
 
     /**
      * Enumeration of supported logging verbosity levels for the OpenJPA annotation processor.
