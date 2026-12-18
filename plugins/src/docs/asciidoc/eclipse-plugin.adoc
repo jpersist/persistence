@@ -50,13 +50,14 @@ The aggregate `io.github.jpersist.eclipse-persistence` plugin is a convenience m
 
 [cols="2,4"]
 |===
+
 | Plugin ID | Description
 
 | `io.github.jpersist.jpa`
 | The core Jakarta Persistence plugin — registers the `persistence` DSL extension, generates or merges `persistence.xml` descriptors, validates persistence schema, exports offline SQL DDL scripts, generates GraalVM native image metadata, and performs static query and entity model linting. See xref:jakarta-plugin.adoc#jakarta-persistence-plugin[Jakarta Persistence Plugin].
 
 | `io.github.jpersist.eclipse-jpa-modelgen`
-| Configures EclipseLink's canonical metamodel generator (`org.eclipse.persistence.jpa.modelgen.processor`) as an annotation processor for every source set, enabling type-safe Criteria API queries.
+| Idempotently registers the `eclipselink` DSL extension container and configures EclipseLink's canonical metamodel generator (`org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor`, automatically propagating the version declared on `org.eclipse.persistence.jpa` or `eclipselink` when present) as an annotation processor for every source set, enabling type-safe Criteria API queries.
 
 | `io.github.jpersist.eclipse-static-weave`
 | Registers the `weave` configuration and configures compile-time in-place static bytecode weaving via `EclipseWeaveAction` (attached to `compileJava.doLast`) for every source set whose Java source directories physically exist on disk, enabling compile-time lazy loading, fetch graph optimizations, and inline dirty tracking without a runtime `-javaagent`.
@@ -86,9 +87,9 @@ plugins {
 The `io.github.jpersist.eclipse-jpa-modelgen` sub-plugin automatically:
 
 * Applies the `java` plugin.
-* Creates the `eclipselink` DSL extension — a `NamedDomainObjectContainer` scoped per source set (see <<DSL Extension: `eclipselink`>>).
-* Adds `org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor` to the unified global `modelgenProcessor` configuration container (registered by the `io.github.jpersist.jpa` plugin), but only if the user has not declared any custom dependencies in the `modelgenProcessor` configuration. This allows user overrides inside `modelgenProcessor` to propagate cleanly and safely skip the built-in default. _(Since 1.7.0, previously targeted `annotationProcessor` directly since 1.5.2)_
-* Injects the `-Aeclipselink.persistencexml=<path>` compiler argument pointing to the configured `persistence.xml` location.
+* Idempotently registers the `eclipselink` DSL extension — a `NamedDomainObjectContainer` scoped per source set (see <<DSL Extension: `eclipselink`>>).
+* Provisions `org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor` into the unified global `modelgenProcessor` configuration container (registered by the `io.github.jpersist.jpa` plugin) via `defaultDependencies`, automatically propagating the version declared on `org.eclipse.persistence.jpa` or `eclipselink` when present — only if no custom dependency is declared in `modelgenProcessor` and no `processorArtifact` override is configured. _(Version propagation and `defaultDependencies` added in 1.13.0; `modelgenProcessor` target introduced in 1.7.0, previously targeted `annotationProcessor` directly since 1.5.2)_
+* Injects the `-Aeclipselink.persistencexml=<path>` compiler argument pointing to `META-INF/persistence.xml` inside the configured `resourcesDirectory`.
 * Detects localized ORM mapping descriptors (`META-INF/orm.xml` and `META-INF/eclipselink-orm.xml`) relative to the configured `persistence.xml` location and passes them to the annotation processor via the `-Aeclipselink.ormxml.location` and `-Aeclipselink.eclipselink-ormxml.location` compiler arguments. _(Since 1.5.1, compiler argument keys corrected in 1.5.2)_
 * Passes custom annotation processor options configured in `jpaModelgen.options` or via `option(key, value)` as `-A<key>=<value>` compiler arguments to the Java compilation task. _(Since 1.9.2)_
 * Registers the annotation processor generated source directory (`build/generated/sources/annotationProcessor/java/<sourceSet>`) into the source set's Java source directories for seamless IDE indexing.
@@ -116,7 +117,7 @@ TIP: If a modularized persistence module applies a model generator plugin, it mu
 [#dsl-extension-eclipselink]
 == DSL Extension: `eclipselink`
 
-The `io.github.jpersist.eclipse-jpa-modelgen` sub-plugin registers an `eclipselink` DSL extension block at the project level.
+The `io.github.jpersist.eclipse-jpa-modelgen` sub-plugin idempotently registers an `eclipselink` DSL extension block at the project level.
 It is a `NamedDomainObjectContainer<EclipselinkExtension>`, meaning an entry is automatically created for each source set (e.g. `main`, `test`).
 Each entry exposes a nested `jpaModelgen` sub-block to control the canonical metamodel generation parameters.
 
@@ -126,7 +127,7 @@ Each entry exposes a nested `jpaModelgen` sub-block to control the canonical met
 eclipselink {
     main {
         jpaModelgen {
-            persistenceXml = 'src/main/resources/META-INF/persistence.xml'
+            resourcesDirectory = 'src/main/resources'
             option 'eclipselink.canonicalmodel.subpackage.provider', 'true'
         }
     }
@@ -139,7 +140,7 @@ eclipselink {
 eclipselink {
     named("main") {
         jpaModelgen {
-            persistenceXml.set(layout.projectDirectory.file("src/main/resources/META-INF/persistence.xml"))
+            resourcesDirectory.set(layout.projectDirectory.dir("src/main/resources"))
             option("eclipselink.canonicalmodel.subpackage.provider", "true")
         }
     }
@@ -151,6 +152,7 @@ eclipselink {
 
 [cols="2,2,2,4"]
 |===
+
 | Property | Type | Default | Description
 
 | `name`
@@ -169,12 +171,23 @@ eclipselink {
 
 [cols="2,2,2,4"]
 |===
+
 | Property | Type | Default | Description
+
+| `resourcesDirectory`
+| `DirectoryProperty`
+| _from `processResources` output_
+| Directory containing `META-INF/persistence.xml` (and optional localized `orm.xml` descriptors) used by the EclipseLink canonical metamodel generator. Passed to the annotation processor via the `-Aeclipselink.persistencexml` compiler argument. Accepts a `DirectoryProperty` or a `String` path relative to the project directory.
 
 | `persistenceXml`
 | `RegularFileProperty`
-| `src/<sourceSet>/resources/META-INF/persistence.xml`
-| Path to the `persistence.xml` file used by the EclipseLink canonical metamodel generator. Passed to the annotation processor via the `-Aeclipselink.persistencexml` compiler argument. Accepts a `RegularFileProperty` or a `String` path relative to the project directory.
+| _deprecated_
+| _(Deprecated)_ Use `resourcesDirectory` instead so `META-INF/persistence.xml` is resolved relative to the processed resources directory.
+
+| `processorArtifact`
+| `Property<String>`
+| _auto-detected_
+| Optional override for the default annotation processor Maven coordinate provisioned into `modelgenProcessor` when no custom dependency is declared (e.g. `'org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor:4.0.5'`). When unset, auto-provisions `org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor` with the version declared on `org.eclipse.persistence.jpa` or `eclipselink` when present. _(Since 1.13.0)_
 
 | `options`
 | `MapProperty<String, String>`
@@ -182,7 +195,7 @@ eclipselink {
 | Custom compiler arguments forwarded to EclipseLink's `CanonicalModelProcessor` as `-A<key>=<value>` arguments. Options can be set directly via `options.put(key, value)` or using the `option(key, value)` helper method. _(Since 1.9.2)_
 |===
 
-Example overriding the `persistence.xml` location for a custom source set:
+Example overriding `resourcesDirectory` for a custom source set:
 
 [source,groovy,indent=0,role="primary"]
 .Groovy
@@ -190,7 +203,7 @@ Example overriding the `persistence.xml` location for a custom source set:
 eclipselink {
     integrationTest {
         jpaModelgen {
-            persistenceXml = 'src/integrationTest/resources/META-INF/persistence.xml'
+            resourcesDirectory = 'src/integrationTest/resources'
         }
     }
 }
@@ -202,7 +215,7 @@ eclipselink {
 eclipselink {
     named("integrationTest") {
         jpaModelgen {
-            persistenceXml.set(layout.projectDirectory.file("src/integrationTest/resources/META-INF/persistence.xml"))
+            resourcesDirectory.set(layout.projectDirectory.dir("src/integrationTest/resources"))
         }
     }
 }

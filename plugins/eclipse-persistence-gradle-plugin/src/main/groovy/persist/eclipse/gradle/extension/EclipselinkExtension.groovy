@@ -1,24 +1,42 @@
 package persist.eclipse.gradle.extension
 
 import org.gradle.api.Action
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.ProjectLayout
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.MapProperty
+import org.gradle.api.provider.Property
 
 import javax.inject.Inject
 
 /**
  * Holds specific configuration attributes for the EclipseLink Canonical Model Generator.
  * <p>
- * This class exposes lazy properties to manage the location of the {@code persistence.xml} file.
- * It is declared as an {@code abstract} class to allow Gradle's runtime orchestration engine
- * to intercept property tracking and decoration APIs natively.
+ * This class exposes lazy properties to manage the resource directory containing
+ * {@code META-INF/persistence.xml}, extra annotation processor options, and an optional
+ * override for the default annotation processor coordinate. It is declared as an
+ * {@code abstract} class to allow Gradle's runtime orchestration engine to intercept
+ * property tracking and decoration APIs natively.
  * </p>
  *
  * @since 1.0.0
  */
 abstract class JpaModelgenExtension {
+
+    /**
+     * Configures the lazy directory property pointing to the resources root directory
+     * containing {@code META-INF/persistence.xml} (and optional localized {@code orm.xml} descriptors).
+     * <p>
+     * Defaults to the destination directory of the source set's {@code processResources} task
+     * (which includes generated or merged persistence descriptors). Managed as a
+     * {@link DirectoryProperty} to defer file resolution until execution phase, keeping build
+     * operations safe for the Gradle Configuration Cache.
+     * </p>
+     *
+     * @return The lazy directory property tracking the persistence resources root.
+     */
+    final DirectoryProperty resourcesDirectory
 
     /**
      * Configures the lazy file property location mapping to the target {@code persistence.xml}.
@@ -28,8 +46,26 @@ abstract class JpaModelgenExtension {
      * </p>
      *
      * @return The lazy file property tracking the persistence configuration.
+     * @deprecated Use {@link #getResourcesDirectory()} instead so {@code META-INF/persistence.xml}
+     *             is resolved relative to the processed resources directory.
      */
+    @Deprecated
     final RegularFileProperty persistenceXml
+
+    /**
+     * Optional override for the default annotation processor Maven coordinate provisioned into
+     * the {@code modelgenProcessor} configuration when no custom processor dependency is declared.
+     * <p>
+     * When unset, {@link persist.eclipse.gradle.plugin.EclipseJpaModelgenPlugin} provisions
+     * {@code org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor}, propagating
+     * the version declared on {@code org.eclipse.persistence.jpa} or {@code eclipselink} when present.
+     * </p>
+     *
+     * @return A lazy property holding the overriding Maven coordinate notation
+     *         (e.g., {@code "org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor:4.0.5"}).
+     * @since 1.13.0
+     */
+    final Property<String> processorArtifact
 
     /**
      * Additional compiler annotation processor options passed to the EclipseLink
@@ -58,8 +94,28 @@ abstract class JpaModelgenExtension {
     @Inject
     JpaModelgenExtension(ObjectFactory objects, ProjectLayout layout) {
         this.layout = layout
+        this.resourcesDirectory = objects.directoryProperty()
         this.persistenceXml = objects.fileProperty()
+        this.processorArtifact = objects.property(String)
         this.options = objects.mapProperty(String, String).convention([:])
+    }
+
+    /**
+     * Operator overload shortcut allowing developers to assign {@link #getResourcesDirectory()}
+     * using a project-relative Groovy String path syntax.
+     * <p>
+     * For example, in a consumer build script:
+     * <pre>
+     * jpaModelgen {
+     *     resourcesDirectory = 'src/custom/resources'
+     * }
+     * </pre>
+     * </p>
+     *
+     * @param path The project-relative directory pathway configuration string.
+     */
+    void setResourcesDirectory(String path) {
+        resourcesDirectory.set(layout.projectDirectory.dir(path))
     }
 
     /**
@@ -75,7 +131,9 @@ abstract class JpaModelgenExtension {
      * </p>
      *
      * @param path The project-relative file pathway configuration string.
+     * @deprecated Use {@link #setResourcesDirectory(String)} instead.
      */
+    @Deprecated
     void setPersistenceXml(String path) {
         persistenceXml.set(layout.projectDirectory.file(path))
     }
@@ -149,14 +207,15 @@ abstract class EclipselinkExtension {
     }
 
     /**
-     * Configures the JPA static metamodel generation paths for this source set scope via a DSL configuration closure.
+     * Configures the JPA static metamodel generation options for this source set scope via a DSL configuration closure.
      * <p>
      * For example, inside a multi-source set configuration build:
      * <pre>
      * eclipselink {
      *     main {
      *         jpaModelgen {
-     *             persistenceXml = 'src/main/resources/META-INF/persistence.xml'
+     *             resourcesDirectory = 'src/main/resources'
+     *             processorArtifact = 'org.eclipse.persistence:org.eclipse.persistence.jpa.modelgen.processor:4.0.5'
      *         }
      *     }
      * }
