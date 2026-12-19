@@ -826,6 +826,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             sarifAction.toolName.set(info.toolName)
             sarifAction.lintReportFile.set(task.lintReportFile)
             sarifAction.sarifReportFile.set(task.sarifReportFile)
+            sarifAction.classesDir.set(task.classesDir)
             sarifAction.sourceRoots.set(sourceRootPaths)
             sarifAction.rootDirectory.set(rootDir)
 
