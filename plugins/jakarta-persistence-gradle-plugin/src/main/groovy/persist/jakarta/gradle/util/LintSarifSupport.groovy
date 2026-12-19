@@ -72,20 +72,23 @@ final class LintSarifSupport {
 
     /**
      * Writes a deterministic SARIF 2.1.0 report file from normalized diagnostic map entries,
-     * resolving physical source URIs relative to {@code %SRCROOT%} using {@code sourceRoots}.
+     * resolving physical source URIs relative to {@code %SRCROOT%} using {@code sourceRoots}
+     * and exact 1-based start lines via {@link ClassLineNumberResolver}.
      *
      * @param sarifFile     The destination {@code .sarif} file to write.
      * @param toolName      The logical SARIF driver name (e.g., {@code "JPersist EntityModelLinter"}).
      * @param diagnostics   The list of normalized diagnostic maps.
      * @param sourceRoots   Root-project-relative source directory paths (e.g., {@code ["subproject/src/main/java"]}).
      * @param rootDirectory Optional root project directory used to disambiguate multiple source roots on disk.
+     * @param bytecodeLines Map of compiled class names to {@link ClassLineNumberResolver.ClassLineInfo} metadata.
      * @since 1.12.0
      */
     static void writeSarifReport(File sarifFile,
                                  String toolName,
                                  List<Map<String, Object>> diagnostics,
                                  List<String> sourceRoots,
-                                 File rootDirectory) {
+                                 File rootDirectory,
+                                 Map<String, ClassLineNumberResolver.ClassLineInfo> bytecodeLines) {
         sarifFile.parentFile?.mkdirs()
 
         Map<String, Map<String, Object>> rulesById = new LinkedHashMap<>()
@@ -113,6 +116,17 @@ final class LintSarifSupport {
                 ? "${className.replace('.', '/')}.java"
                 : 'unknown'
             String relativeSourceUri = resolveSourceUri(packageRelativeUri, sourceRoots, rootDirectory)
+            File resolvedSourceFile = (rootDirectory != null && relativeSourceUri != 'unknown')
+                ? new File(rootDirectory, relativeSourceUri)
+                : null
+            int startLine = ClassLineNumberResolver.resolveStartLine(
+                className,
+                subjectType,
+                memberName,
+                isMemberLocation,
+                bytecodeLines,
+                resolvedSourceFile
+            )
             String logicalFqn = isMemberLocation ? "${className}#${memberName}" : className
 
             Map<String, Object> location = [
@@ -122,7 +136,7 @@ final class LintSarifSupport {
                         uriBaseId: '%SRCROOT%'
                     ],
                     region: [
-                        startLine: 1
+                        startLine: startLine
                     ]
                 ]
             ]

@@ -407,7 +407,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
                 public String getSku() { return sku; }
                 public void setSku(String sku) { this.sku = sku; }
             }
-        """.stripIndent()
+        """.trim().stripIndent()
 
         File procedureEntityFile = new File(javaSourceDir, "StoredProcedureEntity.java")
         procedureEntityFile.text = """
@@ -432,7 +432,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
                 @Id
                 private Long id;
             }
-        """.stripIndent()
+        """.trim().stripIndent()
 
         when: "triggering the query analysis linter task pass"
         def runner = createRunner()
@@ -445,6 +445,18 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         and: "the output console logs capture the procedure metadata sweep and emit the naming style warning"
         assert result.output.contains("⚠️ [JPQL003] com.example.model.StoredProcedureEntity#archiveOldRecordsProcedure:")
         assert result.output.contains("Parameter ':ITEM_SKU' breaks strict camelCase style conventions.")
+
+        File sarifFile = new File(testProjectDir.toFile(), "test-lint-persistence-module/build/reports/persistence/lintNamedQueries.sarif")
+        assert sarifFile.exists()
+
+        def sarif = new JsonSlurper().parse(sarifFile)
+        sarif.version == "2.1.0"
+        sarif.runs.size() == 1
+        sarif.runs[0].tool.driver.name == "JPersist NamedQueryLinter"
+        def jpql003Result = sarif.runs[0].results.find { it.ruleId == "JPQL003" && it.level == "warning" }
+        jpql003Result != null
+        jpql003Result.locations[0].physicalLocation.artifactLocation.uri == "test-lint-persistence-module/src/main/java/com/example/model/StoredProcedureEntity.java"
+        jpql003Result.locations[0].physicalLocation.region.startLine == 11
     }
 
     def "should process named queries incrementally and emit warnings when a single class file is appended or modified"() {
@@ -905,7 +917,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
                 public Long getId() { return id; }
                 public List<Product> getRelatedProducts() { return relatedProducts; }
             }
-        """.stripIndent()
+        """.trim().stripIndent()
 
         when: "running lintEntityModel with default failOnError = true"
         def failResult = createRunner()
@@ -933,8 +945,15 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         sarif.version == "2.1.0"
         sarif.runs.size() == 1
         sarif.runs[0].tool.driver.name == "JPersist EntityModelLinter"
-        sarif.runs[0].results.any { it.ruleId == "JPA001" && it.level == "error" }
-        sarif.runs[0].results.any { it.ruleId == "JPA007" && it.level == "warning" }
+        def jpa001Result = sarif.runs[0].results.find { it.ruleId == "JPA001" && it.level == "error" }
+        jpa001Result != null
+        jpa001Result.locations[0].physicalLocation.artifactLocation.uri == "test-lint-valid-persistence-module/src/main/java/com/example/model/BrokenFinalEntity.java"
+        jpa001Result.locations[0].physicalLocation.region.startLine == 10
+
+        def jpa007Result = sarif.runs[0].results.find { it.ruleId == "JPA007" && it.level == "warning" }
+        jpa007Result != null
+        jpa007Result.locations[0].physicalLocation.artifactLocation.uri == "test-lint-valid-persistence-module/src/main/java/com/example/model/BrokenFinalEntity.java"
+        jpa007Result.locations[0].physicalLocation.region.startLine == 15
 
         when: "suppressing all detected rule IDs via persistence.main.linter.ignoredRules"
         String formattedRules = detectedErrorRuleIds.collect { "'${it}'" }.join(', ')

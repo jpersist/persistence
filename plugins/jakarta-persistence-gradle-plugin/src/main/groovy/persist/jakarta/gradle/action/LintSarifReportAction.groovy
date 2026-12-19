@@ -24,12 +24,14 @@ import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
+import persist.jakarta.gradle.util.ClassLineNumberResolver
 import persist.jakarta.gradle.util.LintSarifSupport
 
 /**
@@ -73,6 +75,16 @@ abstract class LintSarifReportAction implements Action<Task> {
     abstract DirectoryProperty getRootDirectory()
 
     /**
+     * The compiled classes directory scanned for bytecode debug line-number metadata.
+     *
+     * @return The lazy directory property tracking the compiled classes directory.
+     */
+    @Optional
+    @InputDirectory
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getClassesDir()
+
+    /**
      * The input JSON diagnostic report file produced by the lint worker.
      *
      * @return The lazy file property tracking the input JSON report.
@@ -100,12 +112,16 @@ abstract class LintSarifReportAction implements Action<Task> {
 
         Map<String, Object> report = (Map<String, Object>) new JsonSlurper().parse(jsonFile)
         List<Map<String, Object>> diagnostics = (List<Map<String, Object>>) (report.diagnostics ?: [])
+        Map<String, ClassLineNumberResolver.ClassLineInfo> bytecodeLines =
+            ClassLineNumberResolver.scanClassesDir(getClassesDir().getOrNull()?.asFile)
         LintSarifSupport.writeSarifReport(
             sarifFile,
             getToolName().get(),
             diagnostics,
             getSourceRoots().getOrElse([]),
-            getRootDirectory().getOrNull()?.asFile)
+            getRootDirectory().getOrNull()?.asFile,
+            bytecodeLines
+        )
     }
 
 }
