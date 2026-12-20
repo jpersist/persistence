@@ -17,6 +17,7 @@
 package persist.jakarta.gradle.plugin
 
 import groovy.xml.XmlParser
+import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.artifacts.component.ModuleComponentSelector
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
@@ -880,6 +881,50 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         }
 
         return taskProvider
+    }
+
+    /**
+     * Idempotently retrieves an existing extension of the given {@code type} from
+     * {@code project.extensions}, or creates and registers a new instance under {@code name}
+     * when none exists.
+     *
+     * @param project The target Gradle project whose extension container is queried.
+     * @param name    The extension name to register if no matching extension exists.
+     * @param type    The extension class type to look up or instantiate.
+     * @param <T>     The extension type.
+     * @return The existing or newly created extension instance.
+     * @since 1.13.0
+     */
+    static <T> T findOrCreateExtension(Project project, String name, Class<T> type) {
+        return project.extensions.findByType(type)
+            ?: project.extensions.create(name, type)
+    }
+
+    /**
+     * Idempotently retrieves an existing {@link NamedDomainObjectContainer} registered under
+     * {@code name} from {@code project.extensions}, or creates and registers a new container
+     * of {@code elementType} when none is present.
+     * <p>
+     * Uses an explicit {@code null} check rather than Groovy truth because an empty
+     * {@link NamedDomainObjectContainer} evaluates to {@code false} in Groovy.
+     * </p>
+     *
+     * @param project     The target Gradle project whose extension container is queried.
+     * @param name        The extension container name (e.g., {@code "eclipselink"} or {@code "openjpa"}).
+     * @param elementType The domain object element type managed by the container.
+     * @param <T>         The container element type.
+     * @return The existing or newly created {@link NamedDomainObjectContainer}.
+     * @since 1.13.0
+     */
+    static <T> NamedDomainObjectContainer<T> findOrCreateNamedContainer(Project project, String name, Class<T> elementType) {
+        def existing = project.extensions.findByName(name)
+        if (existing != null) {
+            return existing as NamedDomainObjectContainer<T>
+        } else {
+            def container = project.objects.domainObjectContainer(elementType)
+            project.extensions.add(name, container)
+            return container
+        }
     }
 
     /**

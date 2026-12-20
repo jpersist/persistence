@@ -26,9 +26,6 @@ import persist.jakarta.gradle.plugin.JakartaPersistencePlugin
  */
 class HibernatePersistencePlugin implements Plugin<Project> {
 
-    /** Top-level DSL extension name ({@code hibernate { ... }}). */
-    static final String EXTENSION_NAME = 'hibernate'
-
     /**
      * Applies the Jakarta Persistence, Hibernate Jpamodelgen, and Hibernate Enhancement
      * plugins to the target project.
@@ -40,24 +37,6 @@ class HibernatePersistencePlugin implements Plugin<Project> {
         project.plugins.apply(JakartaPersistencePlugin)
         project.plugins.apply(HibernateJpamodelgenPlugin)
         project.plugins.apply(HibernateEnhancementPlugin)
-    }
-
-    /**
-     * Idempotently retrieves the existing {@code hibernate} extension on the target project
-     * or registers a new {@link HibernateExtension} instance if none exists yet.
-     * <p>
-     * Shared across {@link HibernatePersistencePlugin}, {@link HibernateJpamodelgenPlugin},
-     * and {@link HibernateEnhancementPlugin} so plugins can be applied in any order without
-     * duplicate extension registration conflicts.
-     * </p>
-     *
-     * @param project The target Gradle project.
-     * @return The shared {@link HibernateExtension} instance registered on the project.
-     * @since 1.13.0
-     */
-    static HibernateExtension findOrCreateExtension(Project project) {
-        return project.extensions.findByType(HibernateExtension)
-            ?: project.extensions.create(EXTENSION_NAME, HibernateExtension)
     }
 
 }
