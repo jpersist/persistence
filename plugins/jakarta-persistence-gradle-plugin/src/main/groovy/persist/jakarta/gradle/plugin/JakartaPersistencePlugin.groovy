@@ -50,6 +50,7 @@ import persist.jakarta.gradle.extension.PersistenceExtension
 import persist.jakarta.gradle.task.AbstractLintTask
 import persist.jakarta.gradle.task.GenerateJPAGraalVMMetadata
 import persist.jakarta.gradle.task.GeneratePersistenceDDL
+import persist.jakarta.gradle.task.GeneratePersistenceReport
 import persist.jakarta.gradle.task.LintEntityModel
 import persist.jakarta.gradle.task.LintNamedQueries
 import persist.jakarta.gradle.task.ProcessPersistenceDescriptor
@@ -288,6 +289,8 @@ class JakartaPersistencePlugin implements Plugin<Project> {
                 configureGeneratePersistenceDDLTask(project, sourceSet, extension, discoveredClassesProvider, jarFileConfigProvider, persistenceToolsFilesProvider)
 
                 configureValidatePersistenceSchemaTask(project, sourceSet, extension, discoveredClassesProvider, persistenceToolsFilesProvider)
+
+                configureGeneratePersistenceReportTask(project, sourceSet, extension, discoveredClassesProvider)
             }
         }
     }
@@ -780,6 +783,72 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             target     : 'EntityModel',
             description: "Audits compiled JPA entities for structural and mapping anti-patterns in '${sourceSet.name}'."
         ])
+    }
+
+    /**
+     * Registers and configures the consolidated {@link GeneratePersistenceReport} task
+     * for the given source set, aggregating available lint, schema validation, and
+     * offline DDL outputs into HTML ({@code index.html}) and Markdown ({@code summary.md}) reports.
+     *
+     * @param project                   The target Gradle project.
+     * @param sourceSet                 The source set being configured.
+     * @param extension                 The persistence extension holding {@code reporting} configuration.
+     * @param discoveredClassesProvider Lazy provider emitting discovered JPA entity class names.
+     * @since 1.13.0
+     */
+    private static void configureGeneratePersistenceReportTask(
+        Project project,
+        SourceSet sourceSet,
+        PersistenceExtension extension,
+        Provider<List<String>> discoveredClassesProvider
+    ) {
+        String reportTaskName = sourceSet.getTaskName('generate', 'PersistenceReport')
+        String entityLintTaskName = sourceSet.getTaskName('lint', 'EntityModel')
+        String queryLintTaskName = sourceSet.getTaskName('lint', 'NamedQueries')
+        String validationTaskName = sourceSet.getTaskName('validate', 'PersistenceSchema')
+        String ddlAggregatorTaskName = sourceSet.getTaskName('generate', 'PersistenceDDL')
+
+        def defaultReportDir = sourceSet.name == 'main'
+            ? project.layout.buildDirectory.dir('reports/persistence')
+            : project.layout.buildDirectory.dir("reports/persistence/${sourceSet.name}")
+        extension.reporting.outputDir.convention(defaultReportDir)
+
+        def entityLintReport = project.layout.buildDirectory.file("reports/persistence/${entityLintTaskName}-report.json")
+        def queryLintReport = project.layout.buildDirectory.file("reports/persistence/${queryLintTaskName}-report.json")
+        def validationReport = project.layout.buildDirectory.file("reports/persistence/${validationTaskName}-report.json")
+        def ddlDir = extension.ddl.outputDir
+
+        String projectNameStr = project.name
+        String sourceSetNameStr = sourceSet.name
+
+        project.tasks.register(reportTaskName, GeneratePersistenceReport) { task ->
+            task.group = 'jakarta persistence'
+            task.description = "Generates consolidated HTML and Markdown persistence summary reports for '${sourceSetNameStr}'."
+
+            task.onlyIf {
+                extension.reporting.enabled.getOrElse(true)
+            }
+
+            task.mustRunAfter(
+                project.tasks.matching { it.name in [entityLintTaskName, queryLintTaskName, validationTaskName, ddlAggregatorTaskName] }
+            )
+
+            task.projectName.set(projectNameStr)
+            task.sourceSetName.set(sourceSetNameStr)
+            task.jpaVersion.set(extension.version)
+            task.discoveredEntityClasses.set(discoveredClassesProvider)
+            task.ddlBaseDir.set(extension.ddl.baseDir)
+
+            task.reportFiles.from(entityLintReport, queryLintReport, validationReport)
+            task.ddlFiles.from(project.fileTree(ddlDir) { include '**/*.sql' })
+
+            task.htmlReportFile.set(extension.reporting.htmlEnabled.zip(extension.reporting.outputDir) { enabled, dir ->
+                enabled ? dir.file('index.html') : null
+            })
+            task.markdownReportFile.set(extension.reporting.markdownEnabled.zip(extension.reporting.outputDir) { enabled, dir ->
+                enabled ? dir.file('summary.md') : null
+            })
+        }
     }
 
     /**

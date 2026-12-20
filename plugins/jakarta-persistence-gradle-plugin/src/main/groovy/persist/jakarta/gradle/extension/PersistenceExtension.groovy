@@ -126,6 +126,16 @@ abstract class PersistenceExtension {
     final DDLExtension ddl
 
     /**
+     * Nested reporting configuration controlling consolidated HTML and Markdown
+     * persistence summary reports ({@code persistence.<sourceSet>.reporting}).
+     *
+     * @return The nested {@link ReportingExtension} instance.
+     * @since 1.13.0
+     */
+    @Nested
+    final ReportingExtension reporting
+
+    /**
      * Creates a new extension instance.
      *
      * @param name    The source set name used as the container key.
@@ -151,6 +161,8 @@ abstract class PersistenceExtension {
         this.linter = objects.newInstance(LinterExtension)
 
         this.ddl = objects.newInstance(DDLExtension)
+
+        this.reporting = objects.newInstance(ReportingExtension)
     }
 
     /**
@@ -284,6 +296,16 @@ abstract class PersistenceExtension {
      */
     void ddl(Action<? super DDLExtension> action) {
         action.execute(ddl)
+    }
+
+    /**
+     * Configures consolidated HTML and Markdown summary reporting options using a nested DSL block.
+     *
+     * @param action The configuration action applied to {@link #getReporting()}.
+     * @since 1.13.0
+     */
+    void reporting(Action<? super ReportingExtension> action) {
+        action.execute(this.reporting)
     }
 
 }
