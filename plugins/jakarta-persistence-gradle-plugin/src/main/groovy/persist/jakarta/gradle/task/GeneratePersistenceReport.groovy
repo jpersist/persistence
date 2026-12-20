@@ -129,9 +129,9 @@ abstract class GeneratePersistenceReport extends DefaultTask {
     @TaskAction
     void generateReport() {
         Set<File> reports = getReportFiles().files
-        File entityLintFile = reports.find { it.name.endsWith('EntityModel-report.json') }
-        File queryLintFile = reports.find { it.name.endsWith('NamedQueries-report.json') }
-        File validationFile = reports.find { it.name.endsWith('PersistenceSchema-report.json') }
+        File entityLintFile = reports.find { it.name.endsWith('entity-model-report.json') }
+        File queryLintFile = reports.find { it.name.endsWith('named-queries-report.json') }
+        File validationFile = reports.find { it.name.endsWith('persistence-schema-report.json') }
 
         ReportModel model = Helper.collectModel(
             getProjectName().get(),

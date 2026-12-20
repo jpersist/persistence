@@ -267,7 +267,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         assert result.output.contains("JPersist Schema Validation failed: Encountered 1 mapping verification mismatches across the multi-tenant matrix.")
 
         and: "the structured validation telemetry report is generated under the unified persistence directory"
-        File reportFile = new File(testProjectDir.toFile(), "test-validate-persistence-module/build/reports/persistence/validatePersistenceSchema-report.json")
+        File reportFile = new File(testProjectDir.toFile(), "test-validate-persistence-module/build/reports/persistence/validate-persistence-schema-report.json")
         assert reportFile.exists()
 
         // Parse and assert against the json metadata matrix
@@ -292,7 +292,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         assert result.output.contains("JPersist Named Query Linter completed cleanly (1 classes inspected, 0 warning(s)).")
 
         and: "the structured query linter telemetry report is written into the identical corporate namespace"
-        File reportFile = new File(testProjectDir.toFile(), "test-lint-valid-persistence-module/build/reports/persistence/lintNamedQueries-report.json")
+        File reportFile = new File(testProjectDir.toFile(), "test-lint-valid-persistence-module/build/reports/persistence/lint-named-queries-report.json")
         assert reportFile.exists()
 
         def jsonReport = new JsonSlurper().parse(reportFile)
@@ -368,7 +368,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         assert result.output.contains("⚠️ [JPQL003] com.example.model.InventoryItem#InventoryItem.findByCodeStyleViolation:")
         assert result.output.contains("Parameter ':item_code' breaks strict camelCase style conventions.")
 
-        File sarifFile = new File(testProjectDir.toFile(), "test-lint-persistence-module/build/reports/persistence/lintNamedQueries.sarif")
+        File sarifFile = new File(testProjectDir.toFile(), "test-lint-persistence-module/build/reports/persistence/lint-named-queries.sarif")
         assert sarifFile.exists()
 
         def sarif = new JsonSlurper().parse(sarifFile)
@@ -446,7 +446,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         assert result.output.contains("⚠️ [JPQL003] com.example.model.StoredProcedureEntity#archiveOldRecordsProcedure:")
         assert result.output.contains("Parameter ':ITEM_SKU' breaks strict camelCase style conventions.")
 
-        File sarifFile = new File(testProjectDir.toFile(), "test-lint-persistence-module/build/reports/persistence/lintNamedQueries.sarif")
+        File sarifFile = new File(testProjectDir.toFile(), "test-lint-persistence-module/build/reports/persistence/lint-named-queries.sarif")
         assert sarifFile.exists()
 
         def sarif = new JsonSlurper().parse(sarifFile)
@@ -863,7 +863,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         then: "the task executes successfully and writes a clean JSON diagnostic report"
         firstResult.task(":stock-management-persistence-module:lintEntityModel").outcome == TaskOutcome.SUCCESS
 
-        File reportFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/reports/persistence/lintEntityModel-report.json")
+        File reportFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/reports/persistence/lint-entity-model-report.json")
         reportFile.exists()
 
         def jsonReport = new JsonSlurper().parse(reportFile)
@@ -927,7 +927,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         then: "the task fails and emits diagnostic details in the JSON report"
         failResult.task(":test-lint-valid-persistence-module:lintEntityModel").outcome == TaskOutcome.FAILED
 
-        File reportFile = new File(moduleDir, "build/reports/persistence/lintEntityModel-report.json")
+        File reportFile = new File(moduleDir, "build/reports/persistence/lint-entity-model-report.json")
         reportFile.exists()
 
         def jsonReport = new JsonSlurper().parse(reportFile)
@@ -938,7 +938,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
             .unique()
         !detectedErrorRuleIds.isEmpty()
 
-        File sarifFile = new File(testProjectDir.toFile(), "test-lint-valid-persistence-module/build/reports/persistence/lintEntityModel.sarif")
+        File sarifFile = new File(testProjectDir.toFile(), "test-lint-valid-persistence-module/build/reports/persistence/lint-entity-model.sarif")
         assert sarifFile.exists()
 
         def sarif = new JsonSlurper().parse(sarifFile)
@@ -1230,7 +1230,7 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         then: "the task succeeds via JPMS processIsolation and inspects all owned entities"
         result.task(":bookstore-service-module:lintEntityModel").outcome == TaskOutcome.SUCCESS
 
-        File reportFile = new File(testProjectDir.toFile(), "bookstore-service-module/build/reports/persistence/lintEntityModel-report.json")
+        File reportFile = new File(testProjectDir.toFile(), "bookstore-service-module/build/reports/persistence/lint-entity-model-report.json")
         reportFile.exists()
 
         def jsonReport = new JsonSlurper().parse(reportFile)

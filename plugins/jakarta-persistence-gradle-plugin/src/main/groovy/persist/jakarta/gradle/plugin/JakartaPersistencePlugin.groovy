@@ -488,6 +488,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
 
         // Register a single base validation driver task per SourceSet
         def validationTaskName = sourceSet.getTaskName('validate', 'PersistenceSchema')
+        def validationReportBaseName = toKebabCase(validationTaskName)
 
         def objects = project.objects
 
@@ -545,7 +546,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.getClasspath().from(persistenceToolsFilesProvider)
 
             // 4. Route the JSON schema verification report path natively into the build reports tree layout
-            task.getValidationReportFile().set(project.layout.buildDirectory.file("reports/persistence/${validationTaskName}-report.json"))
+            task.getValidationReportFile().set(project.layout.buildDirectory.file("reports/persistence/${validationReportBaseName}-report.json"))
         }
     }
 
@@ -813,9 +814,9 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             : project.layout.buildDirectory.dir("reports/persistence/${sourceSet.name}")
         extension.reporting.outputDir.convention(defaultReportDir)
 
-        def entityLintReport = project.layout.buildDirectory.file("reports/persistence/${entityLintTaskName}-report.json")
-        def queryLintReport = project.layout.buildDirectory.file("reports/persistence/${queryLintTaskName}-report.json")
-        def validationReport = project.layout.buildDirectory.file("reports/persistence/${validationTaskName}-report.json")
+        def entityLintReport = project.layout.buildDirectory.file("reports/persistence/${toKebabCase(entityLintTaskName)}-report.json")
+        def queryLintReport = project.layout.buildDirectory.file("reports/persistence/${toKebabCase(queryLintTaskName)}-report.json")
+        def validationReport = project.layout.buildDirectory.file("reports/persistence/${toKebabCase(validationTaskName)}-report.json")
         def ddlDir = extension.ddl.outputDir
 
         String projectNameStr = project.name
@@ -890,6 +891,7 @@ class JakartaPersistencePlugin implements Plugin<Project> {
         }.findAll { it != null && !it.isEmpty() }
 
         def taskName = info.taskName
+        def reportBaseName = toKebabCase(taskName)
 
         def taskProvider = project.tasks.register(taskName, taskType) { task ->
             def sarifAction = project.objects.newInstance(LintSarifReportAction)
@@ -925,9 +927,9 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             task.settings.set(extension.linter.settings)
             task.severityOverrides.set(extension.linter.severityOverrides)
 
-            task.lintReportFile.set(project.layout.buildDirectory.file("reports/persistence/${taskName}-report.json"))
+            task.lintReportFile.set(project.layout.buildDirectory.file("reports/persistence/${reportBaseName}-report.json"))
             task.sarifReportFile.set(extension.linter.sarifEnabled.map { enabled ->
-                enabled ? project.layout.buildDirectory.file("reports/persistence/${taskName}.sarif").get() : null
+                enabled ? project.layout.buildDirectory.file("reports/persistence/${reportBaseName}.sarif").get() : null
             })
 
             // Target the sourceSet's standard compiled classes output directory (post-weaving/enhancement)
@@ -1418,6 +1420,22 @@ class JakartaPersistencePlugin implements Plugin<Project> {
             case SchemaExporter.Action.BOTH:   return 'DropAndCreate'
         }
         return action.name().capitalize()
+    }
+
+    /**
+     * Converts a camelCase or PascalCase identifier (such as a Gradle task name)
+     * into a lowercase kebab-case token suitable for deterministic report filenames
+     * (e.g., {@code "lintEntityModel"} becomes {@code "lint-entity-model"}).
+     *
+     * @param value The camelCase or PascalCase input string.
+     * @return The lowercase kebab-case representation.
+     * @since 1.13.0
+     */
+    private static String toKebabCase(String value) {
+        return value
+            .replaceAll(/([a-z0-9])([A-Z])/, '$1-$2')
+            .replaceAll(/([A-Z]+)([A-Z][a-z])/, '$1-$2')
+            .toLowerCase(Locale.ROOT)
     }
 
 }
