@@ -70,7 +70,8 @@ final class ClassLineNumberResolver {
     }
 
     /**
-     * Resolves the best 1-based start line for a diagnostic location.
+     * Resolves the best 1-based {@link SourceRegion} ({@code startLine}, {@code startColumn}, and optional {@code endColumn})
+     * for a diagnostic location.
      *
      * @param className        The fully qualified class name.
      * @param subjectType      The diagnostic subject type ({@code ENTITY}, {@code ATTRIBUTE}, {@code NAMED_QUERY}, {@code STORED_PROCEDURE}, {@code PARAMETER}).
@@ -78,20 +79,20 @@ final class ClassLineNumberResolver {
      * @param isMemberLocation Whether the location targets a member rather than the top-level type.
      * @param bytecodeLines    Map of bytecode line metadata extracted by {@link #scanClassesDir(File)}.
      * @param resolvedSource   Optional physical {@link File} on disk for exact source symbol refinement.
-     * @return A 1-based line number (never less than {@code 1}).
+     * @return The resolved {@link SourceRegion}.
      */
-    static int resolveStartLine(String className,
-                                String subjectType,
-                                String subjectName,
-                                boolean isMemberLocation,
-                                Map<String, ClassLineInfo> bytecodeLines,
-                                File resolvedSource) {
+    static SourceRegion resolveRegion(String className,
+                                      String subjectType,
+                                      String subjectName,
+                                      boolean isMemberLocation,
+                                      Map<String, ClassLineInfo> bytecodeLines,
+                                      File resolvedSource) {
         ClassLineInfo info = className ? bytecodeLines?.get(className) : null
 
         if (resolvedSource != null && resolvedSource.isFile()) {
-            int sourceLine = findLineInSource(resolvedSource, className, subjectType, subjectName, isMemberLocation)
-            if (sourceLine > 0) {
-                return sourceLine
+            SourceRegion sourceRegion = findRegionInSource(resolvedSource, className, subjectType, subjectName, isMemberLocation)
+            if (sourceRegion != null) {
+                return sourceRegion
             }
         }
 
@@ -99,22 +100,32 @@ final class ClassLineNumberResolver {
             if (isMemberLocation && subjectName) {
                 Integer memberLine = info.findMemberLine(subjectName)
                 if (memberLine != null && memberLine > 0) {
-                    return memberLine
+                    return new SourceRegion(memberLine, 1, null)
                 }
             }
             if (info.classStartLine > 0) {
-                return info.classStartLine
+                return new SourceRegion(info.classStartLine, 1, null)
             }
         }
 
-        return 1
+        return new SourceRegion(1, 1, null)
     }
 
-    private static int findLineInSource(File sourceFile,
-                                        String className,
-                                        String subjectType,
-                                        String subjectName,
-                                        boolean isMemberLocation) {
+    private static SourceRegion toLineRegion(int oneBasedLine, String rawLine) {
+        int leadingSpaces = 0
+        while (leadingSpaces < rawLine.length() && Character.isWhitespace(rawLine.charAt(leadingSpaces))) {
+            leadingSpaces++
+        }
+        int startCol = leadingSpaces + 1
+        int endCol = Math.max(startCol + 1, rawLine.length() + 1)
+        return new SourceRegion(oneBasedLine, startCol, endCol)
+    }
+
+    private static SourceRegion findRegionInSource(File sourceFile,
+                                                   String className,
+                                                   String subjectType,
+                                                   String subjectName,
+                                                   boolean isMemberLocation) {
         try {
             List<String> lines = sourceFile.readLines('UTF-8')
             if (!isMemberLocation || !subjectName) {
@@ -125,18 +136,18 @@ final class ClassLineNumberResolver {
                     Pattern typePattern = Pattern.compile(/\b(class|interface|enum|record)\s+${Pattern.quote(simpleName)}\b/)
                     for (int i = 0; i < lines.size(); i++) {
                         if (typePattern.matcher(lines[i]).find()) {
-                            return i + 1
+                            return toLineRegion(i + 1, lines[i])
                         }
                     }
                 }
-                return -1
+                return null
             }
 
             if (subjectType in ['NAMED_QUERY', 'STORED_PROCEDURE', 'PARAMETER']) {
                 Pattern namedPattern = Pattern.compile(/name\s*=\s*"${Pattern.quote(subjectName)}"/)
                 for (int i = 0; i < lines.size(); i++) {
                     if (namedPattern.matcher(lines[i]).find()) {
-                        return i + 1
+                        return toLineRegion(i + 1, lines[i])
                     }
                 }
             }
@@ -150,13 +161,13 @@ final class ClassLineNumberResolver {
             for (int i = 0; i < lines.size(); i++) {
                 String trimmed = lines[i].trim()
                 if (!trimmed.startsWith('//') && !trimmed.startsWith('*') && memberPattern.matcher(lines[i]).find()) {
-                    return i + 1
+                    return toLineRegion(i + 1, lines[i])
                 }
             }
         } catch (Exception ignored) {
             // Fall back to bytecode line numbers
         }
-        return -1
+        return null
     }
 
     /**
@@ -198,7 +209,37 @@ final class ClassLineNumberResolver {
             String capitalized = memberName.length() > 1
                 ? memberName.substring(0, 1).toUpperCase(Locale.ROOT) + memberName.substring(1)
                 : memberName.toUpperCase(Locale.ROOT)
-            return memberLines.get("get${capitalized}") ?: memberLines.get("is${capitalized}")
+            return memberLines.get("get${capitalized}".toString()) ?: memberLines.get("is${capitalized}".toString())
+        }
+    }
+
+    /**
+     * Immutable 1-based source region coordinates ({@code startLine}, {@code startColumn}, {@code endColumn})
+     * used to populate SARIF {@code physicalLocation.region}.
+     *
+     * @since 1.13.0
+     */
+    static final class SourceRegion {
+        /** 1-based start line number. */
+        final int startLine
+
+        /** 1-based start column number (first non-whitespace character, or {@code 1}). */
+        final int startColumn
+
+        /** 1-based exclusive end column number (or {@code null} when resolved solely from bytecode). */
+        final Integer endColumn
+
+        /**
+         * Creates a new immutable {@code SourceRegion}.
+         *
+         * @param startLine   1-based start line number.
+         * @param startColumn 1-based start column number.
+         * @param endColumn   Optional 1-based exclusive end column number.
+         */
+        SourceRegion(int startLine, int startColumn, Integer endColumn) {
+            this.startLine = Math.max(1, startLine)
+            this.startColumn = Math.max(1, startColumn)
+            this.endColumn = endColumn
         }
     }
 

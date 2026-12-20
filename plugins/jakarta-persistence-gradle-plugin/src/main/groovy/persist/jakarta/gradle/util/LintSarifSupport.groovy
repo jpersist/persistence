@@ -119,7 +119,7 @@ final class LintSarifSupport {
             File resolvedSourceFile = (rootDirectory != null && relativeSourceUri != 'unknown')
                 ? new File(rootDirectory, relativeSourceUri)
                 : null
-            int startLine = ClassLineNumberResolver.resolveStartLine(
+            ClassLineNumberResolver.SourceRegion sourceRegion = ClassLineNumberResolver.resolveRegion(
                 className,
                 subjectType,
                 memberName,
@@ -129,15 +129,21 @@ final class LintSarifSupport {
             )
             String logicalFqn = isMemberLocation ? "${className}#${memberName}" : className
 
+            Map<String, Object> regionMap = [
+                startLine  : sourceRegion.startLine,
+                startColumn: sourceRegion.startColumn
+            ]
+            if (sourceRegion.endColumn != null) {
+                regionMap.put('endColumn', sourceRegion.endColumn)
+            }
+
             Map<String, Object> location = [
                 physicalLocation: [
                     artifactLocation: [
                         uri      : relativeSourceUri,
                         uriBaseId: '%SRCROOT%'
                     ],
-                    region: [
-                        startLine: startLine
-                    ]
+                    region: regionMap
                 ]
             ]
 
