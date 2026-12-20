@@ -1055,7 +1055,7 @@ Failures are collected across the entire tenant × unit matrix and reported in a
 
 | `validationReportFile`
 | `RegularFileProperty`
-| `build/reports/persistence/validatePersistenceSchema-report.json`
+| `build/reports/persistence/validate-persistence-schema-report.json`
 | The output JSON file containing execution metrics (`taskName`, `processedEntities`, `status`) from the validation pass. The report is written under the consolidated `reports/persistence/` directory.
 
 | `classpath`
@@ -1192,12 +1192,12 @@ The task depends on `sourceSet.classesTaskName` so that entity analysis executes
 
 | `lintReportFile`
 | `RegularFileProperty`
-| `build/reports/persistence/lintEntityModel-report.json`
+| `build/reports/persistence/lint-entity-model-report.json`
 | The output JSON file containing execution metrics and detailed rule violation diagnostics from the entity model lint analysis pass.
 
 | `sarifReportFile`
 | `RegularFileProperty`
-| `build/reports/persistence/lintEntityModel.sarif` _(when enabled)_
+| `build/reports/persistence/lint-entity-model.sarif` _(when enabled)_
 | Optional SARIF 2.1.0 report output; enabled by default through `persistence.<sourceSet>.linter.sarifEnabled`.
 |===
 
@@ -1277,12 +1277,12 @@ The task depends on `sourceSet.classesTaskName` so query AST validation executes
 
 | `lintReportFile`
 | `RegularFileProperty`
-| `build/reports/persistence/lintNamedQueries-report.json`
+| `build/reports/persistence/lint-named-queries-report.json`
 | The output JSON file containing execution metrics and detailed rule violation diagnostics from the entity model lint analysis pass.
 
 | `sarifReportFile`
 | `RegularFileProperty`
-| `build/reports/persistence/lintNamedQueries.sarif` _(when enabled)_
+| `build/reports/persistence/lint-named-queries.sarif` _(when enabled)_
 | Optional SARIF 2.1.0 report output; enabled by default through `persistence.<sourceSet>.linter.sarifEnabled`.
 |===
 
@@ -1373,19 +1373,19 @@ This consolidated layout replaces scattered report locations and makes it easier
 | Task | Report Path
 
 | `validatePersistenceSchema`
-| `build/reports/persistence/validatePersistenceSchema-report.json`
+| `build/reports/persistence/validate-persistence-schema-report.json`
 
 | `lintEntityModel`
-| `build/reports/persistence/lintEntityModel-report.json`
+| `build/reports/persistence/lint-entity-model-report.json`
 
 | `lintNamedQueries`
-| `build/reports/persistence/lintNamedQueries-report.json`
+| `build/reports/persistence/lint-named-queries-report.json`
 
 | `lintEntityModel` (when SARIF is enabled)
-| `build/reports/persistence/lintEntityModel.sarif`
+| `build/reports/persistence/lint-entity-model.sarif`
 
 | `lintNamedQueries` (when SARIF is enabled)
-| `build/reports/persistence/lintNamedQueries.sarif`
+| `build/reports/persistence/lint-named-queries.sarif`
 |===
 
 Provider-specific tasks (EclipseLink, Hibernate, OpenJPA) that produce build artifacts continue to write to their own conventional output directories, while the core JPA verification reports are unified here.
