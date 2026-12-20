@@ -9,6 +9,7 @@ import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.language.jvm.tasks.ProcessResources
 import org.gradle.process.CommandLineArgumentProvider
 import persist.eclipse.gradle.extension.EclipselinkExtension
+import persist.jakarta.gradle.plugin.JakartaPersistencePlugin
 
 /**
  * Main entry point for the EclipseLink JPA Modelgen Processor Plugin.
@@ -83,12 +84,7 @@ class EclipseJpaModelgenPlugin implements Plugin<Project> {
         def objects = project.objects
 
         // Idempotently retrieve or register the 'eclipselink' NamedDomainObjectContainer
-        def container =
-            project.extensions.findByName('eclipselink') as NamedDomainObjectContainer<EclipselinkExtension>
-        if (container == null) {
-            container = project.objects.domainObjectContainer(EclipselinkExtension)
-            project.extensions.add('eclipselink', container)
-        }
+        def container = JakartaPersistencePlugin.findOrCreateNamedContainer(project, 'eclipselink', EclipselinkExtension)
 
         // Automatically listen for source sets to prepopulate conventions and wire dependencies
         project.extensions.getByType(SourceSetContainer).configureEach { sourceSet ->

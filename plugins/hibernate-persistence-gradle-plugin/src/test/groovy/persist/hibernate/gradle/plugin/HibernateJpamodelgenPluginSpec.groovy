@@ -69,7 +69,7 @@ class HibernateJpamodelgenPluginSpec extends Specification {
         project.plugins.apply(HibernatePersistencePlugin)
 
         then:
-        project.extensions.getByType(HibernateExtension).is(HibernatePersistencePlugin.findOrCreateExtension(project))
+        project.extensions.getByType(HibernateExtension).is(JakartaPersistencePlugin.findOrCreateExtension(project, 'hibernate', HibernateExtension))
     }
 
     def "provisions hibernate-jpamodelgen by default when Hibernate 6 is declared"() {

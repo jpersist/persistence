@@ -11,6 +11,7 @@ import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.process.CommandLineArgumentProvider
 import persist.hibernate.gradle.extension.HibernateExtension
 import persist.hibernate.gradle.extension.ModelgenExtension
+import persist.jakarta.gradle.plugin.JakartaPersistencePlugin
 
 /**
  * Main entry point for the Hibernate JPA &amp; Jakarta Data Modelgen Processor Plugin.
@@ -70,7 +71,7 @@ class HibernateJpamodelgenPlugin implements Plugin<Project> {
     void apply(Project project) {
         project.plugins.apply(JavaPlugin)
 
-        def hibernate = HibernatePersistencePlugin.findOrCreateExtension(project)
+        def hibernate = JakartaPersistencePlugin.findOrCreateExtension(project, 'hibernate', HibernateExtension)
         def modelgen = hibernate.modelgen
 
         // Fetch the project sourceSets container extension

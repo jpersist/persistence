@@ -83,7 +83,7 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
         project.plugins.apply(JavaPlugin)
 
         def weaveConfig = project.configurations.maybeCreate('weave')
-        project.configurations.matching { it.name == 'jpa'}.configureEach { jpaConfig ->
+        project.configurations.matching { it.name == 'jpa' }.configureEach { jpaConfig ->
             weaveConfig.extendsFrom(jpaConfig)
         }
 
@@ -92,11 +92,6 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
             boolean hasSources = sourceSet.java.srcDirs.any { it.exists() }
 
             if (hasSources) {
-                // Dynamic task naming based on the source set context (e.g., main -> compileJava)
-                String classesTaskName = sourceSet.getClassesTaskName()
-                String compileTaskName = sourceSet.getCompileJavaTaskName()
-                String weaveTaskName = "eclipseWeave${classesTaskName.capitalize()}"
-
                 def objects = project.objects
 
                 def jarFileConfigName = sourceSet.name == 'main' ? "jarFile" : "${sourceSet.name}JarFile"
@@ -109,6 +104,9 @@ class EclipseStaticWeavePlugin implements Plugin<Project> {
                     // Extends from the global user-facing 'weave' configuration container
                     config.extendsFrom(weaveConfig)
                 }
+
+                // Dynamic task naming based on the source set context (e.g., main -> compileJava)
+                def compileTaskName = sourceSet.compileJavaTaskName
 
                 // Fetch the compileJava task provider safely
                 def compileJavaProvider = project.tasks.named(compileTaskName, JavaCompile)
