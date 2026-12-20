@@ -1238,6 +1238,102 @@ class JakartaPersistencePluginFunctionalSpec extends Specification {
         jsonReport.errorCount == 0
     }
 
+    def "should generate consolidated HTML and Markdown persistence summary reports and restore from build cache"() {
+        given: "a persistence module configured with DDL generation and default reporting"
+        File localBuildCacheDir = new File(testProjectDir.toFile(), "local-build-cache-reporting")
+        new File(testProjectDir.toFile(), "settings.gradle") << """
+            buildCache {
+                local {
+                    directory = file('${localBuildCacheDir.absolutePath.replace('\\', '/')}')
+                }
+            }
+        """
+
+        when: "running linters, DDL export, and generatePersistenceReport with --build-cache and --configuration-cache"
+        def firstResult = createRunner()
+            .withArguments(
+                ':stock-management-persistence-module:lintEntityModel',
+                ':stock-management-persistence-module:lintNamedQueries',
+                ':stock-management-persistence-module:generatePersistenceDDL',
+                ':stock-management-persistence-module:generatePersistenceReport',
+                '--build-cache',
+                '--configuration-cache',
+                '--stacktrace'
+            )
+            .build()
+
+        then: "generatePersistenceReport succeeds and emits both index.html and summary.md"
+        firstResult.task(":stock-management-persistence-module:generatePersistenceReport").outcome == TaskOutcome.SUCCESS
+
+        File htmlReport = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/reports/persistence/index.html")
+        File mdReport = new File(testProjectDir.toFile(), "stock-management-persistence-module/build/reports/persistence/summary.md")
+        assert htmlReport.exists()
+        assert mdReport.exists()
+
+        String html = htmlReport.text
+        html.contains("JPersist Persistence Summary")
+        html.contains("stock-management-persistence-module")
+        html.contains("Entity Model Linter (lintEntityModel)")
+        html.contains("Named Query Linter (lintNamedQueries)")
+        html.contains("Generated Offline SQL DDL Scripts (generatePersistenceDDL)")
+        html.contains("postgres/schema/create.sql")
+        html.contains("oracle/schema/create.sql")
+
+        String md = mdReport.text
+        md.contains("## JPersist Summary — `stock-management-persistence-module` (`main`)")
+        md.contains("### Entity Model Linter (`lintEntityModel`)")
+        md.contains("### Named Query Linter (`lintNamedQueries`)")
+        md.contains("### Generated Offline SQL DDL Scripts (`generatePersistenceDDL`)")
+        md.contains("`postgres/schema/create.sql`")
+        md.contains("`oracle/schema/create.sql`")
+
+        when: "cleaning and re-running with --build-cache"
+        def cachedResult = createRunner()
+            .withArguments(
+                ':stock-management-persistence-module:clean',
+                ':stock-management-persistence-module:lintEntityModel',
+                ':stock-management-persistence-module:lintNamedQueries',
+                ':stock-management-persistence-module:generatePersistenceDDL',
+                ':stock-management-persistence-module:generatePersistenceReport',
+                '--build-cache',
+                '--configuration-cache',
+                '--stacktrace'
+            )
+            .build()
+
+        then: "consolidated reports are restored directly from the build cache"
+        cachedResult.task(":stock-management-persistence-module:generatePersistenceReport").outcome == TaskOutcome.FROM_CACHE
+        htmlReport.exists()
+        mdReport.exists()
+
+        when: "disabling Markdown output via reporting { markdownEnabled = false }"
+        File stockBuildFile = new File(testProjectDir.toFile(), "stock-management-persistence-module/build.gradle")
+        stockBuildFile << """
+
+            persistence {
+                main {
+                    reporting {
+                        markdownEnabled = false
+                    }
+                }
+            }
+        """.stripIndent()
+
+        def htmlOnlyResult = createRunner()
+            .withArguments(
+                ':stock-management-persistence-module:clean',
+                ':stock-management-persistence-module:generatePersistenceReport',
+                '--configuration-cache',
+                '--stacktrace'
+            )
+            .build()
+
+        then: "only index.html is emitted when markdownEnabled is false"
+        htmlOnlyResult.task(":stock-management-persistence-module:generatePersistenceReport").outcome == TaskOutcome.SUCCESS
+        htmlReport.exists()
+        !mdReport.exists()
+    }
+
     private GradleRunner createRunner() {
         def jacocoAgentJvmArg = System.getProperty('jacocoAgentJvmArg')
         def jacocoDestFile = System.getProperty('jacocoDestFile')
