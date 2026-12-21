@@ -35,7 +35,7 @@ dependencies {
     runtimeOnly libs.jakarta.cdi.api
     runtimeOnly libs.jakarta.interceptor.api
 
-    testRuntimeOnly 'com.h2database:h2:2.2.224'
+    testRuntimeOnly 'com.h2database:h2:2.5.252'
 }
 
 publishing {
